@@ -172,9 +172,9 @@ dialog,dialog *{touch-action:pan-y}dialog{max-height:92dvh;overflow-y:auto}
 #screen{filter:contrast(1.055) saturate(1.105)}
 body:after{content:"";pointer-events:none;position:fixed;inset:0;background:radial-gradient(ellipse at 50% 47%,transparent 51%,#08082138 100%);z-index:0}
 header,#cars,#menu,footer{z-index:2}
-</style><canvas id="screen"></canvas><canvas id="fx" style="pointer-events:none"></canvas><header><b><i>///</i> SPEED</b><span id="best"></span><button id="sound">Sound off</button><button id="inside" title="Driver’s seat (V)" hidden>Cockpit · V</button><button id="view2099" title="Switch camera (C)" hidden>Front · C</button><button id="pause" hidden>Ⅱ</button></header>
+</style><style>body.play #touchDrive.flight:not([hidden]){display:block;position:absolute;left:auto;right:4%;top:31%;background:#102739ef;color:#91f6ff;border:1px solid #5adaff;padding:11px 16px;z-index:10}</style><canvas id="screen"></canvas><canvas id="fx" style="pointer-events:none"></canvas><header><b><i>///</i> SPEED</b><span id="best"></span><button id="sound">Sound off</button><button id="inside" title="Driver’s seat (V)" hidden>Cockpit · V</button><button id="view2099" title="Switch camera (C)" hidden>Front · C</button><button id="pause" hidden>Ⅱ</button></header>
 <button id="touchDrive" hidden></button><div id="reward" role="status" hidden></div><div id="hud" hidden><small id="cupHud" hidden></small><div id="speed"></div><small id="standing"></small><small id="clock"></small><small id="clean"></small><progress id="fuel" aria-label="Nitro" max="1" value="1"></progress><button id="autoPilot" hidden title="Electric arcade driving assist (T). Steering, accelerator or brake returns manual control. Nitro remains available." aria-pressed="false" style="display:block;margin-top:9px;font:700 11px Arial;padding:9px 12px;background:#122133;border-color:#58deee;color:#9dffff">AUTOPILOT OFF - T</button></div><div id="signal" hidden></div><section id="menu"><small id="caption">SUNSET HIGHWAY &nbsp; / &nbsp; 3 KM</small><h1 id="title">SPEED</h1><button id="go">DAILY RUN</button><button id="other">RACE RIVALS</button><button id="coaster">360° ROLLER COASTER</button><button id="sideRace">SIDEWINDER</button><button id="future">CANYON 2099</button><button id="stripBtn" style="background:#79f3da;color:#081a26">DRAG STRIP</button><button id="cup">CHAMPIONSHIP</button><button id="home" hidden>MENU</button><div id="info">Beat 60 seconds. Speeding near police starts a chase. Near misses and brake-drifts refill NOS.</div><div id="intro">Three rounds &nbsp; / &nbsp; Highest score wins the cup</div><div id="splits" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div><div id="report"></div><div id="champ"></div><div id="stats"></div><button id="finishStyle"></button><button id="ghostToggle">Ghost on</button><div id="engine">ARCADE PHYSICS</div></section>
-<nav id="cars" aria-label="Select your car"><button id="car-lambo" style="--paint:#ffbd22" title="Arcade top speed: 370 mph">Lambo</button><button id="car-mustang" style="--paint:#ff3946" title="Arcade top speed: 370 mph">Mustang</button><button id="car-wagon" style="--paint:#252932" title="Arcade top speed: 370 mph">G-Wagon</button><button id="car-coupe" style="--paint:#ffbe05" title="Arcade top speed: 370 mph">GT</button><button id="car-roadster" style="--paint:#c72f38" title="Arcade top speed: 530 mph">Tesla Roadster</button><button id="car-photon" style="--paint:#43fafe" title="Arcade top speed: 390 mph">Photon V10</button><button id="car-rally" title="Arcade top speed: 290 mph" style="--paint:#ffc33a">Rally</button><button id="car-chiron" style="--paint:#ff4816" title="Arcade top speed: 480 mph">Bugatti Chiron</button><button id="car-f1" style="--paint:#e32929" title="Arcade top speed: 650 mph">F1</button><button id="car-vision" style="--paint:#37ddff" title="Electric · T for Autopilot · Arcade top speed: 580 mph">Vision AVTR</button><button id="car-rev" style="--paint:#ff641c" title="Revuelto · F changes drive · T for assist in electric or hybrid">Revuelto</button><button id="car-urus" style="--paint:#ff450a" title="Lamborghini Urus SE · V8 hybrid · 390 mph · F changes drive · T for Autopilot">Urus SE</button><button id="car-ssc" style="--paint:#263d60" title="Twin jets · 1000 mph · T for Autopilot">ThrustSSC</button><button id="car-redeye" style="--paint:#a4afb7" title="Challenger Hellcat Redeye · Supercharged V8 · 380 mph">Hellcat Redeye</button><button id="car-drag" style="--paint:#0762e3" title="Drag V8 · 720 mph · Wheelie launch">Drag V8</button><button id="car-mustangdrag" style="--paint:#eb2014" title="Supercharged dragster · 780 mph">Mustang Drag</button><button id="car-trackhawk" style="--paint:#f4f6fa" title="Jeep Grand Cherokee Trackhawk · Supercharged V8 · 400 mph">Trackhawk</button><button id="car-bilson" style="--paint:#93ff44" title="Open a surprise for Dad">★ Surprise</button><button id="powerRev" hidden></button><button id="angle">Rear view</button></nav>
+<nav id="cars" aria-label="Select your car"><button id="car-lambo" style="--paint:#ffbd22" title="Arcade top speed: 370 mph">Lambo</button><button id="car-mustang" style="--paint:#ff3946" title="Arcade top speed: 370 mph">Mustang</button><button id="car-wagon" style="--paint:#252932" title="Arcade top speed: 370 mph">G-Wagon</button><button id="car-coupe" style="--paint:#ffbe05" title="Arcade top speed: 370 mph">GT</button><button id="car-roadster" style="--paint:#f1f3fa" title="R to fly or land - 530 mph">Tesla Roadster</button><button id="car-photon" style="--paint:#43fafe" title="Arcade top speed: 390 mph">Photon V10</button><button id="car-rally" title="Arcade top speed: 290 mph" style="--paint:#ffc33a">Rally</button><button id="car-chiron" style="--paint:#ff4816" title="Arcade top speed: 480 mph">Bugatti Chiron</button><button id="car-f1" style="--paint:#e32929" title="Arcade top speed: 650 mph">F1</button><button id="car-vision" style="--paint:#37ddff" title="Electric · T for Autopilot · Arcade top speed: 580 mph">Vision AVTR</button><button id="car-rev" style="--paint:#ff641c" title="Revuelto · F changes drive · T for assist in electric or hybrid">Revuelto</button><button id="car-urus" style="--paint:#ff450a" title="Lamborghini Urus SE · V8 hybrid · 390 mph · F changes drive · T for Autopilot">Urus SE</button><button id="car-ssc" style="--paint:#263d60" title="Twin jets · 1000 mph · T for Autopilot">ThrustSSC</button><button id="car-redeye" style="--paint:#a4afb7" title="Challenger Hellcat Redeye · Supercharged V8 · 380 mph">Hellcat Redeye</button><button id="car-drag" style="--paint:#0762e3" title="Drag V8 · 720 mph · Wheelie launch">Drag V8</button><button id="car-mustangdrag" style="--paint:#eb2014" title="Supercharged dragster · 780 mph">Mustang Drag</button><button id="car-trackhawk" style="--paint:#f4f6fa" title="Jeep Grand Cherokee Trackhawk · Supercharged V8 · 400 mph">Trackhawk</button><button id="car-bilson" style="--paint:#93ff44" title="Open a surprise for Dad">★ Surprise</button><button id="powerRev" hidden></button><button id="angle">Rear view</button></nav>
 <div id="tip">Hold ↑ Gas &nbsp; A / D Steer &nbsp; Down Brake / Steer to drift &nbsp; Space Nitro &nbsp; P Pause</div>
 <footer><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button id="boost" data-k="Space">NOS</button><button data-k="ArrowDown">Brake</button><button id="slide2099" data-k="Space" hidden>Drift</button><button id="gas2099" data-k="ArrowUp">↑ Gas</button></footer>
 <dialog id="panel2099"><form method="dialog"><button style="float:right">Back</button></form><small>2099 &nbsp; / &nbsp; CIRCUIT SERIES</small><h2>FUTURE CANYON RUSH</h2>
@@ -190,7 +190,7 @@ header,#cars,#menu,footer{z-index:2}
 <label>Music<input data-pref="music" type="range" min="0" max="1" step=".01"></label>
 <label>Engine<input data-pref="motor" type="range" min="0" max="1" step=".01"></label>
 <label>Road & wind<input data-pref="fx" type="range" min="0" max="1" step=".01"></label>
-<p>Three laps unlock the next circuit. Trial runs one lap. Steer with A/D, hold ↑ for gas, ↓ to brake and S to reverse. Hold Space through turns, release for turbo. Shift fires nitro. R resets to the last gate. Esc pauses.</p>
+<p>Three laps unlock the next circuit. Trial runs one lap. Steer with A/D, hold ↑ for gas, ↓ to brake and S to reverse. Hold Space through turns, release for turbo. Shift fires nitro. R resets to the last gate. Roadster uses R to fly and Shift+R to reset. Esc pauses.</p>
 <button id="launch2099">START ENGINE →</button></dialog>
 <style>
 #bilson{position:fixed;z-index:90;right:14px;top:42%;transform:translateY(-50%);padding:8px;background:linear-gradient(135deg,#263239,#080e14);border:1px solid #687679;border-radius:18px;text-align:center;color:white;font:700 11px Arial;box-shadow:0 5px 18px #0008;touch-action:manipulation}
@@ -400,6 +400,12 @@ async function loadNavigation(){
 }
 function roadworks(a){
  origin(a.x*5.65,a.z-d)
+ if(a.skyGate){
+  for(let side of [-1,1]){
+   for(let y of [1.17,1.46])face([0,y+.24,-.12],[side*.56,y,-.12],[side*.56,y+.107,-.12],[0,y+.347,-.12],0x54f6ff)
+   for(let j=1;j<7;j++)slab(side*1.07,.05,-j*3,.13,1.7,0xff9125)
+  }
+ }
  for(let s of [-1,1]){
   box(.87*s,.59,0,.123,1.16,.18,0x222337)
   box(.87*s,.1,0,.43,.18,.88,0x282933)
@@ -454,7 +460,7 @@ function driveRivals(dt){
   }
   a.v+=Math.max(-38*dt,Math.min(15.5*dt,desired-a.v))
   a.z+=a.v*dt
-  if(!a.cool&&Math.abs(a.z-d)<4.7&&Math.abs(a.x-x)<.405){
+  if(flightHeight<1.8&&!a.cool&&Math.abs(a.z-d)<4.7&&Math.abs(a.x-x)<.405){
    a.cool=1.15;hits++;impact();flash=.45
    if(crashResponse(a)){
     a.z=d+(a.z>=d?4.8:-4.8)
@@ -645,7 +651,7 @@ function mode(s){$('stripBtn').hidden=true;$('inside').hidden=$('view2099').hidd
  }
  styleLabel()
 }
-function garage(){if(strip){v=0;debt=0}strip=null;$('stripBtn').hidden=false;autoOff();assistedRun=false;seatView(false);$('dial2099').hidden=true;
+function garage(){resetFlight();if(strip){v=0;debt=0}strip=null;$('stripBtn').hidden=false;autoOff();assistedRun=false;seatView(false);$('dial2099').hidden=true;
  rush=null;lift=0;$('sideRace').hidden=$('coaster').hidden=$('future').hidden=false;$('slide2099').hidden=true;$('boost').dataset.k='Space';$('tip').textContent='Hold ↑ Gas · A / D Steer · Down Brake · Space Nitro · P Pause'
  $('cars').hidden=false
  state='menu';duel=cupMode=cupDone=false;countdown=x=d=chase=lateral=flash=zoom=0;boost=false;rivals=[];particles=[]
@@ -665,7 +671,7 @@ function start(raceRivals=duel,reset=false,cup=cupMode){
  if(state==='race')return
  if(document.activeElement)document.activeElement.blur()
  audioStart()
- if(state!=='pause'||reset){autoOff();assistedRun=false;resetView()
+ if(state!=='pause'||reset){resetFlight();autoOff();assistedRun=false;resetView()
   cupMode=cup;cupDone=false
   track=cupMode?courses[round]:courses[0]
   document.body.style.background=track.sky
@@ -677,8 +683,8 @@ function start(raceRivals=duel,reset=false,cup=cupMode){
   runDay=new Date(day*86400000).toISOString().slice(0,10)
   cars=dailyTraffic(cupMode?track.seed:day,!duel&&!cupMode)
   navForRace=(lane,block)=>Math.abs(lane-block)<.3?lane+(lane>0?-.66:.66):lane
-  if(duel){
-   const zones=[-.33,-.99,.99,.33].map((lane,i)=>({x:lane,z:610+660*i,v:0,barrier:true}))
+  if(duel||selected===4){
+   const zones=selected===4?[-.33,.33,-.99,.99,-.33,1.65,.33].map((lane,i)=>({x:lane,z:345+390*i,v:0,barrier:true,skyGate:true})):[-.33,-.99,.99,.33].map((lane,i)=>({x:lane,z:610+660*i,v:0,barrier:true}))
    // Assign traffic a clear lane if its path meets a work site.
    for(let a of cars){
     for(let site of zones)if(a.x===site.x&&site.z>a.z&&site.z<a.z+a.v*60){
@@ -711,6 +717,7 @@ onkeydown=e=>{
  if(e.code==='KeyG'&&selected===0&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!$('panel2099').open&&(state==='menu'||state==='race')){
   e.preventDefault();if(!e.repeat)toggleSoftTop();return
  }
+ if(e.code==='KeyR'&&selected===4&&state==='race'&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(!e.repeat)toggleFlight();return}
  if(e.code==='KeyT'&&!e.repeat&&state==='race'){e.preventDefault();autoToggle();return}autoManual(e.code);if(rush&&e.code==='KeyR'&&!e.repeat)respawn2099()
  if(rush&&countdown<.34&&countdown>0&&e.code==='ArrowUp'&&!e.repeat)rush.ready=true
  if(rush&&state==='win'&&e.code==='Enter'&&e.target?.tagName!=='BUTTON'){e.preventDefault();retry2099(true);return}
@@ -882,6 +889,19 @@ const names2099='Canyon Gateway|Dustline Express|Redstone Ridge|Neon Gorge|Skyli
 let prefs={open:0,bests:{},medals:{},difficulty:1,assist:true,music:.32,motor:.75,fx:.8,sens:1,camera:'chase',reduced:false,quality:1,paint:'#24344f'}
 try{Object.assign(prefs,JSON.parse(localStorage.rush2099||'{}'))}catch{}
 function save2099(){try{localStorage.rush2099=JSON.stringify(prefs)}catch{}}
+let flightHeight=0,flightTarget=false
+function resetFlight(){flightHeight=0;flightTarget=false}
+function toggleFlight(){
+ if(selected!==4||state!=='race')return
+ flightTarget=!flightTarget
+ if(flightTarget)assistedRun=true
+}
+function flightStep(dt){
+ if(selected!==4||countdown)return
+ const target=flightTarget?3.85:0
+ flightHeight+=Math.max(-5*dt,Math.min(6.8*dt,(target-flightHeight)*7*dt))
+ if(Math.abs(target-flightHeight)<.005)flightHeight=target
+}
 let strip=null;let rush=null,lift=0,renderHero=false
 function configure(){
  musicLevel=+prefs.music;engineLevel=+prefs.motor;effectLevel=+prefs.fx
@@ -927,11 +947,11 @@ function launch(id,format){
   r.sky=sideways?'linear-gradient(#091534,#385aa0 34%,#ff9a74 57%,#b9715b)':'linear-gradient(#171741,#ca5178 33%,#ffc170 53%,#703658)'
   document.body.style.background=r.sky
  }
- if(custom)applyLab(r,custom);autoUI();showDial();lift=0;$('cupHud').hidden=false;$('cupHud').textContent=coaster?format.toUpperCase():custom?'TRACK LAB':names2099[id];$('tip').textContent='Hold ↑ Gas · ↓ brake · Space drift · Shift nitro · R reset'
+ resetFlight();if(custom)applyLab(r,custom);autoUI();showDial();lift=0;$('cupHud').hidden=false;$('cupHud').textContent=coaster?format.toUpperCase():custom?'TRACK LAB':names2099[id];$('tip').textContent='Hold ↑ Gas · ↓ brake · Space drift · Shift nitro · R reset'
  $('boost').dataset.k='ShiftLeft';$('slide2099').hidden=false
 }
 function message2099(msg){rush.notice=msg;rush.until=t+1.3}
-function respawn2099(){
+function respawn2099(){resetFlight()
  if(!rush||state!=='race'||countdown)return
  d=rush.gate*rush.L/16;x=lateral=chase=v=lift=rush.vy=0;flash=.35;rush.trick=false;rush.flight=null;rush.air=0;rush.turbo=0;boost=false
 }
@@ -1042,7 +1062,7 @@ function simulate2099(dt){
   }
   for(let b of cars)if(Math.abs(b.z-a.z)<4&&Math.abs(a.x-b.x)<.35&&a.v>b.v)a.v=b.v*.8
  }
- for(let a of [...cars,...rivals])if(!flash&&Math.abs(lift-(a.air||0))<.6&&Math.abs(a.z-d)<4&&Math.abs(a.x-x)<.36){
+ for(let a of [...cars,...rivals])if(!flash&&Math.abs(lift+flightHeight-(a.air||0))<.6&&Math.abs(a.z-d)<4&&Math.abs(a.x-x)<.36){
   flash=.72;hits++;impact();v*=.55;lateral=x>a.x?2:-2
  }
  if(r.laps===1&&r.trace.length<=Math.floor(t*15))r.trace.push([+d.toFixed(2),+x.toFixed(3)])
@@ -1537,7 +1557,7 @@ function effects(dt,X,dist,f,pitch,camX,camY){
  pen.fillStyle=grad;pen.globalAlpha=alpha;pen.fillRect(a-r,b-r,2*r,2*r)
  }
  const yaw=steerYaw(),sin=Math.sin(yaw),cos=Math.cos(yaw)
- function local(a,b,z){return [X+a*cos+z*sin,b,z*cos-a*sin]}
+ function local(a,b,z){return [X+a*cos+z*sin,b+flightHeight,z*cos-a*sin]}
  for(let s of [-1,1]){
  let [sx,sy,sz]=local(s*.95,.16,-1.9)
  let [a,b,k]=project(...local(s*models[selected].lamp[0],...models[selected].lamp.slice(1)))
@@ -1621,7 +1641,7 @@ function step(dt){if(strip)return stripStep(dt);if(rush)return simulate2099(dt)
    if(a.pursuit&&rear)a.v=Math.min(a.v,Math.max(0,(d-32-a.z)/dt));
   }
   a.z+=a.v*dt
-  if(a.hit)continue
+  if(a.hit||flightHeight>=1.8)continue
   let after=a.z-d
   // Check lateral separation throughout the overlapping part of this frame.
   if(Math.min(before,after)<=4.32&&Math.max(before,after)>=-4.32){
@@ -1642,10 +1662,10 @@ $('reward').textContent='NEAR MISS '+passes+'  /  '+(refill<.005?'NITRO FULL':'+
   }
  }
  ghostStep()
- const hazard=duel&&cars.find(a=>a.barrier&&!a.hit&&a.z>d&&a.z-d<150&&Math.abs(a.x-x)<.44)
+ const hazard=(duel||selected===4)&&flightHeight<1.8&&cars.find(a=>a.barrier&&!a.hit&&a.z>d&&a.z-d<(a.skyGate?320:150)&&Math.abs(a.x-x)<.44)
  if(hazard){
   $('reward').className=''
-  $('reward').textContent='ROADWORKS  /  '+Math.ceil(hazard.z-d)+' m'
+  $('reward').textContent=(hazard.skyGate?'R FLY OR STEER / ':'ROADWORKS / ')+Math.ceil(hazard.z-d)+' m'
   $('reward').hidden=false
  }else $('reward').hidden=t>=rewardUntil
  if(d>=3000&&t<=60){if(!assistedRun&&!duel&&(!best||t<best)){best=t;record();try{localStorage.speedBest=t}catch{}}mode('win')}
@@ -1954,9 +1974,9 @@ function origin(a,b,r=0){ox=a;oz=b;cs=Math.cos(r);sn=Math.sin(r)}
 let carScale=1
 function point(p,color,l){
  if(dragSin){const y=p[1]-.536,z=p[2]+1.41;p=[p[0],.536+y*dragCos+z*dragSin,-1.41+z*dragCos-y*dragSin,p[3]]}
- if(carScale!==1)p=[p[0]*carScale,p[1]*carScale,p[2]*carScale,p[3]];if(renderHero&&!dragSin&&(lift||bodyLean||bodyPitch)){
+ if(carScale!==1)p=[p[0]*carScale,p[1]*carScale,p[2]*carScale,p[3]];if(renderHero&&!dragSin&&(flightHeight||lift||bodyLean||bodyPitch)){
   let flex=Math.max(0,Math.min(1,(p[1]-.17)*2))
-  p=[p[0],p[1]+lift+flex*(p[0]*bodyLean+p[2]*bodyPitch),p[2]]
+  p=[p[0],p[1]+lift+flightHeight+flex*(p[0]*bodyLean+p[2]*bodyPitch),p[2]]
  }
  if(coating){
   coatData[coatSize++]=ox+p[0]*cs+p[2]*sn;coatData[coatSize++]=p[1];coatData[coatSize++]=oz+p[2]*cs-p[0]*sn
@@ -2838,6 +2858,76 @@ function trackhawkBody(travel){
  box(0,.647,2.405,1.016,.051,.038,black)
  box(0,.295,2.351,1.823,.052,.169,black)
 }
+function aeroRoadster(travel){
+ const pearl=0xdce3eb,carbon=0x10131d,glass=0x0a1928
+ const air=renderHero?flightHeight:0
+ for(const s of [-1,1]){
+  const P=(x,y,z)=>[s*x,y,z]
+  let prev
+  for(const [z,w,h,r] of [[-2.36,.892,.74,.763],[-2.04,1.019,.806,.86],[-1.51,1.047,.891,1.02],[-.82,1,.813,1.198],[-.22,.978,.786,1.267],[.22,.968,.758,1.24],[1.3,1.028,.844,.741],[1.62,1.035,.857,.656],[2.11,.951,.532,.549],[2.445,.685,.427,.45]]){
+   const row=[P(0,r,z),P(.589,r-.016,z),P(.693,r-.046,z),P(w*.864,h-.022,z),P(w,h-.136,z),P(w*.984,.318,z),P(w*.933,.142,z),P(0,.142,z)]
+   if(prev)for(let j=0;j<7;j++){
+    const pane=(j<2&&z>=-1.51&&z<=1.3)||(j===2&&z>=-.82&&z<=1.3)
+    paintPanels=!pane&&j<5
+    face(prev[j],row[j],row[j+1],prev[j+1],pane?glass:j>=5?carbon:pearl)
+   }
+   paintPanels=true
+   if(!prev||z===2.445)for(let j=0;j<6;j++)face(row[j],row[j+1],row[7],row[7],z>0?carbon:pearl)
+   prev=row
+  }
+  paintPanels=false
+  for(let z of [-1.51,1.53]){
+   wheelSet(s,z,.397,travel,4)
+   const arch=(a,r,x)=>P(x,.397+Math.sin(a)*r,z+Math.cos(a)*r)
+   paintPanels=true
+   for(let k=0;k<18;k++){
+    const a=k*Math.PI/18,b=(k+1)*Math.PI/18
+    face(arch(a,.414,1.078),arch(b,.414,1.078),arch(b,.465,1.026),arch(a,.465,1.026),pearl)
+    face(arch(a,.465,1.026),arch(b,.465,1.026),arch(b,.452,.785),arch(a,.452,.785),pearl)
+    face(arch(a,.452,.785),arch(b,.452,.785),arch(b,.323,.649),arch(a,.323,.649),pearl)
+   }
+   paintPanels=false
+   const p=(u,r)=>P(1.096,.397+Math.sin(u)*r,z+Math.cos(u)*r)
+   for(let i=0;i<6;i++){
+    let a=i*Math.PI/3-travel/.397
+    for(let j=0;j<5;j++){
+     const b=a+j*.21
+     face(p(b,.113),p(b,.314),p(b+.21,.314),p(b+.21,.113),j<2?carbon:0xb8c2d1)
+    }
+    face(p(a,.04),p(a,.322),p(a+.135,.322),p(a+.41,.04),0x171a24)
+   }
+  }
+  face(P(.698,1.195,.22),P(.656,1.205,.22),P(.855,.756,1.3),P(.894,.746,1.3),pearl)
+  face(P(.698,1.151,-.82),P(.712,1.147,-.784),P(.884,.78,-.854),P(.862,.78,-.901),carbon)
+  box(s*.974,.176,.022,.09,.075,2.08,carbon)
+  box(s*.979,.624,.912,.048,.038,.18,0xff8b18)
+  trim(P(.656,.441,2.445),P(.864,.602,1.996),.017,.012,0xf4feff)
+  box(s*.486,.834,-2.168,.046,.245,.093,carbon)
+  paintPanels=true
+  face(P(0,.949,-2.044),P(1.032,.919,-2.044),P(1.073,1.008,-2.466),P(0,1.049,-2.466),pearl)
+  face(P(0,1.049,-2.466),P(1.073,1.008,-2.466),P(1.073,.94,-2.466),P(0,.977,-2.466),pearl)
+  face(P(1.073,1.008,-2.466),P(1.032,.919,-2.044),P(1.046,.768,-2.094),P(1.102,.745,-2.492),pearl)
+  paintPanels=false
+  for(let x of [.172,.518]){
+   disc(s*x,.367,-2.417,.084,0x767f90)
+   disc(s*x,.367,-2.423,.067,air>.05?0x52deff:carbon)
+   if(air>.05){
+    const len=Math.min(air,.85+.09*Math.sin(t*40+x*9))
+    for(const z of [-1.36,1.31]){
+     face(P(x+.25,.158,z),P(x+.42,.158,z),P(x+.358,.14-len,z-.13),P(x+.332,.14-len,z-.13),0x43bfff)
+     face(P(x+.31,.158,z-.02),P(x+.37,.158,z-.02),P(x+.345,.14-len*.73,z-.15),P(x+.34,.14-len*.73,z-.15),0xe7ffff)
+    }
+   }
+  }
+ }
+ box(0,.434,2.451,1.373,.018,.017,0xecffff)
+ box(0,.139,2.318,1.564,.048,.344,carbon)
+ box(0,.654,-2.369,1.803,.105,.04,carbon)
+ box(0,.659,-2.399,1.772,.042,.024,keys.ArrowDown?0xff8a65:0xff1938)
+ box(0,.519,-2.394,.31,.122,.027,0xcfd7da)
+ box(0,.301,-2.372,1.691,.297,.073,carbon)
+ for(let j=-2;j<=2;j++)box(j*.33,.194,-2.414,.032,.187,.144,0x303847)
+}
 function jetBody(travel){
  const black=0x101829,metal=0x96acc4
  function shell(x,rows,col){
@@ -3095,7 +3185,8 @@ function vehicleMesh(X,Z,paint,hero,yaw=0,travel=d){
  // The player has a soft contact shadow in the road shader.
  if(!renderHero)slab(0,.021,0,1.78,4.04,0x24262d)
  if(hero&&selected!==3){
-  if(selected===16)trackhawkBody(travel)
+  if(selected===4)aeroRoadster(travel)
+  else if(selected===16)trackhawkBody(travel)
   else if(selected===14||selected===15)dragBody(travel)
   else if(selected===13)redeyeBody(travel)
   else if(selected===12)jetBody(travel)
@@ -3739,7 +3830,7 @@ function draw(dt){
  dist+=(Math.max(14.5,8/ratio)-dist)*side
  gl.uniform3f(motion,d%10,1-v*.004,Math.sin(d/180+.85))
  gl.uniform1f(centerX,wide?.445:0)
- let X=x*5.65,camX=chase*5.65,camY=(rush&&prefs.camera==='low'?2.25:3.15)+lift*.36+(prefs.reduced?0:flash*.14*Math.sin(t*107))
+ let X=x*5.65,camX=chase*5.65,camY=(rush&&prefs.camera==='low'?2.25:3.15)+flightHeight+lift*.36+(prefs.reduced?0:flash*.14*Math.sin(t*107))
  landscapeIndex=show||rush?0:courses.indexOf(track)
  dusk.hidden=!!rush||landscapeIndex!==0
  const skyPose=show?"scaleX(1.32)":""
@@ -3769,7 +3860,7 @@ function draw(dt){
  camY+=(5.2-camY)*side;camY+=rideHeight
  viewX=show?-dist*Math.sin(ang):camX+(X-camX)*blend-dist*Math.sin(ang);viewY=show?(tall?1.88:1.575):camY+(tall?.465:0);viewZ=-dist*Math.cos(ang)
  if(seat){
-  viewX=X-.22;viewY=(tall?1.59:1.13)+lift+rideHeight;viewZ=.06
+  viewX=X-.22;viewY=(tall?1.59:1.13)+flightHeight+lift+rideHeight;viewZ=.06
   ang=steerYaw()*.65
  }
  gl.uniform3f(leafLoc,(landscapeIndex===1?-.44:.48)*ratio/f,.24,show?-1:1)
@@ -3778,9 +3869,9 @@ function draw(dt){
  let pitch=show?Math.atan((viewY-(tall?1.04:.695))/dist)-Math.atan((wide?-.018:ratio<.7?.286:.147)/f):Math.atan((tall?2.676:2.5)/dist)-.212
  if(here&&!prefs.reduced)pitch-=.115*Math.cos(d*Math.PI/160)*Math.cos(ang)
  if(inLoop)pitch=Math.atan2(viewY-.7,dist)-.245
- pitch+=(Math.atan2(viewY-.72,dist)-pitch)*side
+ pitch+=(Math.atan2(viewY-.72-flightHeight,dist)-pitch)*side
  if(!show&&orbit2099){
-  const target=Math.atan2(viewY-(tall?1.04:.72)-lift,dist)-.073
+  const target=Math.atan2(viewY-(tall?1.04:.72)-flightHeight-lift,dist)-.073
   pitch+=(target-pitch)*Math.min(1,blend+arc)
  }
  if(seat){
@@ -3912,7 +4003,7 @@ function draw(dt){
   }
   a.prevView={dx,dz,time:t}
  }
- if(!show)for(let a of cars)if(!a.hit&&a.z-d>(orbit2099?-185:-6)&&a.z-d<185)a.barrier?roadworks(a):movingCar(a,parseInt(a.color.slice(1),16),a.z)
+ if(!show)for(let a of cars)if(!a.hit&&a.z-d>(orbit2099?-185:-6)&&a.z-d<(a.skyGate?320:185))a.barrier?roadworks(a):movingCar(a,parseInt(a.color.slice(1),16),a.z)
  for(let a of rivals)if(a.z-d>(orbit2099?-185:-5)&&a.z-d<185)movingCar(a,a.color,a.z)
  if(here)shapeCoaster(roadStart,count,lapS,here)
  const environmentVertices=count/6
@@ -3990,7 +4081,7 @@ $('stripBtn').onclick=()=>{
 }
 $('stripBack').onclick=()=>grid.close()
 $('stripGo').onclick=()=>{grid.close();selectModel(+$('stripCar').value);launchStrip()}
-function launchStrip(){
+function launchStrip(){resetFlight()
  const cpu=+$('stripCPU').value,level=$('stripLevel').selectedIndex
  strip={cpu,level,L:+$('stripTrack').value,course:$('stripTrack').selectedIndex?"Classic 5 km":"Blue Mile",z:0,speed:0,name:models[cpu].name,me:0,them:0}
  document.activeElement?.blur();audioStart();resetView();autoOff();seatView(false)
@@ -4037,7 +4128,7 @@ function stripStep(dt){
 function advance(dt){
  if(state!=='race'){debt=0;return}
  debt+=dt
- while(debt+1e-10>=1/120&&state==='race'){debt-=1/120;const oldSpeed=v;step(1/120)
+ while(debt+1e-10>=1/120&&state==='race'){debt-=1/120;const oldSpeed=v;flightStep(1/120);step(1/120)
   if(selected===17&&manual&&!bilEV)v=Math.min(v,carTopSpeed()*bilRatios[gear])
   if((selected!==14&&selected!==15)||v<=0||countdown)dragPitch=0
   else dragPitch+=((v>oldSpeed?launchPitch(v):0)-dragPitch)*.155
@@ -4046,12 +4137,12 @@ function advance(dt){
 const originalGo=$('go').onclick,originalOther=$('other').onclick
 $('go').onclick=()=>rush&&state==='win'?retry2099(true):originalGo()
 $('other').onclick=()=>state==='stripEnd'?(garage(),$('stripBtn').click()):rush?retry2099():originalOther()
-$('touchDrive').onclick=()=>{if(hybridCar())cycleRev();else if(selected===0)toggleSoftTop()}
+$('touchDrive').onclick=()=>{if(selected===4)toggleFlight();else if(hybridCar())cycleRev();else if(selected===0)toggleSoftTop()}
 let lastTouch=''
 function frame(now){
  bilScreen()
- const touchLabel=state!=='race'?'':hybridCar()?revNames[revMode]+' ↻':selected===0?(spyder?'Raise roof':'Lower roof'):''
- if(lastTouch!==touchLabel){lastTouch=touchLabel;$('touchDrive').hidden=!touchLabel;$('touchDrive').textContent=touchLabel}
+ const touchLabel=state!=='race'?'':selected===4?(flightTarget?'LAND - R':'FLY - R'):hybridCar()?revNames[revMode]+' ↻':selected===0?(spyder?'Raise roof':'Lower roof'):''
+ if(lastTouch!==touchLabel){$('touchDrive').classList.toggle('flight',selected===4);lastTouch=touchLabel;$('touchDrive').hidden=!touchLabel;$('touchDrive').textContent=touchLabel}
 if(state==='race')pad2099();let dt=Math.min(.1,(now-last)/1000);last=now;advance(dt)
  mix(dt)
  if(state==='race'){
