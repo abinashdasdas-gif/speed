@@ -1801,6 +1801,12 @@ float groundLight(){
  return 1.+fade*clamp(shade,-.39,.37);
 }
 uniform samplerCube environment;
+uniform sampler2D radianceMap;
+vec3 radiance(vec3 dir,float blur){
+ vec2 uv=vec2(.5+.15915494*atan(dir.x,dir.z+.00001),.5+.5*dir.y);
+ vec4 m=texture2D(radianceMap,uv,blur);
+ return m.rgb*(m.a*20.);
+}
 uniform float reflectionOn;
 uniform vec3 skyTint;
 float hash(vec3 p){
@@ -1847,15 +1853,11 @@ void main(){
   float nv=clamp(dot(N,V),0.,1.);
   float fresnel=.045+.955*pow(1.-nv,5.);
   float shape=clamp(dot(R,L),0.,1.);
-  float sun=pow(shape,310.)+.29*pow(shape,64.)+.085*pow(shape,9.);
-  float line=R.y-.10-.055*sin(R.x*7.+R.z*3.);
-  vec3 sky=mix(vec3(.12,.09,.14),vec3(1.,.7,.45),smoothstep(-.11,.12,line));
-  sky=mix(sky,vec3(.29,.55,.87),smoothstep(.12,.84,line));
-  sky+=vec3(.98,.86,.68)*exp(-abs(line)*24.);
-  sky*=skyTint;
+  vec3 sky=radiance(R,.55)*skyTint;
   vec4 live=textureCube(environment,R);
-  vec3 reflected=live.rgb+sky*(1.-live.a);
-  vec3 surface=mix(sky,reflected,reflectionOn);
+  vec3 surface=mix(sky,live.rgb*live.rgb*1.28,reflectionOn*live.a*.84);
+  vec3 ambient=radiance(N,5.)*skyTint;
+  float sun=pow(shape,410.)*3.8+pow(shape,48.)*.32;
   bool windowPane=dot(coatN,coatN)>2.;
   // Paint-space metallic grains, filtered by projected footprint.
   float footprint=pixelScale/max(1.,length(coatV));
@@ -1863,22 +1865,22 @@ void main(){
   float tilt=hash(floor(flakePos*68.)+17.);
   float glint=pow(max(0.,cos(tilt*6.283+dot(R,vec3(5.,3.,4.)))),14.);
   float visible=smoothstep(22.,118.,footprint)*smoothstep(.04,.38,nv);
-  c*=.78+.30*max(0.,dot(L,N))+.10*N.y;
-  c+=visible*((grain-.5)*.083*c+vec3(1.,.92,.72)*smoothstep(.74,.99,grain)*glint*.14);
-  // Neutral clear coat over the coloured base and shaded rocker panels.
-  c*=.63+.37*smoothstep(.14,.81,flakePos.y);
-  float gloss=.115+.74*fresnel;
-  c=mix(c,surface,gloss);
-  c+=surface*.12*smoothstep(.12,.76,N.y);
-  c+=skyTint*vec3(.095,.105,.12)*exp(-abs(R.y-.33)*21.);
-  c+=pow(1.-nv,3.)*smoothstep(-.32,.24,N.y)*vec3(.22,.25,.29)*skyTint;
-  c+=vec3(.13,.102,.077)*exp(-abs(line)*39.)*smoothstep(.06,.75,nv);
+  // Dielectric clearcoat over pigmented metallic paint.
+  float nl=max(0.,dot(L,N));
+  vec3 diffuse=c*c*(vec3(.47+.52*nl+.14*N.y)+.22*min(ambient,vec3(2.)));
+  diffuse*=.54+.46*smoothstep(.12,.8,flakePos.y);
+  float flake=visible*smoothstep(.67,.98,grain)*glint;
+  vec3 under=diffuse+(.052+.18*flake)*c*radiance(R,2.8)*skyTint;
+  vec3 energy=under*(1.-fresnel)+surface*(fresnel+.035);
   if(windowPane){
-   float tintLevel=smoothstep(.55,1.65,flakePos.y);
-   vec3 tintGlass=rgb*vec3(.34,.48,.64)+vec3(.018,.031,.047)*tintLevel;
-   c=mix(tintGlass,surface,.22+.55*fresnel+.11*tintLevel);
+   float glaze=.145+.79*pow(1.-nv,4.);
+   energy=rgb*rgb*.41+surface*glaze;
   }
-  c+=vec3(1.,.94,.83)*sun*.75;
+  energy+=skyTint*vec3(1.,.86,.67)*sun*(.22+.78*fresnel);
+  // Soft shoulder keeps detail on white cars in direct light.
+  energy=max(vec3(0.),energy);
+  vec3 high=max(energy-.58,vec3(0.));
+  c=sqrt(min(energy,vec3(.58))+.42*high/(high+.42));
  }
  if(shadowTexel>0.&&dot(coatV,coatV)>.001){
   float range=length(worldP-nearFocus);
@@ -1894,6 +1896,35 @@ const sceneBuffer=gl.createBuffer(),coatBuffer=gl.createBuffer()
 const coatData=new Float32Array(240000)
 let playerPaint=false,coatSize=0,nX=0,nY=0,nZ=0,coating=false
 const attrs=['pos','col','panelNormal','localPoint'].map(k=>gl.getAttribLocation(prog,k))
+// RGBM panorama in cylindrical equal-area coordinates, unit 5.
+function buildRadiance(){
+ const W=512,H=256,pixels=new Uint8Array(W*H*4)
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const h=(y+.5)*2/H-1,a=((x+.5)/W-.5)*Math.PI*2
+  const ridge=.018+.026*Math.sin(5*a)+.017*Math.cos(13*a)+.012*Math.sin(23*a)
+  const elevation=Math.max(0,h-ridge),sky=Math.exp(-4.8*elevation)
+  const glow=Math.exp(4.6*(Math.cos(a-.37)-1))
+  const cloud=.85+.15*Math.sin(13*a+Math.sin(32*h+a*3))*Math.cos(36*h)
+  const sun=Math.exp(560*(Math.cos(a-.37)-1)-530*(h-.215)**2)
+  const horizon=Math.exp(-Math.abs(h-ridge)*29)*cloud
+  const lit=h>ridge
+  const r=lit?.14+sky*(1.12+glow*2.8)+1.95*horizon+14*sun:.055+.052*(1+h)
+  const g=lit?.24+sky*(.42+glow*1.52)+1.33*horizon+10*sun:.044+.035*(1+h)
+  const b=lit?.56+.17*cloud+sky*(.04+glow*.23)+.91*horizon+6*sun:.051+.037*(1+h)
+  const i=(y*W+x)*4,m=Math.ceil(Math.max(r,g,b)*255/20)
+  pixels[i]=Math.round(255*255*r/(20*m));pixels[i+1]=Math.round(255*255*g/(20*m));pixels[i+2]=Math.round(255*255*b/(20*m));pixels[i+3]=m
+ }
+ gl.activeTexture(gl.TEXTURE5)
+ const tex=gl.createTexture()
+ gl.bindTexture(gl.TEXTURE_2D,tex)
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+ gl.generateMipmap(gl.TEXTURE_2D)
+ gl.uniform1i(gl.getUniformLocation(prog,'radianceMap'),5)
+ gl.activeTexture(gl.TEXTURE0)
+}
+buildRadiance()
 const lightLoc=gl.getUniformLocation(prog,'sunlight'),scaleLoc=gl.getUniformLocation(prog,'pixelScale')
 gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuffer)
 for(let [i,key] of ['pos','col'].entries()){let a=gl.getAttribLocation(prog,key);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12)}
