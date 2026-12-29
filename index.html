@@ -721,7 +721,7 @@ function loadRushSamples(){
 function soundtrack(now,load){
  const m=loops.scoreLoop,e=loops.engineLoop
  if(m){m.vol.gain.setTargetAtTime(musicLevel,now,.1);m.src.playbackRate.setTargetAtTime(1+Math.min(.075,v*.0007),now,.18)}
- if(e){e.vol.gain.setTargetAtTime(selected===5?engineLevel*(shift>.08?.12:.48):0,now,.04);e.src.playbackRate.setTargetAtTime(.52+rpm/8300,now,.035)}
+ if(e){e.vol.gain.setTargetAtTime(selected===5?engineLevel*(shift>.08?.04:.09+.11*load):0,now,.04);e.src.playbackRate.setTargetAtTime(.52+rpm/8300,now,.035)}
 }
 function photon(travel){
  const glow=0x47faff,black=0x101528,edge=parseInt(prefs.paint.slice(1),16)
@@ -1291,29 +1291,28 @@ function audioStart(){
  let src=type==='noise'?ctx.createBufferSource():ctx.createOscillator()
  if(type==='noise'){src.buffer=noise;src.loop=true}
  else if(type==='bank'){
- // Uneven exhaust pulses from opposite banks over two revolutions
- let real=new Float32Array(97),imag=new Float32Array(97)
- const cylinders=name==='urusV8'?8:name==='w16'?16:name==='v12'||name==='revBank'?12:0;
-  const pulseSet=cylinders?Array.from({length:cylinders},(_,p)=>p):name==='ten'?[0,1,2,3,4,5,6,7,8,9]:name==='left'?[0,3,5,6]:[1,2,4,7];
-  for(let k=1;k<(cylinders?97:81);k++)for(let p of pulseSet){
- let phase=cylinders?(p+(name==='w16'?.065:.016)*Math.sin(p*2.39))*2*Math.PI*k/cylinders:name==='ten'?(p+.028*Math.sin(p*4))*Math.PI*k/5:(p+.008*p*p)*Math.PI*k/4,amp=1/(1+(name==='v12'?.008:name==='w16'?.014:.024)*k*k);if(name==='w16')amp*=1+.14*Math.cos(p*Math.PI/2)
- if(name==='urusV8'){phase+=.023*k*Math.sin(2.7*p);amp*=[1,.63,.92,.78,.94,.72,.86,.61][p]}
- if(name==='revBank'){
-   phase+=k*.008*Math.sin(p*Math.PI/3)
-   amp*=(1+.32*Math.cos(p*Math.PI)+.15*Math.cos(p*Math.PI/2))*(1+.9*Math.exp(-((k-24)**2)/90))
-  }
- real[k]+=Math.cos(phase)*amp;imag[k]+=Math.sin(phase)*amp
+  // Build each exhaust cycle from cylinder pulses and unequal header lengths.
+ const i=Number(name.slice(4)),c=powerSounds[i][0]
+ const real=new Float32Array(97),imag=new Float32Array(97)
+ for(let k=1;k<97;k++)for(let j=0;j<c;j++){
+  const bank=c===8?[1,-1,-1,1,-1,1,1,-1][j]:j%2?1:-1
+  const delay=bank*(i===2?.14:i===1?.1:i===6?.18:.042)+.028*Math.sin(j*2.45+i)
+  const phase=2*Math.PI*k*(j+delay)/c
+  const amp=(1+.23*bank+.13*Math.sin(j*3.7+i))/(1+(k/(c*1.45))**2)
+  real[k]+=amp*Math.cos(phase);imag[k]+=amp*Math.sin(phase)
  }
  src.setPeriodicWave(ctx.createPeriodicWave(real,imag))
  }else src.type=type
  let filter=ctx.createBiquadFilter(),vol=ctx.createGain()
  filter.type=type==='noise'?'bandpass':'lowpass';filter.frequency.value=cut;filter.Q.value=q;vol.gain.value=0
- src.connect(filter).connect(vol).connect(gain);src.start()
+ src.connect(filter).connect(vol).connect(gain);if(type==='noise')src.start(0,Math.random()*1.9);else src.start()
  voices[name]={freq:type==='noise'?filter.frequency:src.frequency,vol:vol.gain,cut:filter.frequency}
  }
- loadRushSamples();voice('ten','bank',2200,.65);voice('left','bank',500,1);voice('right','bank',650,1);voice('w16','bank',1700,.9);voice('w16rumble','triangle',450,.7);voice('exhaust16','sawtooth',750,.7);voice('intake16','noise',450,.85);voice('turbo16','noise',2300,2.4);voice('v12','bank',5200,.7);voice('revBank','bank',4000,.73);voice('revLow','triangle',680,.7);voice('revAir','noise',950,1.2);voice('revMotor','sine',4900,.6);voice('urusV8','bank',1900,.75);voice('urusBass','triangle',400,.8);voice('jetAir','noise',600,.7);voice('jetLow','noise',150,.78);voice('fanL','sine',3200,.6);voice('fanR','sine',3200,.6)
- voice('whine','sine',4500,.5);voice('wind','noise',450,.6);voice('road','noise',120,1)
- voice('hiss','noise',2500,.8);voice('skid','noise',1100,7)
+ loadRushSamples()
+ powerSounds.forEach(([c],i)=>{if(c)voice('bank'+i,'bank',900,.74)})
+ for(const name of ['intake','pipes','turbo','inverter','jetAir','jetLow','fxWind','fxRoad','fxHiss','skid'])voice(name,'noise',400,name==='skid'?7:name==='turbo'?2:.75)
+ for(const name of ['compressor','motor','rotor','fanL','fanR'])voice(name,'sine',5500,.65)
+ voice('body','triangle',680,.72)
  }
  ctx.resume()
  }catch{enabled=false;$('sound').textContent='Audio unavailable'}
@@ -1327,78 +1326,78 @@ function burst(hz,end,duration,level){
  amp.gain.setValueAtTime(level,now);amp.gain.exponentialRampToValueAtTime(.001,now+duration)
  src.connect(f).connect(amp).connect(gain);src.start();src.stop(now+duration)
 }
-let spool16=0,jetSpool=0,load16=0,release16=0
+// Cylinders, idle, redline, exhaust cutoff, turbo strength, gearbox ratios as speed fractions.
+const powerSounds=[
+ [10,930,8500,3500,0],[8,760,7500,2010,0],[8,660,6100,1100,.67],
+ [6,820,7750,2340,.55],[0,0,15000],[10,1050,9400,4500,0],
+ [4,1120,7950,2750,1],[16,850,8000,1850,.9],[12,1800,15000,6900,0],
+ [0,0,12000],[12,980,9500,4800,0],[8,740,6800,1570,.8],[0,0,7000]
+]
+let loadEdge=false,jetSpool=0,manifold=0,turbo=0,lastSound=-1
 function mix(dt){
- let run=state==='race'
+ const run=state==='race'
  if(ctx&&gain)gain.gain.setTargetAtTime(enabled&&run?.65:0,ctx.currentTime,.025)
- if(!run){jetSpool=0;spool16=load16=release16=0;return}
- zoom+=((boost?1:0)-zoom)*(1-Math.exp(-5*dt))
- const chironEngine=selected===7,f1Engine=selected===8,specialEngine=chironEngine||f1Engine||selected===12;const revLimit=f1Engine?15000:chironEngine?8000:6900;
- let max=chironEngine?[.134,.22,.326,.452,.603,.786,1].map(f=>carTopSpeed()*f):specialEngine?[.16,.30,.45,.61,.79,1].map(f=>carTopSpeed()*f):[19,36,57,80,105,carTopSpeed()]
+ if(!run){jetSpool=manifold=turbo=0;lastSound=-1;return}
+ const ev=electricDrive(),jet=selected===12,gas=!ev&&!jet
+ const [c,idle,limit,tone,pressure]=powerSounds[selected]
+ const speed=Math.min(1,Math.abs(v)/carTopSpeed()),brake=keys.ArrowDown||(rush&&keys.KeyS)
+ const pull=!!(throttleHeld()&&!brake&&!countdown)
+ const smooth=(a,b,k)=>a+(b-a)*(1-Math.exp(-k*dt))
+ const id=selected*2+Number(ev)
+ if(id!==lastSound){shift=gear=turbo=manifold=jetSpool=0;lastSound=id}
+ zoom=smooth(zoom,boost?1:0,5)
+ const ratios=selected===7?[.134,.22,.326,.452,.603,.786,1]:[.15,.27,.41,.57,.76,1]
  shift=Math.max(0,shift-dt)
- gear=Math.min(gear,max.length-1)
- if(selected===12||electricDrive()){gear=0;shift=0}else if(v>max[gear]&&gear<max.length-1){
-  while(gear<max.length-1&&v>max[gear])gear++
-  shift=chironEngine?.155:.19
-  if(chironEngine)release16=.58*spool16
-  else burst(360,70,.14,.5)
- }
- while(!electricDrive()&&gear>0&&v<max[gear-1]*.82)gear--
- let brake=(keys.ArrowDown||(rush&&keys.KeyS))&&v>24
- rpm+=((electricDrive()?Math.min(14000,180+13820*Math.abs(v)/carTopSpeed()):Math.max(f1Engine?1700:chironEngine?(throttleHeld()&&!brake&&!countdown?2350:870+35*Math.sin(t*27)):950,Math.min(revLimit,revLimit*Math.abs(v)/max[gear])))-rpm)*(1-Math.exp(-14*dt))
- jetSpool=selected===12?jetSpool+((brake||countdown?.13:boost?1:throttleHeld()||autopilot?.58+.34*Math.min(1,v/carTopSpeed()):.16)-jetSpool)*(1-Math.exp(-2.4*dt)):0
- if(selected===12)rpm=jetSpool*7000
- if(wasBoost&&!boost&&!chironEngine&&selected!==12)burst(4100,500,.42,.34)
- wasBoost=boost
+ if(gas){
+  if(speed>ratios[gear]&&gear<5+Number(selected===7)){
+   while(speed>ratios[gear]&&gear<ratios.length-1)gear++
+   shift=selected===8?.065:selected===1?.19:.125
+  }
+  while(gear>0&&speed<ratios[gear-1]*.78)gear--
+ }else gear=shift=0
+ const load=pull&&!shift?(boost?1:.88):0
+ if(gas&&pressure&&manifold>.64&&loadEdge&&!load&&enabled&&engineLevel)burst(2450,540,.19,turbo*.31*engineLevel)
+ loadEdge=!!load
+ manifold=smooth(manifold,load,load?10:24)
+ jetSpool=jet?smooth(jet,pull?(boost?1:.55+.43*speed):.13+speed*.24,pull?2.1:1.4):0
+ const floor=idle+(pull?1150:0)+26*Math.sin(t*23)+17*Math.sin(t*41)
+ rpm=smooth(rpm,jet?jetSpool*limit:ev?speed*14500:Math.max(floor,limit*speed/ratios[gear]),shift?27:15)
+ const r=Math.min(1,rpm/limit)
+ turbo=smooth(turbo,gas?pressure*manifold*Math.min(1,r*1.5):0,4)
  if(!ctx||!enabled||!voices.skid)return
- let now=ctx.currentTime,load=shift>.07?.25:brake||!throttleHeld()?.32:boost?1:v<61?.86:.62
- function tune(name,hz,level){
- level*=(['left','right','ten','whine','w16','w16rumble','exhaust16','intake16','turbo16','v12','revBank','revLow','revAir','revMotor','urusV8','urusBass','jetAir','jetLow','fanL','fanR'].includes(name)?engineLevel:effectLevel);let a=voices[name];a.freq.setTargetAtTime(hz,now,.031);a.vol.setTargetAtTime(level,now,.024)
+ let now=ctx.currentTime
+ soundtrack(now,manifold)
+ function set(name,hz,level,cut){
+  const a=voices[name]
+  a.freq.setTargetAtTime(Math.max(1,hz),now,.023)
+  a.vol.setTargetAtTime(level*(name==='skid'||name.startsWith('fx')?effectLevel:engineLevel),now,.019)
+  if(cut)a.cut.setTargetAtTime(cut,now,.034)
  }
- let base=rpm/120*(1+.004*Math.sin(t*37))
- soundtrack(now,load)
- const ten=selected===0||selected===5
- tune('ten',base,ten?(.26+.26*load):0)
- tune('left',base,hybridCar()||electricDrive()||ten||specialEngine?0:.16+.19*load);tune('right',base*1.003,hybridCar()||electricDrive()||ten||specialEngine?0:.16+.18*load);
-
- const pull16=chironEngine&&throttleHeld()&&!brake&&!countdown
- const rev16=Math.min(1,rpm/8000)
- if(!pull16&&load16>.85)release16=Math.max(release16,spool16)
- load16+=((pull16?1:0)-load16)*(1-Math.exp(-dt*16))
- spool16+=((pull16?Math.min(1,rev16*1.27):0)-spool16)*(1-Math.exp(-dt*(pull16?4:2.6)))
- release16*=Math.exp(-dt*8)
- const cut16=shift>.055?.31:1
- const drive16=load16*cut16
- const crank16=base*(1+.008*Math.sin(31*t)*(1-rev16))
- tune('w16',crank16,chironEngine?.105+.19*drive16:0)
- tune('w16rumble',crank16*4,chironEngine?.15+.083*drive16:0)
- tune('exhaust16',crank16*8.014,chironEngine?.077+.12*drive16:0)
- voices.exhaust16.cut.setTargetAtTime(270+rev16*1070+drive16*480,now,.042)
- tune('intake16',155+rev16*535,chironEngine?.065+.29*drive16:0)
- tune('turbo16',920+spool16*2140,chironEngine?.095*spool16+.29*release16:0)
- tune('v12',base,f1Engine?.18+.34*load:0);
-  voices.w16.cut.setTargetAtTime(Math.min(3200,550+rpm*.23*load),now,.035);voices.w16rumble.cut.setTargetAtTime(320+rpm*.045,now,.035);voices.v12.cut.setTargetAtTime(Math.min(9500,1300+rpm*.44*load),now,.025)
- for(let side of ['left','right'])voices[side].cut.setTargetAtTime(170+rpm*.17*load,now,.035)
- const revCombustion=hybridCar()&&revMode!==1
- const revGain=revCombustion?(revMode===2?.83:1)*(shift>.075?.48:1):0
- const revSpeed=Math.min(1,Math.abs(v)/carTopSpeed())
- const revCrank=base*(1+.36*Math.min(1,Math.max(0,(rpm-950)/5950)))
- const suvGain=selected===11?revGain:0
- tune('urusV8',base,suvGain*(.21+.255*load))
- tune('jetAir',360+1350*jetSpool,.31*jetSpool)
- tune('jetLow',97+175*jetSpool,.79*jetSpool)
- tune('fanL',265+1020*jetSpool,.024*jetSpool)
- tune('fanR',270+1026*jetSpool,.022*jetSpool)
- tune('urusBass',base*4,suvGain*(.085+.092*load))
- voices.urusV8.cut.setTargetAtTime(480+rpm*(.10+.23*load),now,.034)
- tune('revBank',revCrank,(selected===10?revGain:0)*(.15+.28*load))
- tune('revLow',revCrank*3,(selected===10?revGain:0)*(.095+.075*load))
- tune('revAir',380+revCrank*13,revGain*.145*load)
- tune('revMotor',125+revSpeed*3440,hybridCar()&&revMode===2?.035*load*Math.sqrt(revSpeed):0)
- voices.revBank.cut.setTargetAtTime(580+revCrank*(15+34*load),now,.027)
- tune('whine',chironEngine?600+spool16*1430:electricDrive()?75+rpm*.32:base*(chironEngine?29:39),revCombustion||selected===12?0:chironEngine?.012*spool16*drive16:electricDrive()?Math.min(.14,.006+.075*load*Math.abs(v)/carTopSpeed()+.03*zoom):f1Engine?.009*load+.012*zoom:Math.min(.095,.035*load*Math.abs(v)/75+.04*zoom))
- tune('wind',330+Math.abs(v)*6,Math.min(.34,.18*(v/95)**2));tune('road',102+Math.abs(v)*1.4,Math.min(.26,.18*Math.abs(v)/95))
- tune('hiss',2100+v*8,.13*zoom);tune('skid',950+100*Math.sin(t*23),brake?.24:0)
+ const base=rpm/120*(1+.002*Math.sin(t*31)+.004*(1-r)*Math.sin(t*51))
+ const power=gas?(shift?.36:1)*(hybridCar()&&revMode===2?.84:1):0
+ for(let i=0;i<powerSounds.length;i++)if(powerSounds[i][0]){
+  const active=gas&&selected===i
+  set('bank'+i,base,active?power*(.19+.36*manifold+.095*r):0,active?300+tone*(.17+.83*r)*(.46+.68*manifold):0)
+ }
+ set('body',base*c/2,power*(.092+.055*manifold)*(1-.55*r))
+ set('intake',180+650*r,power*(.035+.28*manifold)*(.35+r))
+ set('pipes',90+base*c*.65,power*(.11+.22*manifold+.09*r))
+ set('turbo',850+2500*turbo,.19*turbo)
+ set('compressor',570+1480*turbo,.015*turbo*turbo)
+ const motor=ev?1:hybridCar()&&revMode===2?.34:0
+ const drive=motor*Math.min(1,speed*22)*(.28+.72*manifold+(brake?.37:0))
+ const pitch=65+speed*(selected===9?1260:selected===4?2120:1720)
+ set('motor',pitch,.051*drive)
+ set('rotor',pitch*(selected===9?1.5:2.018),.016*drive)
+ set('inverter',330+speed*1600,.13*drive)
+ set('jetAir',390+1800*jetSpool,.39*jetSpool)
+ set('jetLow',90+180*jetSpool,.98*jetSpool)
+ set('fanL',210+1050*jetSpool,.023*jetSpool)
+ set('fanR',215+1060*jetSpool,.022*jetSpool)
+ set('fxWind',320+speed*1270,.19*speed**1.5)
+ set('fxRoad',100+speed*170,.17*Math.sqrt(speed))
+ set('fxHiss',2100+speed*1250,.08*zoom)
+ set('skid',950+100*Math.sin(t*23),brake&&Math.abs(v)>24?.19:0)
 }
 const fx=$('fx'),pen=fx.getContext('2d')
 function impact(){
@@ -3479,7 +3478,7 @@ function stripStep(dt){
  if(boost)n=Math.max(0,n-dt*.36)
  const drive=(speed,i,nos)=>Math.min((arcadeMph[i]/mphPerMetreSecond)||topSpeed,speed+dt*(accel(i)+(nos?10:0)))
  v=gas?Math.min(carTopSpeed(),v+(drive(v,selected,boost)-v)*(selected===12?1:revPower())):Math.max(0,v-dt*(keys.ArrowDown?31:4))
- if(selected!==7)gear=selected===12||electricDrive()?0:Math.min(5,Math.floor(v/carTopSpeed()*6))
+
  if(t>[.64,.29,.09][r.level])r.speed=drive(r.speed,r.cpu,t<[0,1.55,2.68][r.level])
  d+=v*dt;r.z+=r.speed*dt
  if(!r.me&&d>=L)r.me=t-(d-L)/v
