@@ -197,7 +197,7 @@ dialog,dialog *{touch-action:pan-y}dialog{max-height:92dvh;overflow-y:auto}
 @media(max-height:540px){#bilson{right:4px;top:40%;transform:translateY(-50%) scale(.8);transform-origin:right center}}
 </style>
 <div id="bilson" hidden><button id="bilMode">F - V18 AWD</button><span id="bilGear">A1</span><button id="stickBtn" title="Manual stick · Q down / E up" aria-label="Toggle stick shifter">↕</button><div id="gate"><i id="lever"></i><button id="bilDown" title="Q" aria-label="Downshift">−</button> <button id="bilUp" title="E" aria-label="Upshift">+</button></div></div>
-<dialog id="reveal"><div class="bmark">BILSON</div><h2>ENGANGERED</h2><b style="color:#96ff65">V18 &nbsp; / &nbsp; ELECTRIC &nbsp; / &nbsp; AWD</b><p>For Dad and everyone who races with me.<br>The first car from my dream company.</p><p>F switches gas and electric AWD.<br>Tap the green circle in gas mode for the stick.<br>Shift with Q / E or the − / + buttons.</p><button id="bilClose">See the car</button></dialog>
+<dialog id="reveal"><div class="bmark">BILSON</div><h2>ENGANGERED</h2><b style="color:#96ff65">V18 &nbsp; / &nbsp; ELECTRIC &nbsp; / &nbsp; AWD</b><p>For Dad and everyone who races with me.<br>The first car from my dream company.</p><p>F switches gas and electric AWD.<br>T toggles Autopilot in both modes.<br>Tap the green circle in gas mode for the stick.<br>Shift with Q / E or the − / + buttons.</p><button id="bilClose">See the car</button></dialog>
 <script>
 const $=id=>document.getElementById(id),c=$('screen'),keys={}
 let w,h,H,W,state='menu',d=0,x=0,v=0,t=0,n=1,cars=[],flash=0,boost=false,best=0,ctx,gain,motor
@@ -1230,7 +1230,7 @@ function hud2099(){if(typeof document.body.append==='function')routeMap({...trac
 let bilEV=false,manual=false
 const bilRatios=[.095,.154,.221,.299,.387,.485,.594,.714,.849,1]
 function bilSwitch(){
- bilEV=!bilEV;manual=false;gear=shift=0;autoOff();revUI()
+ bilEV=!bilEV;manual=false;gear=shift=0;autoUI();revUI()
 }
 function changeBilGear(dir){
  if(selected!==17||state!=='race'||!manual||bilEV)return
@@ -1239,7 +1239,7 @@ function changeBilGear(dir){
  gear=next;shift=.115
 }
 $('bilMode').onclick=bilSwitch
-$('stickBtn').onclick=()=>{if(!bilEV)manual=!manual}
+$('stickBtn').onclick=()=>{if(!bilEV){if(autopilot)autoOff();manual=!manual}}
 $('bilUp').onclick=()=>changeBilGear(1)
 $('bilDown').onclick=()=>changeBilGear(-1)
 $('bilClose').onclick=()=>$('reveal').close()
@@ -1275,10 +1275,10 @@ $('powerRev').onclick=cycleRev
 function revPower(){return selected===17?(bilEV?1.74:1.61):selected===15?2.57:selected===14?2.65:selected===12?3.1:hybridCar()?[1,.91,1.32][revMode]:1}
 function revSteer(){return selected===17?1.02:hybridCar()?[1.09,.89,1.02][revMode]:1}
 function electricDrive(){return selected===17&&bilEV||selected===4||selected===9||hybridCar()&&revMode===1}
-function autoAvailable(){return (hybridCar()?revMode!==0:selected===12||(!strip||selected===9)&&electricDrive())&&state==='race'&&!cupMode&&!(rush&&rush.coaster)}
+function autoAvailable(){return (selected===17||(hybridCar()?revMode!==0:selected===12||(!strip||selected===9)&&electricDrive()))&&state==='race'&&!cupMode&&!(rush&&rush.coaster)}
 function autoUI(){const b=$('autoPilot');b.hidden=!autoAvailable();b.setAttribute('aria-pressed',String(autopilot));b.textContent=autopilot?'AUTOPILOT ON - T':'AUTOPILOT OFF - T'}
 function autoOff(){autopilot=false;autoCap=0;autoUI()}
-function autoToggle(){if(autopilot){autoOff();return}if(!autoAvailable())return;autopilot=true;assistedRun=true;autoLane=!rush?highwayLanes.reduce((a,b)=>Math.abs(a-x)<Math.abs(b-x)?a:b):x<-.33?-.66:x>.33?.66:0;autoThink=0;autoCap=0;autoUI()}
+function autoToggle(){if(autopilot){autoOff();return}if(!autoAvailable())return;if(selected===17)manual=false;autopilot=true;assistedRun=true;autoLane=!rush?highwayLanes.reduce((a,b)=>Math.abs(a-x)<Math.abs(b-x)?a:b):x<-.33?-.66:x>.33?.66:0;autoThink=0;autoCap=0;autoUI()}
 $('autoPilot').onclick=autoToggle
 function autoManual(key){if(autopilot&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyA','KeyD','KeyS','KeyW','KeyR'].includes(key))autoOff()}
 function autoPlan(dt,curve=0){
