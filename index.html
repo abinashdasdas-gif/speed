@@ -1344,9 +1344,19 @@ function audioStart(){
  if(type==='noise'){src.buffer=noise;src.loop=true}
  else if(type==='bank'||type==='bank14'){
   // Build each exhaust cycle from cylinder pulses and unequal header lengths.
- const i=name==='headers'?14:Number(name.slice(4)),c=powerSounds[i][0]
+ const i=name==='bilRight'?17:name==='headers'?14:Number(name.slice(4)),c=powerSounds[i][0]
  const real=new Float32Array(97),imag=new Float32Array(97)
  for(let k=1;k<97;k++)for(let j=0;j<c;j++){
+  // Two nine-cylinder headers, alternating pulses over 720 crank degrees.
+  if(i===17){
+   const right=name==='bilRight'
+   if(j%2!==Number(right))continue
+   const path=[.02,.09,-.04,.12,-.06,.015,.08,-.02,.04][j>>1]
+   const a=2*Math.PI*k*(j+path+(right?.085:0))/18
+   const weight=(1+.19*Math.sin(2.3*j)+.12*Math.cos(j*1.07))/(1+(k/31)**2)
+   real[k]+=weight*Math.cos(a);imag[k]+=weight*Math.sin(a)
+   continue
+  }
   const bank=c===8?[1,-1,-1,1,-1,1,1,-1][j]:j%2?1:-1
   const delay=bank*(i===16?.137:i===15?.183:i===14?.214:i===13?.165:i===2?.14:i===1?.1:i===6?.18:.042)+.028*Math.sin(j*2.45+i)
   const phase=2*Math.PI*k*(j+delay)/c
@@ -1365,6 +1375,9 @@ function audioStart(){
  for(const name of ['intake','pipes','turbo','inverter','jetAir','jetLow','fxWind','fxRoad','fxHiss','skid'])voice(name,'noise',400,name==='skid'?7:name==='turbo'?2:.75)
  for(const name of ['blower','lobes','compressor','motor','rotor','fanL','fanR'])voice(name,'sine',5500,.65)
  voice('headers','bank14',3800,.7);voice('dragBass','triangle',460,.83);voice('blast','noise',630,.9)
+ voice('bilRight','bank',2400,.76)
+ voice('bilThroat','noise',350,1.7);voice('bilTail','noise',145,.9)
+ voice('bilGear','noise',270,1.1);voice('bilEV','sine',3500,.7);voice('bilRegen','noise',1120,3)
  voice('eighteen','triangle',990,.73);voice('hawkExhaust','triangle',390,.86);voice('hawkIntake','noise',460,.97)
  voice('hemi','triangle',490,.83);voice('bypass','noise',900,1.45)
  voice('body','triangle',680,.72)
@@ -1388,7 +1401,7 @@ const powerSounds=[
  [4,1120,7950,2750,1],[16,850,8000,1850,.9],[12,1800,15000,6900,0],
  [0,0,12000],[12,980,9500,4800,0],[8,740,6800,1570,.8],[0,0,7000],[8,740,6500,2230,0],[8,1760,9500,5200,0],[8,2110,10100,6200,0],[8,695,6450,1750,0],[18,840,9200,3800,0]
 ]
-let loadEdge=false,jetSpool=0,manifold=0,turbo=0,lastSound=-1
+let bilSnap=0,bilLift=0,bilLastGear=0,loadEdge=false,jetSpool=0,manifold=0,turbo=0,lastSound=-1
 function mix(dt){
  const run=state==='race'
  if(ctx&&gain)gain.gain.setTargetAtTime(enabled&&run?.65:0,ctx.currentTime,.025)
@@ -1399,7 +1412,7 @@ function mix(dt){
  const pull=!!(throttleHeld()&&!brake&&!countdown)
  const smooth=(a,b,k)=>a+(b-a)*(1-Math.exp(-k*dt))
  const id=selected*2+Number(ev)
- if(id!==lastSound){shift=gear=turbo=manifold=jetSpool=0;lastSound=id}
+ if(id!==lastSound){bilSnap=bilLift=bilLastGear=0;loadEdge=false;shift=gear=turbo=manifold=jetSpool=0;lastSound=id}
  zoom=smooth(zoom,boost?1:0,5)
  const ratios=selected===17?bilRatios:selected===16?[.125,.195,.286,.39,.514,.645,.81,1]:selected===15?[.48,1]:selected===14?[.315,.615,1]:selected===13?[.114,.182,.27,.375,.485,.635,.805,1]:selected===7?[.134,.22,.326,.452,.603,.786,1]:[.15,.27,.41,.57,.76,1]
  shift=Math.max(0,shift-dt)
@@ -1412,6 +1425,12 @@ function mix(dt){
  }else if(!gas)gear=shift=0
  const load=pull&&!shift?(boost?1:.88):0
  if(gas&&pressure&&manifold>.64&&loadEdge&&!load&&enabled&&engineLevel)burst(2450,540,.19,turbo*.31*engineLevel)
+ bilSnap*=Math.exp(-dt*28);bilLift*=Math.exp(-dt*10)
+ if(selected===17&&gas){
+  if(gear!==bilLastGear&&speed>.035)bilSnap=Math.min(1,.3+manifold)
+  if(loadEdge&&!pull&&rpm>3200)bilLift=manifold
+  bilLastGear=gear
+ }
  loadEdge=!!load
  manifold=smooth(manifold,load,load?10:24)
  jetSpool=jet?smooth(jet,pull?(boost?1:.55+.43*speed):.13+speed*.24,pull?2.1:1.4):0
@@ -1431,8 +1450,8 @@ function mix(dt){
  const base=rpm/120*(1+.002*Math.sin(t*31)+.004*(1-r)*Math.sin(t*51))
  const power=gas?(shift?.36:1)*(hybridCar()&&revMode===2?.84:1):0
  for(let i=0;i<powerSounds.length;i++)if(powerSounds[i][0]){
-  const active=gas&&selected===i
-  set('bank'+i,base,active?power*(.19+.36*manifold+.095*r):0,active?300+tone*(.17+.83*r)*(.46+.68*manifold):0)
+  const active=gas&&selected===i&&i!==17
+  if(i!==17)set('bank'+i,base,active?power*(.19+.36*manifold+.095*r):0,active?300+tone*(.17+.83*r)*(.46+.68*manifold):0)
  }
  set('body',base*c/2,power*(.092+.055*manifold)*(1-.55*r))
  // Belt drive follows crank speed even as the bypass valve opens on lift.
@@ -1446,7 +1465,19 @@ function mix(dt){
  set('dragBass',base*2,.26*roar)
  set('blast',255+780*r,.42*roar)
  const hawk=selected===16?power*(1+.036*Math.sin(t*29)+.022*Math.sin(t*51)):0
- set('eighteen',base*9,selected===17?power*(.13+.1*manifold):0)
+ // Low header resonance at idle, sharper intake as the throttle opens.
+ const bilPower=selected===17?power:0
+ const pulse=bilPower*(.145+.205*manifold+.048*r)*(1+.025*Math.sin(t*39)*(1-r))
+ const cutoff=305+420*r+manifold*(790+2900*r)
+ set('bank17',base,pulse,cutoff)
+ set('bilRight',base,pulse*.93,cutoff*.82)
+ set('eighteen',base*9,bilPower*(.106+.086*manifold),275+640*r)
+ set('bilThroat',265+810*r,bilPower*(.025+.195*manifold*r))
+ set('bilTail',97+150*r,bilPower*(.13+.25*manifold+.42*bilLift))
+ set('bilGear',123+390*bilSnap,selected===17&&gas?.31*bilSnap:0)
+ const traction=selected===17&&ev?Math.min(1,speed*22):0
+ set('bilEV',41+speed*975,traction*(.009+.024*manifold))
+ set('bilRegen',350+speed*1800,traction*(brake?.16:pull?0:.057))
  set('hawkExhaust',base*4.007,hawk*(.12+.124*manifold),210+530*r)
  set('hawkIntake',164+520*r,hawk*(.04+.24*manifold))
  set('hemi',base*2,cat*(.102+.084*manifold)*(1+.045*Math.sin(47*t)))
