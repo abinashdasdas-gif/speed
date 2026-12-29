@@ -157,7 +157,22 @@ dialog,dialog *{touch-action:pan-y}dialog{max-height:92dvh;overflow-y:auto}
  #hud{top:16%;max-width:45vw}
 }
 </style>
-<canvas id="screen"></canvas><canvas id="fx" style="pointer-events:none"></canvas><header><b><i>///</i> SPEED</b><span id="best"></span><button id="sound">Sound off</button><button id="inside" title="Driver’s seat (V)" hidden>Cockpit · V</button><button id="view2099" title="Switch camera (C)" hidden>Front · C</button><button id="pause" hidden>Ⅱ</button></header>
+<style>
+@media(min-width:761px) and (min-height:551px){
+ #menu:not(.result){top:3%;width:96%;max-width:1240px}
+ #menu:not(.result) h1{font-size:clamp(42px,9vh,92px);margin:3px auto 8px}
+ #menu:not(.result) button{font-size:clamp(11px,1.22vw,15px);padding:10px 11px;margin:2px;border-radius:8px}
+ #menu:not(.result) #engine,#menu:not(.result) #intro{display:none}
+ #menu:not(.result) #info{margin:5px;font-size:12px}
+ #menu:not(.result) #finishStyle,#menu:not(.result) #ghostToggle{font-size:11px;padding:6px 9px}
+ #cars{width:96%;bottom:2%;gap:5px}
+ #cars button,#cars #angle{font-size:clamp(11px,1.08vw,15px);padding:8px 10px;margin:0;background-color:#0a1224e8;border-radius:7px}
+ #cars button[aria-pressed=true]{border-color:var(--paint);box-shadow:inset 0 -3px var(--paint),0 3px 15px #040a19aa}
+}
+#screen{filter:contrast(1.055) saturate(1.105)}
+body:after{content:"";pointer-events:none;position:fixed;inset:0;background:radial-gradient(ellipse at 50% 47%,transparent 51%,#08082138 100%);z-index:0}
+header,#cars,#menu,footer{z-index:2}
+</style><canvas id="screen"></canvas><canvas id="fx" style="pointer-events:none"></canvas><header><b><i>///</i> SPEED</b><span id="best"></span><button id="sound">Sound off</button><button id="inside" title="Driver’s seat (V)" hidden>Cockpit · V</button><button id="view2099" title="Switch camera (C)" hidden>Front · C</button><button id="pause" hidden>Ⅱ</button></header>
 <button id="touchDrive" hidden></button><div id="reward" role="status" hidden></div><div id="hud" hidden><small id="cupHud" hidden></small><div id="speed"></div><small id="standing"></small><small id="clock"></small><small id="clean"></small><progress id="fuel" aria-label="Nitro" max="1" value="1"></progress><button id="autoPilot" hidden title="Electric arcade driving assist (T). Steering, accelerator or brake returns manual control. Nitro remains available." aria-pressed="false" style="display:block;margin-top:9px;font:700 11px Arial;padding:9px 12px;background:#122133;border-color:#58deee;color:#9dffff">AUTOPILOT OFF - T</button></div><div id="signal" hidden></div><section id="menu"><small id="caption">SUNSET HIGHWAY &nbsp; / &nbsp; 3 KM</small><h1 id="title">SPEED</h1><button id="go">DAILY RUN</button><button id="other">RACE RIVALS</button><button id="coaster">360° ROLLER COASTER</button><button id="sideRace">SIDEWINDER</button><button id="future">CANYON 2099</button><button id="stripBtn" style="background:#79f3da;color:#081a26">DRAG STRIP</button><button id="cup">CHAMPIONSHIP</button><button id="home" hidden>MENU</button><div id="info">Beat 60 seconds. Speeding near police starts a chase. Near misses and brake-drifts refill NOS.</div><div id="intro">Three rounds &nbsp; / &nbsp; Highest score wins the cup</div><div id="splits" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div><div id="report"></div><div id="champ"></div><div id="stats"></div><button id="finishStyle"></button><button id="ghostToggle">Ghost on</button><div id="engine">ARCADE PHYSICS</div></section>
 <nav id="cars" aria-label="Select your car"><button id="car-lambo" style="--paint:#ffbd22" title="Arcade top speed: 370 mph">Lambo</button><button id="car-mustang" style="--paint:#ff3946" title="Arcade top speed: 370 mph">Mustang</button><button id="car-wagon" style="--paint:#252932" title="Arcade top speed: 370 mph">G-Wagon</button><button id="car-coupe" style="--paint:#ffbe05" title="Arcade top speed: 370 mph">GT</button><button id="car-roadster" style="--paint:#c72f38" title="Arcade top speed: 530 mph">Tesla Roadster</button><button id="car-photon" style="--paint:#43fafe" title="Arcade top speed: 390 mph">Photon V10</button><button id="car-rally" title="Arcade top speed: 290 mph" style="--paint:#ffc33a">Rally</button><button id="car-chiron" style="--paint:#ff4816" title="Arcade top speed: 480 mph">Bugatti Chiron</button><button id="car-f1" style="--paint:#e32929" title="Arcade top speed: 650 mph">F1</button><button id="car-vision" style="--paint:#37ddff" title="Electric · T for Autopilot · Arcade top speed: 580 mph">Vision AVTR</button><button id="car-rev" style="--paint:#ff641c" title="Revuelto · F changes drive · T for assist in electric or hybrid">Revuelto</button><button id="car-urus" style="--paint:#ff450a" title="Lamborghini Urus SE · V8 hybrid · 390 mph · F changes drive · T for Autopilot">Urus SE</button><button id="car-ssc" style="--paint:#263d60" title="Twin jets · 1000 mph · T for Autopilot">ThrustSSC</button><button id="car-redeye" style="--paint:#a4afb7" title="Challenger Hellcat Redeye · Supercharged V8 · 380 mph">Hellcat Redeye</button><button id="car-drag" style="--paint:#0762e3" title="Drag V8 · 720 mph · Wheelie launch">Drag V8</button><button id="car-mustangdrag" style="--paint:#eb2014" title="Supercharged dragster · 780 mph">Mustang Drag</button><button id="car-trackhawk" style="--paint:#f4f6fa" title="Jeep Grand Cherokee Trackhawk · Supercharged V8 · 400 mph">Trackhawk</button><button id="car-bilson" style="--paint:#93ff44" title="Open a surprise for Dad">★ Surprise</button><button id="powerRev" hidden></button><button id="angle">Rear view</button></nav>
 <div id="tip">Hold ↑ Gas &nbsp; A / D Steer &nbsp; Down Brake / Steer to drift &nbsp; Space Nitro &nbsp; P Pause</div>
@@ -1708,7 +1723,7 @@ void main(){
   gl_Position.xy=vec2(c*uv.x+s*uv.y,c*uv.y-s*uv.x)*lens.zw;
  }
  gl_Position.x+=centerX*depth;
- rgb=mix(albedo,haze,smoothstep(34.,235.,depth));
+ rgb=mix(albedo,haze,smoothstep(18.,221.,depth));
 }`)
 shader(gl.FRAGMENT_SHADER,`
 precision highp float;
@@ -1793,6 +1808,11 @@ void main(){
   vec3 mirrorSun=normalize(vec3(sunlight.x,max(.12,sunlight.y*.46),sunlight.z));
   float sheen=pow(max(0.,dot(reflect(-eyeRay,vec3(0.,1.,0.)),mirrorSun)),22.);
   c+=skyTint*(vec3(.048,.063,.095)*grazing+vec3(.32,.204,.114)*sheen*(.46+.54*streak))*(1.-smoothstep(38.,130.,distRoad));
+  // Low sun picks up the polished lane surfaces.
+  float bandLight=exp(-abs(eyeRay.x+.235+(aggregate-.5)*.085)*8.)*grazing;
+  c+=skyTint*vec3(.41,.205,.076)*bandLight*(.35+streak);
+  float rubber=abs(abs(mod(asphalt.x+1.87,3.74)-1.87)-.84);
+  c*=1.-.105*(1.-smoothstep(.06,.34,rubber))*(1.-smoothstep(15.,84.,distRoad));
   vec2 reach=max(abs(groundUV.xy-vec2(nearFocus.x,0.))-vec2(.84,1.98),vec2(0.));
   float contact=1.-smoothstep(.0,.83,length(reach));
   vec2 tire=abs(groundUV.xy-vec2(nearFocus.x,0.))-vec2(.96,1.49);
@@ -2223,7 +2243,7 @@ function bilBadge(z,y,dir){
 }
 function sportsBody(hyper,travel){const rev=selected===10,fold=selected===0?foldAmount():0;const chiron=selected===7,bil=selected===17,roadster=selected===4||chiron||bil;
  const ruby=selected===6?0xf59616:0xd72126,ink=0x0a101a,blue=rev?0xff570d:0xffb30c,led=0xe0fcff,fire=0xff551b
- const body=bil?0x18262b:chiron?0x192531:roadster?0xc72f38:hyper?blue:ruby
+ const body=bil?0x14242c:chiron?0x192531:roadster?0xc72f38:hyper?blue:ruby
  const sections=chiron?[[-2.3,.96,.78,.80],[-1.98,1.065,.89,.89],[-1.52,1.10,.93,.97],[-1.0,1.04,.88,.89],[-.48,1,.80,.84],[.25,1,.76,.83],[.96,1.08,.72,.90],[1.47,1.09,.80,.94],[1.92,1.02,.63,.82],[2.24,.94,.55,.60],[2.35,.78,.47,.55]]:roadster?[[-2.3,.84,.69,.72],[-2,1,.77,.82],[-1.55,1.055,.82,.88],[-1,1.02,.81,.85],[-.5,1,.78,.82],[.25,1,.73,.78],[.95,1.05,.72,.89],[1.48,1.045,.76,.86],[1.9,.98,.56,.79],[2.22,.87,.43,.48],[2.35,.65,.4,.4]]:hyper?
  [[-2.27,.93,.735,.78],[-1.94,1.04,.86,.879],[-1.51,1.047,.864,.935],[-1.03,1,.796,.849],[-.53,.94,.76,.672],[.39,.93,.714,.637],[1,1.036,.644,.789],[1.43,1.045,.59,.892],[1.77,1.018,.506,.802],[2.12,.955,.458,.522],[2.32,.775,.391,.414]]:
  [[-2.29,.967,.987,.956],[-1.92,1.032,1.023,1.04],[-1.49,1.039,1.013,1.079],[-.82,.983,.99,.964],[.12,.951,.976,.946],[.681,.992,.959,.99],[1.14,1.02,.943,1.005],[1.53,1.036,.902,1.011],[1.98,1,.895,.944],[2.288,.931,.87,.84]]
@@ -2245,7 +2265,7 @@ function sportsBody(hyper,travel){const rev=selected===10,fold=selected===0?fold
   paintPanels=true
   for(let i=1;i<sections.length;i++){
    const a=sections[i-1],b=sections[i]
-   connect(bodyRing(a),bodyRing(b),bil?[body,0x344b50,body,0x263942,body,0x86ff32,body]:[body,rev?0xdc3508:hyper?0xe99006:chiron?0x233444:0xba1b23,body,rev?0xff7826:hyper?0xffc638:chiron?0x263440:0xf2322f,body,rev?0xab2304:hyper?0xd87c04:chiron?0x111924:0xcb1c1f,body])
+   connect(bodyRing(a),bodyRing(b),bil?[body,0x344b50,body,0x263942,body,0x192e32,body]:[body,rev?0xdc3508:hyper?0xe99006:chiron?0x233444:0xba1b23,body,rev?0xff7826:hyper?0xffc638:chiron?0x263440:0xf2322f,body,rev?0xab2304:hyper?0xd87c04:chiron?0x111924:0xcb1c1f,body])
   }
   for(let row of [sections[0],sections.at(-1)]){
    const R=bodyRing(row)
@@ -2377,7 +2397,7 @@ function sportsBody(hyper,travel){const rev=selected===10,fold=selected===0?fold
    for(let u of [.23,.46,.66])box(s*u,.214,-2.315,.023,.157,.17,0x303844)
    trim(P(.58,.35,-2.32),P(.76,.37,-2.32),.009,-.01,brake)
    box(s*1.008,.624,-.52,.019,.023,.182,ink)
-   face(P(1.03,.61,-.98),P(1.012,.52,-.77),P(1.006,.22,.58),P(1.026,.235,-.99),0x821526)
+   face(P(1.03,.61,-.98),P(1.012,.52,-.77),P(1.006,.22,.58),P(1.026,.235,-.99),bil?0x253736:chiron?0x131923:0x821526)
   }else{
    // Deep grille, three front light blades and three separate tail lamps.
    box(s*.759,.724,2.308,.39,.167,.033,ink)
@@ -3225,19 +3245,17 @@ function terrainTile(i,zone){
      box(x+s*.47,y+.253,6,.185,.68,.176,0x416a4b)
     }
    }
-   // Voxel sandstone outcrops. Emit only exposed column faces.
+   // Layered sandstone buttes.
    if(Math.sin(i*.34+side*4)>.04){
-    const H=(u,v)=>Math.max(0,Math.round(2.5+1.78*Math.cos((u-2.5)*.98)+1.61*Math.sin(v*.44+side*4)))
-    for(let u=0;u<6;u++)for(let v=0;v<2;v++){
-     let x=side*(19.5+u*3),z=2.5+v*5,h=H(u,i*2+v)
-     if(!h)continue
-     slab(x,h,z,3,5,0xe39761)
-     for(let [a,b] of [[-1,0],[1,0],[0,-1],[0,1]]){
-      let next=u+a<0||u+a>5||Math.sin((i+(v+b<0?-1:v+b>1?1:0))*.34+side*4)<=.04?0:H(u+a,i*2+v+b)
-      if(next>=h)continue
-      let X=x+side*1.5*a,Z=z+b*2.5
-      face([X-1.5*b,next,Z-2.5*a],[X+1.5*b,next,Z+2.5*a],[X+1.5*b,h,Z+2.5*a],[X-1.5*b,h,Z-2.5*a],a?0xaa5538:0x823b32)
-     }
+    let x=side*(21+4*rnd()),z=4+rnd()*2,h=3.2+5.7*rnd()
+    const rock=(j,k)=>{
+     const angle=j*Math.PI/6
+     const r=[8,5.8,5.3,5.35,4.67,4.48,3.56][k]*(1+.13*Math.sin(angle*3+i)+.08*Math.cos(5*angle))
+     return [x+r*Math.cos(angle),h*[-.21,.38,.44,.57,.62,.94,1][k]+.32*Math.cos(angle*2+i),z+r*.78*Math.sin(angle)]
+    }
+    for(let j=0;j<12;j++){
+     for(let k=0;k<6;k++)face(rock(j,k),rock(j+1,k),rock(j+1,k+1),rock(j,k+1),[0x99503c,0xc7734e,0x813c37,0xe8925e,0xa9523b,0xe39160][k],.78+.24*Math.cos(j*.524-.6))
+     triangle(rock(j,6),rock(j+1,6),[x,h,z],0xf29c61,.91)
     }
    }
   }
@@ -3634,13 +3652,65 @@ function drawCabin(){
 }
 
 let bodyLean=0,bodyPitch=0
+// Bake the distant atmosphere once so racing only composites one sky layer.
+const dusk=document.createElement('canvas')
+dusk.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
+c.before(dusk)
+function paintDusk(){
+ const W=1440,H=800,g=dusk.getContext('2d')
+ dusk.width=W;dusk.height=H
+ let seed=1701
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ const field=Float32Array.from({length:65536},rand)
+ function noise(x,y){
+  const i=Math.floor(x),j=Math.floor(y),a=(i&255)+(j&255)*256
+  let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v)
+  return (field[a]*(1-u)+field[(a+1)&65535]*u)*(1-v)+(field[(a+256)&65535]*(1-u)+field[(a+257)&65535]*u)*v
+ }
+ const stops=[[0,14,26,62],[.15,67,63,112],[.29,182,91,114],[.39,252,135,91],[.5,255,206,136],[.67,224,140,105],[1,85,47,61]]
+ const img=g.createImageData(W,H)
+ for(let y=0;y<H;y++){
+  let h=y/H,j=1
+  while(stops[j][0]<h)j++
+  const a=stops[j-1],b=stops[j],f=(h-a[0])/(b[0]-a[0])
+  for(let x=0;x<W;x++){
+   const u=x/W,px=x*.004,py=y*.018,warp=noise(px,py*.32)*1.55
+   let n=.54*noise(px,py+warp)+.26*noise(px*2.6,py*2.6+warp)+.13*noise(px*6,py*6)+.07*noise(px*15,py*15)
+   let cloud=Math.max(0,Math.min(1,(n-.49)*4))*Math.max(0,Math.min(1,(.47-h)*6))
+   let edge=Math.max(0,1-Math.abs(n-.54)*14)*cloud
+   let halo=Math.exp(-Math.hypot((u-.647)*1.7,h-.302)*6),grain=rand()*3-1.5
+   const i=(y*W+x)*4
+   for(let k=0;k<3;k++)img.data[i+k]=a[k+1]*(1-f)+b[k+1]*f+halo*(k===1?79:53)+grain+edge*(k===0?108:57)-cloud*(k===2?12:51)
+   img.data[i+3]=255
+  }
+ }
+ g.putImageData(img,0,0)
+ for(let j=0;j<4;j++){
+  g.fillStyle=['#d78678','#b76969','#8a5361','#533d54'][j]
+  g.beginPath();g.moveTo(0,H)
+  for(let x=0;x<=W;x+=2){
+   const u=x/W,r=20+j*17
+   const z=.125*noise(u*7,r)+.061*noise(u*19,r)+.028*noise(u*53,r)+.009*noise(u*198,r)
+   g.lineTo(x,H*(.552+j*.041-z*(.61+Math.abs(u-.74))))
+  }
+  g.lineTo(W,H);g.fill()
+ }
+ const sx=W*.647,sy=H*.302
+ g.save();g.translate(sx,sy);g.scale(Math.min(3.5,Math.max(.45,1.8*innerHeight/innerWidth))/(state==="menu"?1.32:1),1)
+ const glow=g.createRadialGradient(0,0,0,0,0,198)
+ glow.addColorStop(0,'#ffffdf');glow.addColorStop(.19,'#ffdc93bf');glow.addColorStop(.49,'#ffac4d43');glow.addColorStop(1,'#ffac4d00')
+ g.fillStyle=glow;g.fillRect(-199,-199,398,398)
+ g.fillStyle='#ffffdd';g.beginPath();g.arc(0,0,34,0,Math.PI*2);g.fill();g.restore()
+}
+let duskResize
+addEventListener("resize",()=>{clearTimeout(duskResize);duskResize=setTimeout(paintDusk,240)})
 function draw(dt){
  const follow=1-Math.exp(-dt*10),animate=state==='race'&&!prefs.reduced
  bodyLean+=((animate?lateral*.038:0)-bodyLean)*follow
  bodyPitch+=((animate?((keys.ArrowDown||keys.KeyS)?-.042:boost?.032:0)+(lift&&rush?rush.vy*.013:0):0)-bodyPitch)*follow
  count=0;coatSize=0;gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  let show=state==='menu',ratio=w/h,wide=show&&h<=550&&ratio>=1.3,tall=selected===2||selected===16
- let f=show?(tall?2.31:2.93):1.68-(prefs.reduced?0:.155*zoom+.085*Math.min(1,v/80))
+ let f=show?(tall?2.53:3.14):1.68-(prefs.reduced?0:.155*zoom+.085*Math.min(1,v/80))
  let dist=show?Math.max(8.65,2.1+(wide?13.9:6.25)/ratio):Math.max(8,2.15+(duel?8.65:5.4)/ratio)
  if(selected===12||selected===14||selected===15)dist*=1.26
  if(rush&&prefs.camera==='far')dist+=3
@@ -3671,6 +3741,9 @@ function draw(dt){
  gl.uniform1f(centerX,wide?.445:0)
  let X=x*5.65,camX=chase*5.65,camY=(rush&&prefs.camera==='low'?2.25:3.15)+lift*.36+(prefs.reduced?0:flash*.14*Math.sin(t*107))
  landscapeIndex=show||rush?0:courses.indexOf(track)
+ dusk.hidden=!!rush||landscapeIndex!==0
+ const skyPose=show?"scaleX(1.32)":""
+ if(dusk.style.transform!==skyPose){dusk.style.transformOrigin="left center";dusk.style.transform=skyPose;paintDusk()}
  riseRate=rush?.coaster?Math.PI/160:1/92
  risePhase=rush?.coaster?d*riseRate-Math.PI/2:d/(rush?rush.L/(Math.PI*6):92)+track.phase
  riseAmp=strip||show||here?0:rush?(rush.lab?rush.lab.hills:2+rush.id*.29):[2.9,3.5,4.8][landscapeIndex]
@@ -3679,7 +3752,7 @@ function draw(dt){
  if(here&&!rush.sideways)bendAmp*=easeLoop(Math.min(1,Math.max(0,-edge/230)))
  gl.uniform4f(road,bendAmp,1/track.length,Math.sin(phase),Math.cos(phase))
  if(!show&&track===courses[2])gl.uniform3f(haze,.52,.42,.64)
- else gl.uniform3f(haze,.96,.68,.47)
+ else gl.uniform3f(haze,.99,.71,.52)
  let heading=.92+.34*Math.cos(phase)
  sunX=.821*Math.sin(heading);sunZ=.821*Math.cos(heading)
  // Lift the orbit above rails and keep its lateral reach inside the road.
@@ -3694,7 +3767,7 @@ function draw(dt){
   camY+=Math.max(0,dist*dist/(2*loopRadius)-.5)*(1-side)
  }
  camY+=(5.2-camY)*side;camY+=rideHeight
- viewX=show?-dist*Math.sin(ang):camX+(X-camX)*blend-dist*Math.sin(ang);viewY=show?(tall?1.51:1.245):camY+(tall?.465:0);viewZ=-dist*Math.cos(ang)
+ viewX=show?-dist*Math.sin(ang):camX+(X-camX)*blend-dist*Math.sin(ang);viewY=show?(tall?1.88:1.575):camY+(tall?.465:0);viewZ=-dist*Math.cos(ang)
  if(seat){
   viewX=X-.22;viewY=(tall?1.59:1.13)+lift+rideHeight;viewZ=.06
   ang=steerYaw()*.65
@@ -3702,7 +3775,7 @@ function draw(dt){
  gl.uniform3f(leafLoc,(landscapeIndex===1?-.44:.48)*ratio/f,.24,show?-1:1)
  gl.uniform3f(eye,viewX,viewY,viewZ)
  gl.uniform4f(lens,Math.sin(ang),Math.cos(ang),f/ratio,f)
- let pitch=show?Math.atan((viewY-(tall?1.04:.695))/dist)-Math.atan((wide?-.018:ratio<.7?.286:.327)/f):Math.atan((tall?2.676:2.5)/dist)-.212
+ let pitch=show?Math.atan((viewY-(tall?1.04:.695))/dist)-Math.atan((wide?-.018:ratio<.7?.286:.147)/f):Math.atan((tall?2.676:2.5)/dist)-.212
  if(here&&!prefs.reduced)pitch-=.115*Math.cos(d*Math.PI/160)*Math.cos(ang)
  if(inLoop)pitch=Math.atan2(viewY-.7,dist)-.245
  pitch+=(Math.atan2(viewY-.72,dist)-pitch)*side
@@ -3765,12 +3838,25 @@ function draw(dt){
  let id=i+Math.floor(d/10),height=4+Math.sin(id*37)*1.4
  if(!rush?.coaster&&landscapeIndex!==2&&id%(landscapeIndex===1?2:5)===0){
  let a=s*(9+extra)
- box(a,height/2,z,.26,height,.26,0x543132)
- for(let j=0;j<9;j++){
- let p=j*.698,dx=Math.cos(p),dz=Math.sin(p)
- materialOffset=6
- face([a,height,z,.09],[a+dx-dz*.43,height+.55,z+dz+dx*.43,.55],[a+dx*2.6,height-.49,z+dz*2.6,1],[a+dx+dz*.43,height+.55,z+dz-dx*.43,.42],j%2?0x234941:0x163438)
- materialOffset=0
+ height=height*1.28+.9
+ const tilt=.48*Math.sin(id*27+s)
+ for(let k=0;k<7;k++){
+  const trunk=(j,u)=>[a+tilt*u*u+(.17-.082*u)*Math.cos(j*.8976),height*u,z+(.17-.082*u)*Math.sin(j*.8976)]
+  face(trunk(k,0),trunk(k+1,0),trunk(k+1,1),trunk(k,1),0x55302a,.77+.29*Math.cos(k*.8976))
+ }
+ for(let j=0;j<13;j++){
+  const p=j*2.4+id,dx=Math.cos(p),dz=Math.sin(p),len=2.1+.83*Math.sin(j*7.6+id),rise=.77+.65*Math.sin(p*3.4)
+  const leaf=(u,v)=>{
+   const span=v*.34*Math.sin(Math.PI*u)
+   return [a+tilt+dx*len*u-dz*span,height+rise*3*u*(1-u)-u*u*.88-Math.abs(span)*.55,z+dz*len*u+dx*span,.12+.66*u]
+  }
+  materialOffset=6
+  const steps=Math.abs(z)<52?6:3
+  for(let k=0;k<steps;k++){
+   const u=k/steps,v=(k+1)/steps
+   for(let side of [-1,1])face(leaf(u,0),leaf(v,0),leaf(v,side),leaf(u,side),side>0?0x183129:0x122523)
+  }
+  materialOffset=0
  }}
  }}
  if(strip){
