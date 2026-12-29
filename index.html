@@ -159,7 +159,7 @@ dialog,dialog *{touch-action:pan-y}dialog{max-height:92dvh;overflow-y:auto}
 </style>
 <canvas id="screen"></canvas><canvas id="fx" style="pointer-events:none"></canvas><header><b><i>///</i> SPEED</b><span id="best"></span><button id="sound">Sound off</button><button id="inside" title="Driver’s seat (V)" hidden>Cockpit · V</button><button id="view2099" title="Switch camera (C)" hidden>Front · C</button><button id="pause" hidden>Ⅱ</button></header>
 <button id="touchDrive" hidden></button><div id="reward" role="status" hidden></div><div id="hud" hidden><small id="cupHud" hidden></small><div id="speed"></div><small id="standing"></small><small id="clock"></small><small id="clean"></small><progress id="fuel" aria-label="Nitro" max="1" value="1"></progress><button id="autoPilot" hidden title="Electric arcade driving assist (T). Steering, accelerator or brake returns manual control. Nitro remains available." aria-pressed="false" style="display:block;margin-top:9px;font:700 11px Arial;padding:9px 12px;background:#122133;border-color:#58deee;color:#9dffff">AUTOPILOT OFF - T</button></div><div id="signal" hidden></div><section id="menu"><small id="caption">SUNSET HIGHWAY &nbsp; / &nbsp; 3 KM</small><h1 id="title">SPEED</h1><button id="go">DAILY RUN</button><button id="other">RACE RIVALS</button><button id="coaster">360° ROLLER COASTER</button><button id="sideRace">SIDEWINDER</button><button id="future">CANYON 2099</button><button id="stripBtn" style="background:#79f3da;color:#081a26">DRAG STRIP</button><button id="cup">CHAMPIONSHIP</button><button id="home" hidden>MENU</button><div id="info">Beat 60 seconds. Speeding near police starts a chase. Near misses and brake-drifts refill NOS.</div><div id="intro">Three rounds &nbsp; / &nbsp; Highest score wins the cup</div><div id="splits" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div><div id="report"></div><div id="champ"></div><div id="stats"></div><button id="finishStyle"></button><button id="ghostToggle">Ghost on</button><div id="engine">ARCADE PHYSICS</div></section>
-<nav id="cars" aria-label="Select your car"><button id="car-lambo" style="--paint:#ffbd22" title="Arcade top speed: 370 mph">Lambo</button><button id="car-mustang" style="--paint:#ff3946" title="Arcade top speed: 370 mph">Mustang</button><button id="car-wagon" style="--paint:#252932" title="Arcade top speed: 370 mph">G-Wagon</button><button id="car-coupe" style="--paint:#ffbe05" title="Arcade top speed: 370 mph">GT</button><button id="car-roadster" style="--paint:#c72f38" title="Arcade top speed: 530 mph">Tesla Roadster</button><button id="car-photon" style="--paint:#43fafe" title="Arcade top speed: 390 mph">Photon V10</button><button id="car-rally" title="Arcade top speed: 290 mph" style="--paint:#ffc33a">Rally</button><button id="car-chiron" style="--paint:#ff4816" title="Arcade top speed: 480 mph">Bugatti Chiron</button><button id="car-f1" style="--paint:#e32929" title="Arcade top speed: 650 mph">F1</button><button id="car-vision" style="--paint:#37ddff" title="Electric · T for Autopilot · Arcade top speed: 580 mph">Vision AVTR</button><button id="car-rev" style="--paint:#ff641c" title="Revuelto · F changes drive · T for assist in electric or hybrid">Revuelto</button><button id="car-urus" style="--paint:#ff450a" title="Lamborghini Urus SE · V8 hybrid · 390 mph · F changes drive · T for Autopilot">Urus SE</button><button id="car-ssc" style="--paint:#263d60" title="Twin jets · 1000 mph · T for Autopilot">ThrustSSC</button><button id="car-redeye" style="--paint:#a4afb7" title="Challenger Hellcat Redeye · Supercharged V8 · 380 mph">Hellcat Redeye</button><button id="car-drag" style="--paint:#0762e3" title="Drag V8 · 720 mph · Wheelie launch">Drag V8</button><button id="car-mustangdrag" style="--paint:#eb2014" title="Supercharged dragster · 780 mph">Mustang Drag</button><button id="car-trackhawk" style="--paint:#f4f6fa" title="Jeep Grand Cherokee Trackhawk · Supercharged V8 · 400 mph">Trackhawk</button><button id="powerRev" hidden></button><button id="angle">Rear view</button></nav>
+<nav id="cars" aria-label="Select your car"><button id="car-lambo" style="--paint:#ffbd22" title="Arcade top speed: 370 mph">Lambo</button><button id="car-mustang" style="--paint:#ff3946" title="Arcade top speed: 370 mph">Mustang</button><button id="car-wagon" style="--paint:#252932" title="Arcade top speed: 370 mph">G-Wagon</button><button id="car-coupe" style="--paint:#ffbe05" title="Arcade top speed: 370 mph">GT</button><button id="car-roadster" style="--paint:#c72f38" title="Arcade top speed: 530 mph">Tesla Roadster</button><button id="car-photon" style="--paint:#43fafe" title="Arcade top speed: 390 mph">Photon V10</button><button id="car-rally" title="Arcade top speed: 290 mph" style="--paint:#ffc33a">Rally</button><button id="car-chiron" style="--paint:#ff4816" title="Arcade top speed: 480 mph">Bugatti Chiron</button><button id="car-f1" style="--paint:#e32929" title="Arcade top speed: 650 mph">F1</button><button id="car-vision" style="--paint:#37ddff" title="Electric · T for Autopilot · Arcade top speed: 580 mph">Vision AVTR</button><button id="car-rev" style="--paint:#ff641c" title="Revuelto · F changes drive · T for assist in electric or hybrid">Revuelto</button><button id="car-urus" style="--paint:#ff450a" title="Lamborghini Urus SE · V8 hybrid · 390 mph · F changes drive · T for Autopilot">Urus SE</button><button id="car-ssc" style="--paint:#263d60" title="Twin jets · 1000 mph · T for Autopilot">ThrustSSC</button><button id="car-redeye" style="--paint:#a4afb7" title="Challenger Hellcat Redeye · Supercharged V8 · 380 mph">Hellcat Redeye</button><button id="car-drag" style="--paint:#0762e3" title="Drag V8 · 720 mph · Wheelie launch">Drag V8</button><button id="car-mustangdrag" style="--paint:#eb2014" title="Supercharged dragster · 780 mph">Mustang Drag</button><button id="car-trackhawk" style="--paint:#f4f6fa" title="Jeep Grand Cherokee Trackhawk · Supercharged V8 · 400 mph">Trackhawk</button><button id="car-bilson" style="--paint:#93ff44" title="Open a surprise for Dad">★ Surprise</button><button id="powerRev" hidden></button><button id="angle">Rear view</button></nav>
 <div id="tip">Hold ↑ Gas &nbsp; A / D Steer &nbsp; Down Brake / Steer to drift &nbsp; Space Nitro &nbsp; P Pause</div>
 <footer><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button id="boost" data-k="Space">NOS</button><button data-k="ArrowDown">Brake</button><button id="slide2099" data-k="Space" hidden>Drift</button><button id="gas2099" data-k="ArrowUp">↑ Gas</button></footer>
 <dialog id="panel2099"><form method="dialog"><button style="float:right">Back</button></form><small>2099 &nbsp; / &nbsp; CIRCUIT SERIES</small><h2>FUTURE CANYON RUSH</h2>
@@ -177,6 +177,27 @@ dialog,dialog *{touch-action:pan-y}dialog{max-height:92dvh;overflow-y:auto}
 <label>Road & wind<input data-pref="fx" type="range" min="0" max="1" step=".01"></label>
 <p>Three laps unlock the next circuit. Trial runs one lap. Steer with A/D, hold ↑ for gas, ↓ to brake and S to reverse. Hold Space through turns, release for turbo. Shift fires nitro. R resets to the last gate. Esc pauses.</p>
 <button id="launch2099">START ENGINE →</button></dialog>
+<style>
+#bilson{position:fixed;z-index:90;right:14px;top:42%;transform:translateY(-50%);padding:8px;background:linear-gradient(135deg,#263239,#080e14);border:1px solid #687679;border-radius:18px;text-align:center;color:white;font:700 11px Arial;box-shadow:0 5px 18px #0008;touch-action:manipulation}
+#bilson button{position:static;display:inline-block;min-width:0;margin:0;padding:6px;background:#121d21;color:white;border:1px solid #52626a;border-radius:10px;font:bold 12px Arial;transform:none}
+#bilson #stickBtn{width:36px;height:36px;background:radial-gradient(circle at 34% 26%,#cdff93,#42e53d 48%,#097b28);border:2px solid #beffc5;border-radius:50%;color:#062810;box-shadow:0 0 12px #48ff5955}
+#bilson #stickBtn:disabled{opacity:.35}
+#bilson #bilMode{display:block;width:100%;color:#abff80;margin:0 0 6px}
+#bilson #bilGear{display:inline-block;width:45px;font:bold 18px monospace}
+#bilson #gate{height:0;overflow:hidden;transition:height .28s}
+#bilson.manual #gate{height:85px}
+#gate i{display:block;margin:3px auto 5px;height:41px;width:9px;background:linear-gradient(90deg,#66747c,#fff,#465059);transform-origin:center bottom;transition:transform .12s}
+#gate i:before{content:"";display:block;width:25px;height:25px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff,#67747e 25%,#111 67%);border:1px solid #888}
+#bilson #gate button{width:43px;height:34px;font-size:17px}
+#reveal{background:radial-gradient(ellipse at top,#214439,#080f16 75%);color:white;text-align:center;border:1px solid #67fe82;border-radius:20px;font:16px Arial;padding:30px;max-width:85vw}
+#reveal::backdrop{background:#030910c9}
+.bmark{margin:auto;width:130px;border-radius:50%;background:#b2181f;color:white;border:4px double white;padding:8px;font:bold 22px Georgia;letter-spacing:2px}
+#reveal h2{font:italic 900 clamp(20px,5vw,34px) Arial;letter-spacing:1px;margin:22px 0 8px}
+#reveal button{background:#97ff65;color:#071408;padding:12px;border-radius:10px}
+@media(max-height:540px){#bilson{right:4px;top:40%;transform:translateY(-50%) scale(.8);transform-origin:right center}}
+</style>
+<div id="bilson" hidden><button id="bilMode">F - V18 AWD</button><span id="bilGear">A1</span><button id="stickBtn" title="Manual stick · Q down / E up" aria-label="Toggle stick shifter">↕</button><div id="gate"><i id="lever"></i><button id="bilDown" title="Q" aria-label="Downshift">−</button> <button id="bilUp" title="E" aria-label="Upshift">+</button></div></div>
+<dialog id="reveal"><div class="bmark">BILSON</div><h2>ENGANGERED</h2><b style="color:#96ff65">V18 &nbsp; / &nbsp; ELECTRIC &nbsp; / &nbsp; AWD</b><p>For Dad and everyone who races with me.<br>The first car from my dream company.</p><p>F switches gas and electric AWD.<br>Tap the green circle in gas mode for the stick.<br>Shift with Q / E or the − / + buttons.</p><button id="bilClose">See the car</button></dialog>
 <script>
 const $=id=>document.getElementById(id),c=$('screen'),keys={}
 let w,h,H,W,state='menu',d=0,x=0,v=0,t=0,n=1,cars=[],flash=0,boost=false,best=0,ctx,gain,motor
@@ -668,8 +689,9 @@ onblur=()=>{if(state==='race')pause()}
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='race')pause()})
 onkeydown=e=>{
  if(grid.open)return
- if(e.code==='KeyF'&&hybridCar()&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(state==='menu'||state==='race')&&!$('panel2099').open){
-  e.preventDefault();if(!e.repeat)cycleRev();return
+ if(selected===17&&state==='race'&&['KeyQ','KeyE'].includes(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(!e.repeat)changeBilGear(e.code==='KeyE'?1:-1);return}
+ if(e.code==='KeyF'&&(hybridCar()||selected===17)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(state==='menu'||state==='race')&&!$('panel2099').open){
+  e.preventDefault();if(!e.repeat)selected===17?bilSwitch():cycleRev();return
  }
  if(e.code==='KeyG'&&selected===0&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!$('panel2099').open&&(state==='menu'||state==='race')){
   e.preventDefault();if(!e.repeat)toggleSoftTop();return
@@ -835,7 +857,7 @@ function showDial(){
 
 const topSpeed=470/3.6
 const mphPerMetreSecond=2.2369362920544
-const arcadeMph={0:370,1:370,2:370,3:370,4:530,5:390,6:290,7:480,8:650,9:580,10:460,11:390,12:1000,13:380,14:720,15:780,16:400}
+const arcadeMph={0:370,1:370,2:370,3:370,4:530,5:390,6:290,7:480,8:650,9:580,10:460,11:390,12:1000,13:380,14:720,15:780,16:400,17:600}
 const hyperClass=()=>arcadeMph[selected]!==undefined
 const carTopSpeed=()=>hyperClass()?arcadeMph[selected]/mphPerMetreSecond:topSpeed
 const carCruiseSpeed=()=>hyperClass()?carTopSpeed():99
@@ -1205,14 +1227,44 @@ function hud2099(){if(typeof document.body.append==='function')routeMap({...trac
  $('clean').textContent='NOS '+(r.cool?r.cool.toFixed(1)+'s':'READY')+' · DRIFT '+Math.floor(r.charge)+'/3 · '+hits+' hits'
  $('reward').hidden=t>=r.until;$('reward').textContent=r.notice
 }
+let bilEV=false,manual=false
+const bilRatios=[.095,.154,.221,.299,.387,.485,.594,.714,.849,1]
+function bilSwitch(){
+ bilEV=!bilEV;manual=false;gear=shift=0;autoOff();revUI()
+}
+function changeBilGear(dir){
+ if(selected!==17||state!=='race'||!manual||bilEV)return
+ const next=gear+dir
+ if(next<0||next>9||dir<0&&Math.abs(v)>carTopSpeed()*bilRatios[next])return
+ gear=next;shift=.115
+}
+$('bilMode').onclick=bilSwitch
+$('stickBtn').onclick=()=>{if(!bilEV)manual=!manual}
+$('bilUp').onclick=()=>changeBilGear(1)
+$('bilDown').onclick=()=>changeBilGear(-1)
+$('bilClose').onclick=()=>$('reveal').close()
+function bilScreen(){
+ const panel=$('bilson')
+ panel.hidden=selected!==17||state!=='race'
+ if(panel.hidden)return
+ if($('bilDown').disabled!==!manual){$('bilDown').disabled=$('bilUp').disabled=!manual}
+ const label=bilEV?'EV':(manual?'M':'A')+(gear+1)
+ if($('bilGear').textContent!==label)$('bilGear').textContent=label
+ panel.classList.toggle('manual',manual)
+ $('stickBtn').disabled=bilEV
+ const mode=bilEV?'F - EV AWD':'F - V18 AWD'
+ if($('bilMode').textContent!==mode)$('bilMode').textContent=mode
+ $('lever').style.transform='translateX('+((Math.floor(gear/2)-2)*8)+'px) rotate('+(gear%2?16:-16)+'deg)'
+}
 function hybridCar(){return selected===10||selected===11}
 let revMode=2
 const revNames=['GAS · RWD','ELECTRIC · FWD','HYBRID · AWD']
 function revUI(){
- const b=$('powerRev');b.hidden=!hybridCar()
+ const b=$('powerRev');b.hidden=!hybridCar()&&selected!==17;if(selected===17){b.textContent=bilEV?'F - ELECTRIC AWD':'F - V18 GAS AWD';b.style.color='#95ff76';return}
  b.textContent='F · '+revNames[revMode];b.style.color=['#ffab72','#68deff','#77ffc4'][revMode]
 }
 function cycleRev(){
+ if(selected===17)return bilSwitch()
  if(!hybridCar())return
  revMode=(revMode+1)%3
  if(!revMode)autoOff()
@@ -1220,9 +1272,9 @@ function cycleRev(){
  revUI();autoUI()
 }
 $('powerRev').onclick=cycleRev
-function revPower(){return selected===15?2.57:selected===14?2.65:selected===12?3.1:hybridCar()?[1,.91,1.32][revMode]:1}
-function revSteer(){return hybridCar()?[1.09,.89,1.02][revMode]:1}
-function electricDrive(){return selected===4||selected===9||hybridCar()&&revMode===1}
+function revPower(){return selected===17?(bilEV?1.74:1.61):selected===15?2.57:selected===14?2.65:selected===12?3.1:hybridCar()?[1,.91,1.32][revMode]:1}
+function revSteer(){return selected===17?1.02:hybridCar()?[1.09,.89,1.02][revMode]:1}
+function electricDrive(){return selected===17&&bilEV||selected===4||selected===9||hybridCar()&&revMode===1}
 function autoAvailable(){return (hybridCar()?revMode!==0:selected===12||(!strip||selected===9)&&electricDrive())&&state==='race'&&!cupMode&&!(rush&&rush.coaster)}
 function autoUI(){const b=$('autoPilot');b.hidden=!autoAvailable();b.setAttribute('aria-pressed',String(autopilot));b.textContent=autopilot?'AUTOPILOT ON - T':'AUTOPILOT OFF - T'}
 function autoOff(){autopilot=false;autoCap=0;autoUI()}
@@ -1313,7 +1365,7 @@ function audioStart(){
  for(const name of ['intake','pipes','turbo','inverter','jetAir','jetLow','fxWind','fxRoad','fxHiss','skid'])voice(name,'noise',400,name==='skid'?7:name==='turbo'?2:.75)
  for(const name of ['blower','lobes','compressor','motor','rotor','fanL','fanR'])voice(name,'sine',5500,.65)
  voice('headers','bank14',3800,.7);voice('dragBass','triangle',460,.83);voice('blast','noise',630,.9)
- voice('hawkExhaust','triangle',390,.86);voice('hawkIntake','noise',460,.97)
+ voice('eighteen','triangle',990,.73);voice('hawkExhaust','triangle',390,.86);voice('hawkIntake','noise',460,.97)
  voice('hemi','triangle',490,.83);voice('bypass','noise',900,1.45)
  voice('body','triangle',680,.72)
  }
@@ -1334,7 +1386,7 @@ const powerSounds=[
  [10,930,8500,3500,0],[8,760,7500,2010,0],[8,660,6100,1100,.67],
  [6,820,7750,2340,.55],[0,0,15000],[10,1050,9400,4500,0],
  [4,1120,7950,2750,1],[16,850,8000,1850,.9],[12,1800,15000,6900,0],
- [0,0,12000],[12,980,9500,4800,0],[8,740,6800,1570,.8],[0,0,7000],[8,740,6500,2230,0],[8,1760,9500,5200,0],[8,2110,10100,6200,0],[8,695,6450,1750,0]
+ [0,0,12000],[12,980,9500,4800,0],[8,740,6800,1570,.8],[0,0,7000],[8,740,6500,2230,0],[8,1760,9500,5200,0],[8,2110,10100,6200,0],[8,695,6450,1750,0],[18,840,9200,3800,0]
 ]
 let loadEdge=false,jetSpool=0,manifold=0,turbo=0,lastSound=-1
 function mix(dt){
@@ -1349,15 +1401,15 @@ function mix(dt){
  const id=selected*2+Number(ev)
  if(id!==lastSound){shift=gear=turbo=manifold=jetSpool=0;lastSound=id}
  zoom=smooth(zoom,boost?1:0,5)
- const ratios=selected===16?[.125,.195,.286,.39,.514,.645,.81,1]:selected===15?[.48,1]:selected===14?[.315,.615,1]:selected===13?[.114,.182,.27,.375,.485,.635,.805,1]:selected===7?[.134,.22,.326,.452,.603,.786,1]:[.15,.27,.41,.57,.76,1]
+ const ratios=selected===17?bilRatios:selected===16?[.125,.195,.286,.39,.514,.645,.81,1]:selected===15?[.48,1]:selected===14?[.315,.615,1]:selected===13?[.114,.182,.27,.375,.485,.635,.805,1]:selected===7?[.134,.22,.326,.452,.603,.786,1]:[.15,.27,.41,.57,.76,1]
  shift=Math.max(0,shift-dt)
- if(gas){
+ if(gas&&!(selected===17&&manual)){
   if(speed>ratios[gear]&&gear<ratios.length-1){
    while(speed>ratios[gear]&&gear<ratios.length-1)gear++
    shift=selected===16?.118:selected===15?.068:selected===14?.085:selected===13?.096:selected===8?.065:selected===1?.19:.125
   }
   while(gear>0&&speed<ratios[gear-1]*.78)gear--
- }else gear=shift=0
+ }else if(!gas)gear=shift=0
  const load=pull&&!shift?(boost?1:.88):0
  if(gas&&pressure&&manifold>.64&&loadEdge&&!load&&enabled&&engineLevel)burst(2450,540,.19,turbo*.31*engineLevel)
  loadEdge=!!load
@@ -1394,6 +1446,7 @@ function mix(dt){
  set('dragBass',base*2,.26*roar)
  set('blast',255+780*r,.42*roar)
  const hawk=selected===16?power*(1+.036*Math.sin(t*29)+.022*Math.sin(t*51)):0
+ set('eighteen',base*9,selected===17?power*(.13+.1*manifold):0)
  set('hawkExhaust',base*4.007,hawk*(.12+.124*manifold),210+530*r)
  set('hawkIntake',164+520*r,hawk*(.04+.24*manifold))
  set('hemi',base*2,cat*(.102+.084*manifold)*(1+.045*Math.sin(47*t)))
@@ -1996,7 +2049,8 @@ const models=[
  {id:'redeye',name:'Hellcat Redeye',lamp:[.465,.731,-2.51],pipe:[.69,.286,-2.54]},
  {id:'drag',name:'Drag V8',lamp:[.598,.723,-2.61],pipe:[.746,.309,-2.61]},
  {id:'mustangdrag',name:'Mustang Drag',lamp:[.61,.71,-2.57],pipe:[.698,.345,-2.56]},
- {id:'trackhawk',name:'Jeep Grand Cherokee Trackhawk',lamp:[.684,1.063,-2.46],pipe:[.667,.365,-2.514]}
+ {id:'trackhawk',name:'Jeep Grand Cherokee Trackhawk',lamp:[.684,1.063,-2.46],pipe:[.667,.365,-2.514]},
+ {id:'bilson',name:'Bilson Engangered',lamp:[.624,.63,-2.33],pipe:[.551,.232,-2.41]}
 ]
 let selected=0,rearView=false
 selected=16
@@ -2018,13 +2072,18 @@ function syncRoof(){
  roofSwitch.title='Lambo convertible roof'
 }
 roofSwitch.onclick=toggleSoftTop
-function selectModel(i,save=true){
+function selectModel(i,save=true,bilGift=false){
  if(state!=='menu')return
  selected=(i+models.length)%models.length
+ manual=false
+ if(selected===17){
+  $('car-bilson').textContent='Bilson Engangered'
+  if(save&&bilGift&&!$('reveal').open)$('reveal').showModal()
+ }
  revUI();syncRoof();models.forEach((m,j)=>$('car-'+m.id).setAttribute('aria-pressed',String(selected===j)))
  autoUI();if(save)try{localStorage.speedCar=models[selected].id}catch{}
 }
-models.forEach((m,i)=>$('car-'+m.id).onclick=()=>selectModel(i))
+models.forEach((m,i)=>$('car-'+m.id).onclick=()=>selectModel(i,true,true))
 selectModel(selected,false)
 $('angle').onclick=()=>{
  rearView=!rearView
@@ -2095,9 +2154,18 @@ function pipes(s){
  }
 }
 // Contoured sections are ordered from rear bumper to nose.
-function sportsBody(hyper,travel){const rev=selected===10,fold=selected===0?foldAmount():0;const chiron=selected===7,roadster=selected===4||chiron;
+function bilBadge(z,y,dir){
+ for(const [scale,c] of [[1,0xe4eef3],[.92,0xb30720]]){
+  const pt=a=>[.213*scale*Math.cos(a),y+.083*scale*Math.sin(a),z]
+  for(let i=0;i<28;i++)face(pt(i*Math.PI/14),pt((i+1)*Math.PI/14),[0,y,z],[0,y,z],c)
+  z-=dir*.003
+ }
+ const letters=['110101110101110','111010010010111','100100100100111','111100111001111','111101101101111','100111111111001']
+ letters.forEach((glyph,k)=>{for(let j=0;j<15;j++)if(glyph[j]==='1')box(dir*(k*4+j%3-11)*.014,y+(2-Math.floor(j/3))*.016,z,.014,.016,.002,0xffffff)})
+}
+function sportsBody(hyper,travel){const rev=selected===10,fold=selected===0?foldAmount():0;const chiron=selected===7,bil=selected===17,roadster=selected===4||chiron||bil;
  const ruby=selected===6?0xf59616:0xd72126,ink=0x0a101a,blue=rev?0xff570d:0xffb30c,led=0xe0fcff,fire=0xff551b
- const body=chiron?0x192531:roadster?0xc72f38:hyper?blue:ruby
+ const body=bil?0x18262b:chiron?0x192531:roadster?0xc72f38:hyper?blue:ruby
  const sections=chiron?[[-2.3,.96,.78,.80],[-1.98,1.065,.89,.89],[-1.52,1.10,.93,.97],[-1.0,1.04,.88,.89],[-.48,1,.80,.84],[.25,1,.76,.83],[.96,1.08,.72,.90],[1.47,1.09,.80,.94],[1.92,1.02,.63,.82],[2.24,.94,.55,.60],[2.35,.78,.47,.55]]:roadster?[[-2.3,.84,.69,.72],[-2,1,.77,.82],[-1.55,1.055,.82,.88],[-1,1.02,.81,.85],[-.5,1,.78,.82],[.25,1,.73,.78],[.95,1.05,.72,.89],[1.48,1.045,.76,.86],[1.9,.98,.56,.79],[2.22,.87,.43,.48],[2.35,.65,.4,.4]]:hyper?
  [[-2.27,.93,.735,.78],[-1.94,1.04,.86,.879],[-1.51,1.047,.864,.935],[-1.03,1,.796,.849],[-.53,.94,.76,.672],[.39,.93,.714,.637],[1,1.036,.644,.789],[1.43,1.045,.59,.892],[1.77,1.018,.506,.802],[2.12,.955,.458,.522],[2.32,.775,.391,.414]]:
  [[-2.29,.967,.987,.956],[-1.92,1.032,1.023,1.04],[-1.49,1.039,1.013,1.079],[-.82,.983,.99,.964],[.12,.951,.976,.946],[.681,.992,.959,.99],[1.14,1.02,.943,1.005],[1.53,1.036,.902,1.011],[1.98,1,.895,.944],[2.288,.931,.87,.84]]
@@ -2119,7 +2187,7 @@ function sportsBody(hyper,travel){const rev=selected===10,fold=selected===0?fold
   paintPanels=true
   for(let i=1;i<sections.length;i++){
    const a=sections[i-1],b=sections[i]
-   connect(bodyRing(a),bodyRing(b),[body,rev?0xdc3508:hyper?0xe99006:chiron?0x233444:0xba1b23,body,rev?0xff7826:hyper?0xffc638:chiron?0x263440:0xf2322f,body,rev?0xab2304:hyper?0xd87c04:chiron?0x111924:0xcb1c1f,body])
+   connect(bodyRing(a),bodyRing(b),bil?[body,0x344b50,body,0x263942,body,0x86ff32,body]:[body,rev?0xdc3508:hyper?0xe99006:chiron?0x233444:0xba1b23,body,rev?0xff7826:hyper?0xffc638:chiron?0x263440:0xf2322f,body,rev?0xab2304:hyper?0xd87c04:chiron?0x111924:0xcb1c1f,body])
   }
   for(let row of [sections[0],sections.at(-1)]){
    const R=bodyRing(row)
@@ -2139,12 +2207,12 @@ function sportsBody(hyper,travel){const rev=selected===10,fold=selected===0?fold
    connect(canopy(cab[i-1]),canopy(cab[i]),[roof,roof,body,0x0a1928])
   }
   paintPanels=false
-  if(stripes||preview){
+  if(bil||stripes||preview){
    let line=([z,,y],top=false)=>[P(.041,y+(top?.022:.005),z),P(.189,y+(top?.018:.01),z)]
    for(let i=1;i<sections.length;i++){
-    if(sections[i][0]<-1.6||sections[i-1][0]>(hyper?.96:.6))connect(line(sections[i-1]),line(sections[i]),[0x222734])
+    if(sections[i][0]<-1.6||sections[i-1][0]>(hyper?.96:.6))connect(line(sections[i-1]),line(sections[i]),[bil?0x89ff21:0x222734])
    }
-   if(!hyper)for(let j=2;j<=3;j++)connect(line(cab[j-1],true),line(cab[j],true),[0x262936])
+   if(!hyper)for(let j=2;j<=3;j++)connect(line(cab[j-1],true),line(cab[j],true),[bil?0x89ff21:0x262936])
   }
   const A=cab[3],B=cab[4]
   function glassPoint(k,u){
@@ -2307,8 +2375,9 @@ function sportsBody(hyper,travel){const rev=selected===10,fold=selected===0?fold
   box(0,.708,-2.292,1.57,.032,.099,body)
   box(0,.45,-2.317,.418,.142,.028,ink)
   box(0,.45,-2.334,.371,.105,.012,0xe1e6e8)
-  if(!chiron)box(0,.542,-2.33,.116,.014,.012,0xdfe6ee)
-  if(!chiron)box(0,.52,-2.33,.018,.047,.012,0xdfe6ee)
+  if(bil){bilBadge(-2.36,.46,1);bilBadge(2.372,.35,-1);if(!bilEV){pipes(-1);pipes(1)}}
+  if(!bil&&!chiron)box(0,.542,-2.33,.116,.014,.012,0xdfe6ee)
+  if(!bil&&!chiron)box(0,.52,-2.33,.018,.047,.012,0xdfe6ee)
  }else{
   box(0,.166,2.178,2.009,.08,.368,ink)
   box(0,.424,-2.309,1.837,.303,.069,ink)
@@ -3761,6 +3830,7 @@ function stripStep(dt){
  const drive=(speed,i,nos)=>Math.min((arcadeMph[i]/mphPerMetreSecond)||topSpeed,speed+dt*(accel(i)+(nos?10:0)))
  v=gas?Math.min(carTopSpeed(),v+(drive(v,selected,boost)-v)*(selected===12||selected===14||selected===15?1:revPower())):Math.max(0,v-dt*(keys.ArrowDown?31:4))
 
+ if(selected===17&&manual&&!bilEV)v=Math.min(v,carTopSpeed()*bilRatios[gear])
  if(t>[.64,.29,.09][r.level])r.speed=drive(r.speed,r.cpu,t<[0,1.55,2.68][r.level])
  d+=v*dt;r.z+=r.speed*dt
  if(!r.me&&d>=L)r.me=t-(d-L)/v
@@ -3786,6 +3856,7 @@ function advance(dt){
  if(state!=='race'){debt=0;return}
  debt+=dt
  while(debt+1e-10>=1/120&&state==='race'){debt-=1/120;const oldSpeed=v;step(1/120)
+  if(selected===17&&manual&&!bilEV)v=Math.min(v,carTopSpeed()*bilRatios[gear])
   if((selected!==14&&selected!==15)||v<=0||countdown)dragPitch=0
   else dragPitch+=((v>oldSpeed?launchPitch(v):0)-dragPitch)*.155
  }
@@ -3796,6 +3867,7 @@ $('other').onclick=()=>state==='stripEnd'?(garage(),$('stripBtn').click()):rush?
 $('touchDrive').onclick=()=>{if(hybridCar())cycleRev();else if(selected===0)toggleSoftTop()}
 let lastTouch=''
 function frame(now){
+ bilScreen()
  const touchLabel=state!=='race'?'':hybridCar()?revNames[revMode]+' ↻':selected===0?(spyder?'Raise roof':'Lower roof'):''
  if(lastTouch!==touchLabel){lastTouch=touchLabel;$('touchDrive').hidden=!touchLabel;$('touchDrive').textContent=touchLabel}
 if(state==='race')pad2099();let dt=Math.min(.1,(now-last)/1000);last=now;advance(dt)
