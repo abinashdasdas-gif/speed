@@ -2919,7 +2919,7 @@ const models=[
  {id:'lambo',name:'Lambo',lamp:[.69,.685,-2.29],pipe:[.385,.389,-2.39]},
  {id:'mustang',name:'Mustang',lamp:[.661,.795,-2.325],pipe:[.686,.273,-2.39]},
  {id:'wagon',name:'G-Wagon',lamp:[.758,.577,-2.291],pipe:[.68,.326,-2.38]},
- {id:'coupe',name:'GT',lamp:[.635,.69,-2.31],pipe:[.35,.27,-2.44]},{id:'roadster',name:'Tesla Roadster',lamp:[.64,.625,-2.325],pipe:[0,.2,-2.25]}, {id:'photon',name:'Photon V10',lamp:[.68,.46,-2.34],pipe:[.36,.28,-2.41]}, {id:'rally',name:'Rally',lamp:[.66,.8,-2.33],pipe:[.66,.27,-2.4]}, {id:'chiron',name:'Bugatti Chiron',lamp:[.7,.68,-2.25],pipe:[.35,.27,-2.25]}, {id:'f1',name:'F1',lamp:[.7,.4,-2.25],pipe:[0,.35,-2.25]}, {id:'vision',name:'Vision AVTR',lamp:[.74,.611,-2.36],pipe:[.56,.22,-2.28]}, {id:'rev',name:'Revuelto',lamp:[.69,.655,-2.32],pipe:[.146,.658,-2.39]},
+ {id:'coupe',name:'GT',lamp:[.635,.69,-2.31],pipe:[.35,.27,-2.44]},{id:'roadster',name:'Tesla Roadster',lamp:[.64,.836,-2.39],pipe:[0,.2,-2.25]}, {id:'photon',name:'Photon V10',lamp:[.68,.46,-2.34],pipe:[.36,.28,-2.41]}, {id:'rally',name:'Rally',lamp:[.66,.8,-2.33],pipe:[.66,.27,-2.4]}, {id:'chiron',name:'Bugatti Chiron',lamp:[.7,.68,-2.25],pipe:[.35,.27,-2.25]}, {id:'f1',name:'F1',lamp:[.7,.4,-2.25],pipe:[0,.35,-2.25]}, {id:'vision',name:'Vision AVTR',lamp:[.74,.611,-2.36],pipe:[.56,.22,-2.28]}, {id:'rev',name:'Revuelto',lamp:[.69,.655,-2.32],pipe:[.146,.658,-2.39]},
  {id:'urus',name:'Urus SE',lamp:[.74,.94,-2.39],pipe:[.742,.327,-2.416]},
  {id:'ssc',name:'ThrustSSC',lamp:[.645,.54,-1.75],pipe:[.645,.54,-1.75]},
  {id:'redeye',name:'Hellcat Redeye',lamp:[.465,.731,-2.51],pipe:[.69,.286,-2.54]},
@@ -4144,8 +4144,7 @@ importedAssets[17]={...importedAssets[4],name:'bilson',parts:importedAssets[4].p
 const decodedMeshes=new Map()
 // Veyron 18/3 concept. Generate smooth, indexed surface samples once at first selection.
 importedAssets[18]={name:'Veyron W18',parts:importedAssets[7].parts.slice(0,16)}
-function veyronBody(parts){
- const blue=[1,17,65,141],deep=[1,10,38,103],glass=[2,26,42,64],chrome=[5,191,206,222],ink=[3,14,18,26],red=[6,244,26,41],white=[6,200,229,255]
+function meshTools(parts){
  const tau=2*Math.PI,pow=(x,k)=>Math.sign(x)*Math.abs(x)**k
  const sub=(a,b)=>a.map((x,i)=>x-b[i])
  function surface(color,n,m,point,flip=1){
@@ -4169,6 +4168,93 @@ function veyronBody(parts){
    return [x+w*pow(Math.cos(a)*r,k),y+h*pow(Math.sin(a)*r,k),z+d*pow(Math.sin(b),k)]
   })
  }
+ return {surface,oval,tau,pow}
+}
+function roadsterConcept(parts){
+ const {surface,oval,tau}=meshTools(parts)
+ const silver=[1,194,201,211],glass=[2,16,19,28],black=[3,13,16,23],alloy=[5,160,170,183],rim=[5,35,39,47],tyre=[4,17,19,23]
+ const clamp=x=>Math.max(0,Math.min(1,x)),blend=x=>clamp(x)**2*(3-2*clamp(x))
+ const wheel=.389
+ const profile=z=>{
+  const front=clamp((z-1.25)/1.1),back=clamp((-z-1.58)/.77)
+  const dz=Math.min(Math.abs(z-1.46),Math.abs(z+1.46))
+  const w=.978+.064*Math.exp(-3*dz*dz)-.252*front**3-.133*back**2
+  const base=.79-.035*z-.231*front**2
+  const belt=base+.144*Math.exp(-5*dz*dz)+.055*back
+  const roof=.456*blend((z+1.97)/1.63)*blend((1.47-z)/1.55)
+  const top=base+roof+.027+.056*Math.exp(-5*dz*dz)
+  const bottom=.126+.261*blend((.456-dz)/.046)+Math.sqrt(Math.max(0,.412**2-dz*dz))
+  const edge=Math.max(belt,bottom+.048)
+  const shoulder=.73-.093*front-.045*back
+  return [[0,top,z],[shoulder*.86,top-.024,z],[shoulder,top-.048+.061*Math.exp(-6*dz*dz),z],[w*.89,Math.max(edge-.025,bottom+.065),z],[w,Math.max(bottom+.018,edge-.095),z],[w-.022*clamp((edge-bottom)*3),bottom+.01+.125*clamp((edge-bottom-.2)*3),z],[w-.061,bottom,z],[w-.26,bottom,z]]
+ }
+ function band(s,j,z,u){
+  const p=profile(z),a=p[j],b=p[j+1]
+  return [s*(a[0]+u*(b[0]-a[0])),a[1]+u*(b[1]-a[1])+.012*u*(1-u),z]
+ }
+ for(const s of [-1,1]){
+  for(let j=0;j<7;j++){
+   const zs=j<3?[-2.35,-1.16,-.92,.15,1.22,2.35]:[-2.35,2.35]
+   for(let k=1;k<zs.length;k++){
+    const lo=zs[k-1],hi=zs[k],pane=j<2?lo>=-1.16&&hi<=1.22: j===2&&lo>=-.92&&hi<=.15
+    surface(j>=5?black:pane?glass:silver,j<3?10:4,Math.ceil((hi-lo)*(j>=3?50:24)),(u,v)=>band(s,j,lo+(hi-lo)*v,u),-s)
+   }
+  }
+  // Swept A-pillar, side glass and door shut lines.
+  surface(glass,14,32,(u,v)=>{
+   const p=band(s,2,.15+v*(.87*u+.02),u)
+   return [p[0]+s*.004,p[1]+.004,p[2]]
+  },-s)
+  for(const z of [-.89,.864])surface(rim,2,16,(u,v)=>{
+   const p=band(s,4,z+.006*u-.085*v,v)
+   return [p[0]+s*.003,p[1],p[2]]
+  },-s)
+  oval(black,s*.984,.635,.91,.024,.028,.114,.45)
+  oval([6,255,125,21],s*1.01,.642,.91,.006,.006,.055)
+  for(const z of [-1.46,1.46]){
+   const start=parts.length
+   const pt=(a,r,x)=>[s*x,wheel+r*Math.sin(a),z+r*Math.cos(a)]
+   surface(tyre,68,12,(u,v)=>pt(tau*u,.331+.058*Math.sin(Math.PI*v),.763+.287*v),-s)
+   surface(tyre,68,6,(u,v)=>pt(tau*u,.307+.065*v,1.047+.012*Math.sin(Math.PI*v)),s)
+   surface([1,148,157,170],84,6,(u,v)=>pt(tau*u,.312*v,1.048-.012*Math.sin(Math.PI*v)),s)
+   surface(rim,84,4,(u,v)=>pt(tau*u,.301+.016*v,1.06),s)
+   for(let i=0;i<6;i++){
+    const a=i*tau/6
+    surface(black,8,9,(u,v)=>pt(a+.16*v+(u-.5)*(.52-.31*v),.045+.264*v,1.064+.014*Math.sin(Math.PI*u)),s)
+    surface(rim,3,8,(u,v)=>pt(a+.16*v+.022*u,.045+.264*v,1.08),s)
+   }
+   surface(black,36,4,(u,v)=>pt(tau*u,.061*v,1.082),s)
+   for(let j=start;j<parts.length;j++)parts[j].spin=[s*.91,wheel,z]
+  }
+ }
+ for(const end of [-1,1]){
+  const front=end>0,z=2.35*end,top=profile(z)[0][1],w=profile(z)[4][0]
+  const panel=(color,y,h,width,depth,curve=0)=>surface(color,44,4,(u,v)=>{
+   const x=2*u-1
+   return [width*x,y+v*h+curve*(1-x*x),end*(2.35+depth+.018*(1-x*x))]
+  },end)
+  panel(black,.136,top-.18,w,.001,.01)
+  panel(silver,top-.09,.068,w,.005,.025)
+  panel(front?[6,238,248,255]:[6,254,16,33],top-.097,front?.021:.034,w*.99,.02,.024)
+  panel(rim,.125,.033,w*1.02,.023)
+  if(front){
+   panel([3,5,7,10],.19,.106,.632,.015)
+  }else{
+   panel(silver,.448,.29,w,.013,.02)
+   panel(rim,.31,.142,.615,.02)
+   panel(alloy,.521,.116,.164,.029)
+   for(const x of [-.447,-.149,.149,.447]){
+    const port=(c,r,d)=>surface(c,36,6,(u,v)=>[x+r*v*Math.cos(tau*u),.383+r*v*Math.sin(tau*u),-2.35-d],1)
+    port(alloy,.061,.044);port(black,.05,.047);port(rim,.03,.049)
+   }
+   for(let i=-3;i<=3;i++)oval(black,i*.178,.236,-2.359,.012,.083,.06,.35)
+  }
+ }
+ return parts
+}
+function veyronBody(parts){
+ const {surface,oval,tau,pow}=meshTools(parts)
+ const blue=[1,17,65,141],deep=[1,10,38,103],glass=[2,26,42,64],chrome=[5,191,206,222],ink=[3,14,18,26],red=[6,244,26,41],white=[6,200,229,255]
  const bell=(x,w)=>Math.exp(-(x*x)/(w*w))
  function fascia(end,x,y){
   return 2.355-(end>0?.38:.26)*x*x-(end>0?.94:.59)*(y-.443)**2
@@ -4281,6 +4367,7 @@ function veyronBody(parts){
 }
 function decodeModel(id){
  if(decodedMeshes.has(id))return decodedMeshes.get(id)
+ if(id===4){const car=roadsterConcept([]);decodedMeshes.set(id,car);return car}
  const source=importedAssets[id];if(!source)return null
  let result=source.parts.map(p=>{
   const b=atob(p.data),bytes=new Uint8Array(b.length)
@@ -5733,7 +5820,7 @@ function aeroChamber(){
  if(!seat){
   const first=count,firstCoat=coatSize
   renderHero=playerPaint=true;vehicle(X,0,0xffc000,true);
-   if(wetMode&&selected!==18){origin(X,0,steerYaw());const lamp=models[selected].lamp;box(0,lamp[1]*1.08,lamp[2]*1.08-.08,.19,.12,.055,rainLampColor())}
+   if(wetMode&&selected!==18&&selected!==4){origin(X,0,steerYaw());const lamp=models[selected].lamp;box(0,lamp[1]*1.08,lamp[2]*1.08-.08,.19,.12,.055,rainLampColor())}
    renderHero=playerPaint=false
    if(!carFootprints.has(selected)&&flightHeight<.15&&!lift){
     let halfW=.6,halfL=1.5
