@@ -207,7 +207,15 @@ body:has(#faceoff:not([hidden])) :is(#hud,#signal,button:not(#skipMatch),#touch,
 #matchGrid strong{display:block;color:white;letter-spacing:0;font:italic 900 clamp(15px,min(4vw,5.5vh),46px)/1.06 Arial;margin-top:1vh;text-transform:uppercase}
 #matchGrid b{font:italic 1000 clamp(22px,6vw,58px) Arial;color:#ffda68}
 #skipMatch{position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);background:#0a1627cc;border:1px solid #ffffff66;padding:12px 23px;border-radius:24px;font:bold 13px Arial;color:white}
-</style><div id="faceoff" hidden><div id="matchCourse"></div><div id="matchGrid"><div>YOU<strong id="matchPlayer"></strong></div><b>VS</b><div>RIVAL<strong id="matchRival"></strong></div></div><button id="skipMatch">Skip intro ›</button></div><button id="fixShell" hidden style="position:fixed;right:3%;top:42%;z-index:9;background:#ffcd58;color:#171922;font-weight:900;padding:11px;border-radius:10px">Repair · Y</button><button id="touchDrive" hidden></button><div id="reward" role="status" hidden></div><div id="hud" hidden><small id="cupHud" hidden></small><div id="speed"></div><small id="standing"></small><small id="clock"></small><small class="coinTotal" id="raceCoins"></small><small id="clean"></small><progress id="fuel" aria-label="Nitro" max="1" value="1"></progress><button id="hop" style="padding:8px;background:#192c41;color:#ffeeab;pointer-events:auto;touch-action:manipulation">Bounce · B</button><button id="autoPilot" hidden title="Electric arcade driving assist (T). Steering, accelerator or brake returns manual control. Nitro remains available." aria-pressed="false" style="display:block;margin-top:9px;font:700 11px Arial;padding:9px 12px;background:#122133;border-color:#58deee;color:#9dffff">AUTOPILOT OFF - T</button></div><div id="signal" hidden></div><section id="menu"><small id="caption">SUNSET HIGHWAY &nbsp; / &nbsp; 3 KM</small><h1 id="title">SPEED</h1><button id="go">DAILY RUN</button><button id="other">RACE RIVALS</button><button id="mountainRace">MOUNTAIN RACE</button><button id="hills">OFF-ROAD HILLS</button><button id="riverRally">RIVER RALLY</button><button id="coaster">360° ROLLER COASTER</button><button id="sideRace">SIDEWINDER</button><button id="future">CANYON 2099</button><button id="aeroBtn" title="Inspect car geometry and visualize idealized airflow">AERO LAB</button><button id="stripBtn" style="background:#79f3da;color:#081a26">DRAG STRIP</button><button id="cup">CHAMPIONSHIP</button><button id="home" hidden>MENU</button><div id="info">Beat 60 seconds. Speeding near police starts a chase. Near misses and brake-drifts refill NOS.</div><div id="intro">Three rounds &nbsp; / &nbsp; Highest score wins the cup</div><div id="splits" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div><div id="report"></div><div id="champ"></div><div id="stats"></div><div id="menuSettings" aria-label="Game display and road settings"><button id="finishStyle"></button><button id="ghostToggle">Ghost on</button><button id="bmwLevel" hidden>Exhaust: Ultra</button><button id="bloomSwitch" aria-pressed="true">Bloom: On</button><button id="rimMode" aria-pressed="false" title="M · Bare metal rims and burnout sparks">Rims: Off</button><button id="decalMode" aria-pressed="false" title="Original racing-number decals on painted body panels">Decals: Off</button><button id="suspensionMode" title="Toggle visual per-wheel spring travel and body weight transfer">Suspension: On</button><button id="coastMode" title="Switch between coastal cliffs and original highway">Coast: On</button><button id="weatherMode" aria-pressed="false" title="Toggle rain realism (visual only)">Weather: Dry</button></div><div id="engine">ARCADE PHYSICS</div></section>
+</style><div id="faceoff" hidden><div id="matchCourse"></div><div id="matchGrid"><div>YOU<strong id="matchPlayer"></strong></div><b>VS</b><div>RIVAL<strong id="matchRival"></strong></div></div><button id="skipMatch">Skip intro ›</button></div><style>
+#catOffer{position:fixed;inset:5% 0 auto;margin:auto;width:min(85vw,410px);padding:15px;border:1px solid #ffc85888;border-radius:16px;background:linear-gradient(115deg,#201d25fa,#0b1423fa);color:white;text-align:center;font:700 14px Arial;box-shadow:0 10px 36px #0006}
+#catOffer::backdrop{background:#03091a26}
+#catOffer strong{display:block;color:#ffcf60;font:italic 900 21px Arial}
+#catOffer p{margin:7px 0 12px;line-height:1.35}
+#catOffer button{margin:0 3px;padding:12px 18px;border-radius:9px;background:#344258;color:white;font:800 14px Arial}
+#catOffer #catYes{background:#ffcf60;color:#151822}
+@media(max-height:470px){#catOffer{top:1%;padding:8px}#catOffer p{margin:4px}}
+</style><dialog id="catOffer" aria-labelledby="catTitle"><strong id="catTitle">HELLCAT REDEYE</strong><p>Race me to the 3 km finish?<br>Beat me for <b style="color:#ffcf60">25,000 coins</b>.</p><button id="catYes">Accept</button><button id="catNo">Decline</button></dialog><button id="fixShell" hidden style="position:fixed;right:3%;top:42%;z-index:9;background:#ffcd58;color:#171922;font-weight:900;padding:11px;border-radius:10px">Repair · Y</button><button id="touchDrive" hidden></button><div id="reward" role="status" hidden></div><div id="hud" hidden><small id="cupHud" hidden></small><div id="speed"></div><small id="standing"></small><small id="clock"></small><small class="coinTotal" id="raceCoins"></small><small id="clean"></small><progress id="fuel" aria-label="Nitro" max="1" value="1"></progress><button id="hop" style="padding:8px;background:#192c41;color:#ffeeab;pointer-events:auto;touch-action:manipulation">Bounce · B</button><button id="autoPilot" hidden title="Electric arcade driving assist (T). Steering, accelerator or brake returns manual control. Nitro remains available." aria-pressed="false" style="display:block;margin-top:9px;font:700 11px Arial;padding:9px 12px;background:#122133;border-color:#58deee;color:#9dffff">AUTOPILOT OFF - T</button></div><div id="signal" hidden></div><section id="menu"><small id="caption">SUNSET HIGHWAY &nbsp; / &nbsp; 3 KM</small><h1 id="title">SPEED</h1><button id="go">DAILY RUN</button><button id="other">RACE RIVALS</button><button id="mountainRace">MOUNTAIN RACE</button><button id="hills">OFF-ROAD HILLS</button><button id="riverRally">RIVER RALLY</button><button id="coaster">360° ROLLER COASTER</button><button id="sideRace">SIDEWINDER</button><button id="future">CANYON 2099</button><button id="aeroBtn" title="Inspect car geometry and visualize idealized airflow">AERO LAB</button><button id="stripBtn" style="background:#79f3da;color:#081a26">DRAG STRIP</button><button id="cup">CHAMPIONSHIP</button><button id="home" hidden>MENU</button><div id="info">Beat 60 seconds. Speeding near police starts a chase. Near misses and brake-drifts refill NOS.</div><div id="intro">Three rounds &nbsp; / &nbsp; Highest score wins the cup</div><div id="splits" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div><div id="report"></div><div id="champ"></div><div id="stats"></div><div id="menuSettings" aria-label="Game display and road settings"><button id="finishStyle"></button><button id="ghostToggle">Ghost on</button><button id="bmwLevel" hidden>Exhaust: Ultra</button><button id="bloomSwitch" aria-pressed="true">Bloom: On</button><button id="rimMode" aria-pressed="false" title="M · Bare metal rims and burnout sparks">Rims: Off</button><button id="decalMode" aria-pressed="false" title="Original racing-number decals on painted body panels">Decals: Off</button><button id="suspensionMode" title="Toggle visual per-wheel spring travel and body weight transfer">Suspension: On</button><button id="coastMode" title="Switch between coastal cliffs and original highway">Coast: On</button><button id="weatherMode" aria-pressed="false" title="Toggle rain realism (visual only)">Weather: Dry</button></div><div id="engine">ARCADE PHYSICS</div></section>
 <dialog id="meshCreditsDialog" style="color:#e2edf6;background:#101c28;border:1px solid #8bb7c7;border-radius:16px;max-width:min(620px,90vw);padding:26px;font:14px Arial;line-height:1.6"><form method="dialog"><button style="float:right">Close</button></form>
 <h2>Detailed model credits</h2><p>Fifteen exterior variants from licensed sources: eleven matching or approximate named vehicles and four custom derivatives. Optimized geometry, replacement materials, wheel pivots, sizing and game integration by SPEED. The Urus SE, ThrustSSC and Hellcat Redeye are new original detailed meshes made for SPEED, not exact manufacturer assets. All 18 have HD geometry in the standard showroom and race modes. All brand names refer to unofficial fan vehicles; no manufacturer endorsement.</p>
 <ul><li><a style="color:#a0d9ff" href="https://sketchfab.com/3d-models/free-bugatti-chiron-374890e62c5a44e9a739ca638b6e0a18" target="_blank">Free Bugatti Chiron</a> by ALIEEEN; adapted by <a style="color:#a0d9ff" href="https://github.com/freaxnx01/game-rhyflitzer/blob/main/assets/hyper.LICENSE.md" target="_blank">game-rhyflitzer</a>.</li>
@@ -1043,7 +1051,10 @@ function switchView(){
 }
 $('view2099').onclick=switchView
 function resetView(){front2099=false;orbit2099=0;$('view2099').textContent='Front · C';$('view2099').setAttribute('aria-pressed','false')}
-function mode(s){if(homeShot&&s!=='race')endHome();if(s==='race'){document.body.appendChild($('fixShell'));$('fixShell').style.position='fixed'}if(s!=='race'){spinDistance=burnMist=hopOffset=hopVelocity=soot=0;touchRev=false;brakeSince=null}if(aeroLab)closeAero();$('aeroBtn').hidden=true;$('stripBtn').hidden=true;$('inside').hidden=$('view2099').hidden=s!=='race';$('dial2099').hidden=s!=='race'||!rush;$('hills').hidden=$('mountainRace').hidden=$('riverRally').hidden=$('sideRace').hidden=$('coaster').hidden=$('future').hidden=true;
+function mode(s){
+ if(s!=='race')$('catOffer').close()
+ else if(catRun?.phase==='offer'&&!$('catOffer').open)$('catOffer').showModal()
+ if(homeShot&&s!=='race')endHome();if(s==='race'){document.body.appendChild($('fixShell'));$('fixShell').style.position='fixed'}if(s!=='race'){spinDistance=burnMist=hopOffset=hopVelocity=soot=0;touchRev=false;brakeSince=null}if(aeroLab)closeAero();$('aeroBtn').hidden=true;$('stripBtn').hidden=true;$('inside').hidden=$('view2099').hidden=s!=='race';$('dial2099').hidden=s!=='race'||!rush;$('hills').hidden=$('mountainRace').hidden=$('riverRally').hidden=$('sideRace').hidden=$('coaster').hidden=$('future').hidden=true;
  state=s
  $('cars').hidden=true
  let run=s==='race';if(!run)autoOff();else autoUI()
@@ -1084,7 +1095,7 @@ function mode(s){if(homeShot&&s!=='race')endHome();if(s==='race'){document.body.
  }
  styleLabel()
 }
-function garage(){if(aeroLab)closeAero();$('aeroBtn').hidden=false;resetFlight();if(strip){v=0;debt=0}strip=null;$('stripBtn').hidden=false;autoOff();assistedRun=false;seatView(false);$('dial2099').hidden=true;
+function garage(){$('catOffer').close();catRun=null;if(aeroLab)closeAero();$('aeroBtn').hidden=false;resetFlight();if(strip){v=0;debt=0}strip=null;$('stripBtn').hidden=false;autoOff();assistedRun=false;seatView(false);$('dial2099').hidden=true;
  rush=null;lift=0;$('hills').hidden=$('mountainRace').hidden=$('riverRally').hidden=$('sideRace').hidden=$('coaster').hidden=$('future').hidden=false;$('slide2099').hidden=true;$('boost').dataset.k='Space';$('tip').textContent='Hold ↑ Gas · A / D Steer · Down Brake · Space Nitro · P Pause'
  $('cars').hidden=false
  state='menu';refreshGarage();revealCar();duel=cupMode=cupDone=false;countdown=x=d=chase=lateral=flash=zoom=0;boost=false;rivals=[];particles=[];resetRainRig()
@@ -1110,6 +1121,7 @@ function start(raceRivals=duel,reset=false,cup=cupMode){
   document.body.style.background=track.sky
   $('cupHud').hidden=!cupMode
   $('cupHud').textContent=cupMode?'CUP '+(round+1)+'/3 · '+track.name:''
+  catRun=!cupMode&&!raceRivals?{phase:'approach',x:.33,z:-12,speed:0}:null
   duel=raceRivals;$('best').hidden=duel;d=v=t=flash=0;x=-.33;n=1;particles=[];gear=shift=zoom=0;rpm=950;wasBoost=boost=false
   preview=false;passes=rewardUntil=hits=lateral=chase=debt=0;chase=x;driftCueAt=n;resetRainRig()
   const day=Math.floor(Date.now()/86400000)
@@ -1143,7 +1155,7 @@ onblur=()=>{if(state==='race')pause()}
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='race')pause()})
 onkeydown=e=>{
  if(homeShot){if(e.code==='Escape'||e.code==='Enter')endHome();return}
- if(grid.open)return
+ if(grid.open||$('catOffer').open)return
  if(e.code==='KeyY'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat)repairShell()
  if(e.code==='KeyB'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)bounce()
  if(selected===17&&state==='race'&&['KeyQ','KeyE'].includes(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(!e.repeat)changeBilGear(e.code==='KeyE'?1:-1);return}
@@ -2171,6 +2183,52 @@ const gradientSprites=new Map();
  pen.globalAlpha=1
  weather(dt,dist,f,pitch,camX,camY)
 }
+let catRun=null
+const catOffer=$('catOffer')
+function chooseCat(accept){
+ if(!catOffer.open||catRun?.phase!=='offer')return
+ catOffer.close()
+ catRun.phase=accept?'race':'leaving'
+ catRun.speed=v
+ debt=0
+}
+$('catYes').onclick=()=>chooseCat(true)
+$('catNo').onclick=()=>chooseCat(false)
+catOffer.oncancel=e=>{e.preventDefault();chooseCat(false)}
+function stepCat(dt,prevD){
+ const c=catRun
+ if(!c||c.phase==='done')return
+ if(c.phase==='approach'){
+  c.z=d-12+12*Math.min(1,d/65)
+  if(x>1.20)c.side=-1
+  if(x< -1.20)c.side=1
+  c.x=x+(c.side||1)*.66
+  if(d>=65){c.phase='offer';debt=0;catOffer.showModal()}
+  return
+ }
+ if(c.phase==='leaving'){
+  c.speed=Math.max(v+10,c.speed+dt*44);c.z+=dt*c.speed
+  if(c.z>d+180)catRun=null
+  return
+ }
+ const cap=Math.max(59,Math.min(148,(hyperClass()?carTopSpeed():62)*.86))
+ c.speed=Math.min(cap,c.speed+dt*12.5)
+ const oldZ=c.z
+ c.z+=dt*c.speed
+ // Move to an open lane when approaching traffic or the player.
+ const clear=lane=>!(Math.abs(c.z-d)<12&&Math.abs(lane-x)<.48)&&!cars.some(a=>!a.hit&&Math.abs(lane-a.x)<.46&&a.z>c.z-6&&a.z<c.z+28)
+ if(!clear(c.x)){
+  const lane=[-.33,.33,-.99,.99,-1.65,1.65].filter(clear).sort((a,b)=>Math.abs(a-c.x)-Math.abs(b-c.x))[0]
+  if(lane!=null)c.target=lane
+ }
+ if(c.target!=null)c.x+=Math.max(-dt*1.6,Math.min(dt*1.6,c.target-c.x))
+ if(c.z>=3000&&!c.finish)c.finish=t-dt+(3000-oldZ)/c.speed
+ if(d>=3000||t>=60){
+  c.phase='done'
+  c.won=d>=3000&&(!c.finish||t-dt+(3000-prevD)/v<c.finish)
+  if(c.won)creditCoins(25000)
+ }
+}
 function step(dt){if(strip)return stripStep(dt);if(rush)return simulate2099(dt)
  if(countdown>0){countdown=Math.max(0,countdown-dt);if(countdown<1e-8)countdown=0;return}
  t=Math.min(60,t+dt);flash=Math.max(0,flash-dt);const auto=autoPlan(dt)
@@ -2247,6 +2305,7 @@ function step(dt){if(strip)return stripStep(dt);if(rush)return simulate2099(dt)
 $('reward').textContent='NEAR MISS '+passes+'  /  '+(refill<.005?'NITRO FULL':'+'+Math.round(refill*100)+'% NITRO')   }
   }
  }
+ stepCat(dt,prevD)
  ghostStep()
  const hazard=(duel||selected===4)&&flightHeight<1.8&&cars.find(a=>a.barrier&&!a.hit&&a.z>d&&a.z-d<(a.skyGate?320:150)&&Math.abs(a.x-x)<.44)
  if(hazard){
@@ -2256,6 +2315,10 @@ $('reward').textContent='NEAR MISS '+passes+'  /  '+(refill<.005?'NITRO FULL':'+
  }else $('reward').hidden=t>=rewardUntil
  if(d>=3000&&t<=60){if(!assistedRun&&!duel&&(!best||t<best)){best=t;record();try{localStorage.speedBest=t}catch{}}mode('win')}
  else if(t>=60)mode('loss')
+ if(catRun?.phase==='done'&&state!=='race'){
+  $('caption').textContent=catRun.won?'HELLCAT BEATEN  /  +25,000 COINS':catRun.finish?'HELLCAT WINS':'HELLCAT CHALLENGE  /  TIME UP'
+  $('stats').textContent=balance.toLocaleString('en-US')+' coins total · '+$('stats').textContent
+ }
 
 }
 const gl=c.getContext('webgl',{alpha:true,antialias:true})
@@ -6485,6 +6548,11 @@ function aeroChamber(){
    viewX+=Math.sin(t*39)*strength;viewY+=rainRig.heave*.29+Math.sin(t*57)*strength*.7
   }
   // Ease from a low two-car shot to the starting camera before the lights.
+  if(catOffer.open&&ratio<1&&!seat&&!orbit2099){
+   viewX=(X+catRun.x*5.65)*.5
+   dist=Math.max(dist,2.8+6.2/ratio)
+   viewZ=-dist
+  }
   const matchup=matchVisible()&&!prefs.reduced?strip.intro/3.4:0
   if(matchup){
    const pan=.24*Math.sin(Math.PI*matchup),wideShot=selected===12||strip.cpu===12
@@ -6638,6 +6706,11 @@ function aeroChamber(){
   }
   a.prevView={dx,dz,time:t}
  }
+ if(!show&&catRun&&!strip&&!rush&&catRun.z-d>-7&&catRun.z-d<180){
+  const own=selected,steering=lateral
+  try{selected=13;lateral=0;vehicle(catRun.x*5.65,catRun.z-d,0xababaf,true,0,catRun.z)}
+  finally{selected=own;lateral=steering}
+ }
  if(!show)for(let a of cars)if(!a.hit&&a.z-d>(orbit2099?-185:-6)&&a.z-d<(a.skyGate?320:185))a.barrier?roadworks(a):movingCar(a,parseInt(a.color.slice(1),16),a.z)
  for(let a of rivals)if(a.z-d>(orbit2099?-185:-5)&&a.z-d<185)movingCar(a,a.color,a.z)
  const lampSources=[]
@@ -6764,6 +6837,11 @@ function readBalance(){
  try{const saved=Number(localStorage.getItem(coinKey));if(Number.isSafeInteger(saved)&&saved>=0)balance=Math.max(saved,balance)}catch{}
  return balance
 }
+function creditCoins(amount){
+ balance=readBalance()+amount
+ try{localStorage.setItem(coinKey,String(balance))}catch{}
+ updateCoinCounters()
+}
 function updateCoinCounters(){
  const label=readBalance().toLocaleString('en-US')+' coins'
  $('garageCoins').textContent=$('raceCoins').textContent=label
@@ -6816,9 +6894,7 @@ function stripStep(dt){
  if((r.me&&r.them)||t>=75){
   const won=r.me&&(!r.them||r.me<r.them)
   if(won&&!r.paid){
-   r.paid=true;balance=readBalance()+winCoins
-   try{localStorage.setItem(coinKey,String(balance))}catch{}
-   updateCoinCounters()
+   r.paid=true;creditCoins(winCoins)
   }
   mode('pause');state='stripEnd';boost=false;v=0
   $('title').textContent=won?'YOU WIN':r.them?'RIVAL WINS':'TIME UP'
@@ -6831,6 +6907,7 @@ function stripStep(dt){
  }
 }
 function advance(dt){
+ if(catOffer.open){debt=0;return}
  if(state!=='race'){debt=0;return}
  debt+=dt
  while(!homeShot&&debt+1e-10>=1/120&&state==='race'){debt-=1/120;const oldSpeed=v;flightStep(1/120)
@@ -6867,6 +6944,7 @@ $('speed').textContent=selected===12?speedLabel()+' | TWIN JET':electricDrive()?
   const chasers=!duel&&!rush?cars.filter(a=>a.police&&a.pursuit&&!a.hit):[];
   const nearbyPolice=!duel&&!rush&&cars.some(a=>a.police&&!a.hit&&Math.abs(a.z-d)<160)
   $('standing').textContent=(duel?'POS '+position()+'/3':chasers.length?'POLICE CHASE / '+chasers.length+' UNIT'+(chasers.length===1?'':'S'):nearbyPolice?'DAILY / POLICE NEARBY':'DAILY')+'  /  '+Math.max(0,Math.ceil(3000-d))+' m'
+  if(catRun?.phase==='race')$('standing').textContent='HELLCAT · '+(catRun.finish?'FINISHED':(d>=catRun.z?'LEAD ':'TRAIL ')+Math.round(Math.abs(d-catRun.z))+' m')+' / '+Math.max(0,Math.ceil(3000-d))+' m left'
   $('standing').style.color=chasers.length?(Math.floor(t*4)%2?'#ff657c':'#65c7ff'):''
   $('clock').textContent=(60-t).toFixed(1)+' s left'
   $('clean').textContent=(hits?hits+(hits===1?' HIT':' HITS'):'CLEAN')+'  /  NOS '+Math.round(n*100)+'%'+(wetMode?' / RAIN':'')
