@@ -2492,6 +2492,11 @@ vec2 bumpGradient(vec2 uv){
    bool rubber=tag>12.5&&!metal&&!lightLens;
    bool carbon=tag>6.5&&!rubber&&!metal&&!lightLens;
    bool windowPane=tag>2.&&!carbon&&!rubber&&!metal&&!lightLens;
+   bool pickupPaint=decalIndex>20.5;
+   bool racePaint=(decalIndex>7.5&&decalIndex<8.5)||(decalIndex>13.5&&decalIndex<15.5);
+   float baseRough=pickupPaint?.29:racePaint?.24:(decalIndex>11.5&&decalIndex<12.5)?.31:.20;
+   float paintRough=baseRough+((decalIndex>1.5&&decalIndex<2.5)||(decalIndex>15.5&&decalIndex<16.5)?.025:0.);
+   float clearRough=pickupPaint?.20:racePaint?.17:.135;
    bool realMaterial=cinema.x>.5&&nativeMatReady>.5&&flakePos.y>=256.;
    bool nativeCarbon=carbon&&flakePos.y>63.&&flakePos.y<100.;
     bool mappedTyre=rubber&&flakePos.y>127.&&!realMaterial;
@@ -2517,7 +2522,7 @@ vec2 bumpGradient(vec2 uv){
    }
    if(cinema.x>.5){
     // Studio: a separate radiometrically controlled, material-aware layer. Race shading stays unchanged.
-    N=geomN;
+    // Keep filtered base perturbation, not an untextured plastic normal.
     if(detailActive>.5&&(nativeCarbon||mappedTyre)){
       detail=studioDetail(detailUV,mappedTyre?2.:decalIndex>7.5&&decalIndex<8.5?1.:0.);
       N=detailNormal(N,detailUV,detail.gb*2.-1.,detailFade*(nativeCarbon?.13:.14));
@@ -2544,13 +2549,13 @@ vec2 bumpGradient(vec2 uv){
     vec3 Vn=normalize(coatV);
     float nvS=max(.001,dot(N,Vn));
     vec3 Rn=reflect(-Vn,N);
-    float roughS=rubber?.82:carbon?.47:windowPane?.145:metal?.30:lightLens?.22:.235;
-    float lodS=rubber?6.:carbon?4.2:windowPane?1.4:metal?2.9:2.30;
+    float roughS=rubber?.84:carbon?.44:windowPane?.105:metal?.28:lightLens?.15:paintRough;
+    float lodS=rubber?6.:carbon?3.45:windowPane?.55:metal?2.05:lightLens?1.10:clearRough*6.5;
     vec3 envS=max(vec3(0.),studioRadiance(Rn,lodS));
     float envPeak=max(max(envS.r,envS.g),envS.b);
-    envS*=1./(1.+max(0.,envPeak-2.)*.24);
+    envS*=1./(1.+max(0.,envPeak-5.)*.085);
     vec3 diffEnv=max(vec3(0.),studioRadiance(N,6.7));
-    diffEnv=clamp(diffEnv,vec3(.09),vec3(2.0));
+    diffEnv=clamp(diffEnv,vec3(.035),vec3(1.65));
     vec3 lin=pow(max(c,vec3(0.)),vec3(2.2));
     if(realMaterial&&bTile>=0.){
      vec3 sampled=pow(max(nativeCol,vec3(.005)),vec3(2.2));
@@ -2566,44 +2571,53 @@ vec2 bumpGradient(vec2 uv){
     float fill=max(0.,dot(N,normalize(vec3(.8,.4,-.45))));
     float top=max(0.,N.y);
     // Diffuse light fills dark panels without foggy, elevated blacks.
-    vec3 irradiance=.20+.40*diffEnv+vec3(.30*facing+.17*fill+.10*top);
+    vec3 irradiance=.065+.35*diffEnv+vec3(.48*facing+.085*fill+.09*top);
     float fG=pow(1.-nvS,5.);
     vec3 result;
     if(rubber){
       float sidewall=mappedTyre&&detailActive>.5?mix(.93,1.07,detail.r):1.;
-      result=lin*irradiance*sidewall+envS*(.004+.018*fG);
+      result=lin*irradiance*sidewall+envS*(.0025+.009*fG);
     }else if(carbon){
       float fabric=detailActive>.5?mix(.81,1.17,clamp((!realMaterial&&!nativeCarbon?studioCarbon(flakePos,N,0.).r:detail.r)*3.,0.,1.)):1.;
       vec3 carbonPigment=max(lin,vec3(.004,.005,.006))*.80*fabric;
-      result=carbonPigment*irradiance+envS*(.014+.13*fG);
+      result=carbonPigment*irradiance+envS*(.022+.21*fG);
     }else if(windowPane){
       // Smoky tinted glass has a dark absorption base and reflected environment, not pale blue paint.
-      result=lin*.39+envS*(.062+.38*fG)+vec3(.004,.006,.009);
+      result=lin*.18+envS*(.042+.70*fG)+vec3(.002,.003,.005);
     }else if(metal){
       // Source tint distinguishes graphite rims, brushed alloy and polished bright accents.
       float mPeak=max(max(lin.r,lin.g),lin.b);
-      vec3 F0=mix(vec3(.035),lin,.78);
-      vec3 F=F0+(vec3(.60)-F0)*fG;
-      result=lin*irradiance*.30+envS*F*.70;
+      vec3 F0=mix(vec3(.035),sqrt(lin),.83);
+      vec3 F=F0+(vec3(.91)-F0)*fG;
+      result=lin*irradiance*.09+envS*F*.82;
       result*=mix(.78,1.,smoothstep(.02,.40,mPeak));
     }else if(lightLens){
       result=lin*(.71+.25*facing)+envS*(.025+.09*fG)+lin*.14;
     }else{
-      // Pigmented metallic base under dielectric clearcoat. The highlight is bounded and smooth.
+      // Two lobes: broad colored basecoat flake reflection plus sharper neutral dielectric clearcoat.
       float chroma=max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);
-      float metallic=mix(.05,.16,smoothstep(.12,.65,chroma));
-      vec3 base=lin*(1.-metallic)*irradiance;
-      vec3 metallicTint=lin*envS*(.09+metallic*.16);
-      float Fc=.042+.43*fG;
-      result=base*(1.-Fc)+metallicTint+envS*Fc*.86;
-      // Preserve deliberate white paint and dark painted body, rather than globally hue-shifting.
-      float softbox=exp(-pow((Rn.y-.53)/.20,2.))*smoothstep(-.85,-.45,Rn.z)*(1.-smoothstep(.55,.90,Rn.z));
-      result+=lin*.045*top+vec3(.09,.095,.10)*softbox*(.24+.76*fG);
+      float baseMetal=pickupPaint?.24:racePaint?.30:.44;
+      float metallic=baseMetal+smoothstep(.12,.75,chroma)*.15;
+      float peak=max(max(lin.r,lin.g),lin.b);
+      float grain=hash(floor(flakePos*115.));
+      float flakeFade=smoothstep(100.,260.,pixelScale/max(1.,length(coatV)));
+      float pearl=1.+(grain-.5)*.11*flakeFade;
+      vec3 base=lin*(1.-metallic)*irradiance*pearl;
+      vec3 baseEnv=max(vec3(0.),studioRadiance(Rn,2.8+paintRough*3.0));
+      vec3 metallicTint=sqrt(lin)*baseEnv*(.09+.22*metallic);
+      float Fc=.04+.82*fG;
+      // Dielectric interface attenuates the substrate on both optical paths.
+      result=(base+metallicTint)*(1.-Fc)*(1.-Fc)+envS*Fc*.86;
+      // Neutral, elongated strip fixtures follow reflected direction, not the car's flat color.
+      float overhead=exp(-pow((Rn.y-.70)/.088,2.))*smoothstep(-.94,-.73,Rn.z)*(1.-smoothstep(.67,.91,Rn.z));
+      float side=exp(-pow((abs(Rn.x)-.91)/.070,2.))*smoothstep(.02,.12,Rn.y)*(1.-smoothstep(.49,.69,Rn.y));
+      result+=vec3(.95,.98,1.)*(overhead*.34+side*.18)*(.30+.70*fG);
+      result+=lin*.035*top;
     }
-    // Exposure is common across the fleet; luminance shoulder scales RGB together to keep paint hue.
+        // Exposure is common across the fleet; luminance shoulder scales RGB together to keep paint hue.
     result=max(result,vec3(0.))*(.12+.88*cinema.y);
     float mx=max(max(result.r,result.g),result.b);
-    float shoulder=mx<=.77?mx:.77+.23*(1.-exp(-(mx-.77)/.23));
+    float shoulder=mx<=.66?mx:.66+.34*(1.-exp(-(mx-.66)/.34));
     result*=shoulder/max(mx,.00001);
     vec3 srgb=mix(result*12.92,1.055*pow(result,vec3(1./2.4))-.055,step(vec3(.0031308),result));
     gl_FragColor=vec4(clamp(srgb,0.,1.),trailOpacity);return;
@@ -2621,7 +2635,7 @@ vec2 bumpGradient(vec2 uv){
   float nv=clamp(dot(N,V),0.,1.);
   float fresnel=.045+.955*pow(1.-nv,5.);
   float shape=clamp(dot(R,L),0.,1.);
-  vec3 sky=radiance(R,windowPane?.60:metal?2.40:carbon?3.10:lamboFinish?2.35:1.56)*skyTint;
+  vec3 sky=radiance(R,windowPane?.48:metal?1.85:carbon?3.45:clearRough*5.8)*skyTint;
   vec4 live=textureCube(environment,R);
   vec3 surface=mix(sky,live.rgb*live.rgb*1.10,reflectionOn*live.a*(windowPane?.74:.59));
    // Broad studio-style highlights shape the panels without mirror/plastic glare.
@@ -2650,7 +2664,7 @@ vec2 bumpGradient(vec2 uv){
    vec3 ambient=radiance(N,5.)*skyTint;
   vec3 halfV=normalize(L+V);
    float nH=max(0.,dot(N,halfV)),nL=max(0.,dot(N,L));
-   float rough=windowPane?.17:metal?.32:carbon?.40:lamboFinish?.26:.20;
+   float rough=windowPane?.11:metal?.28:carbon?.47:paintRough;
    float alpha2=rough*rough*rough*rough;
    float ggx=alpha2/max(.0001,3.141593*pow(nH*nH*(alpha2-1.)+1.,2.));
    float k=(rough+1.)*(rough+1.)*.125;
@@ -2681,25 +2695,25 @@ vec2 bumpGradient(vec2 uv){
       c=mix(c,max(vec3(0.),vec3(peak)+(c-vec3(peak))*1.23),chroma);
     }
     vec3 baseLinear=pow(max(c,vec3(0.)),vec3(2.2));
-   vec3 diffuse=baseLinear*(vec3(.32+.50*nl+.08*N.y)+.21*min(ambient,vec3(1.55)));
+   vec3 diffuse=baseLinear*(vec3(.16+.62*nl+.07*N.y)+.16*min(ambient,vec3(1.55)));
   diffuse*=.67+.33*smoothstep(.09,.80,trueY);
   float flake=visible*smoothstep(.67,.98,grain)*glint*(lamboFinish?.14:1.);
   vec3 under=diffuse+(.032+.085*flake)*c*radiance(R,3.1)*skyTint;
   // Layered pigmented base and polished dielectric clearcoat; not bare chrome.
-   float coatF=.075+.925*pow(1.-nv,5.);
+   float coatF=.04+.76*pow(1.-nv,5.);
    if(lamboFinish&&!windowPane&&!carbon&&!metal&&!lightLens&&!rubber)surface*=.72;
    float pigment=max(max(c.r,c.g),c.b);
-   vec3 paintTint=mix(vec3(.64,.69,.76),max(c,vec3(.12)),.68);
-   vec3 pigmentReflection=surface*paintTint*(.045+.10*pigment);
-   vec3 energy=under*(1.-coatF)*.98+surface*(coatF*.52+.018)+pigmentReflection*.74;
+   vec3 paintTint=sqrt(max(baseLinear,vec3(.001)));
+   vec3 pigmentReflection=surface*paintTint*(.075+.17*pigment);
+   vec3 energy=(under+pigmentReflection)*(1.-coatF)*(1.-coatF)+surface*coatF*.80;
    energy+=vec3(1.,.96,.88)*sun*.22;
   if(windowPane){
-   float glaze=.095+.74*pow(1.-nv,5.);
-   energy=baseLinear*.21+surface*glaze*.77+vec3(.004,.008,.014);
+   float glaze=.041+.72*pow(1.-nv,5.);
+   energy=baseLinear*.14+surface*glaze*.84+vec3(.002,.004,.008);
   }
   if(metal){
     // Brushed metal trim/rims: toned, rough reflected radiance and a small directional sheen.
-    energy=baseLinear*(.18+.24*nl)+surface*mix(baseLinear,vec3(.36),.34)*(.45+.58*fresnel)+vec3(.06)*sun;
+    energy=baseLinear*(.09+.10*nl)+surface*mix(sqrt(baseLinear),vec3(.36),.12)*(.55+.40*fresnel)+vec3(.03)*sun;
    }
    if(lightLens){
     energy=baseLinear*(.82+.28*nl)+surface*(.08+.27*fresnel)+baseLinear*.18;
@@ -2712,7 +2726,7 @@ vec2 bumpGradient(vec2 uv){
     vec3 carbonBase=vec3(.012,.017,.024)*(detailActive>.5?mix(1.,clamp(detail.r*5.+.32,.55,1.65),detailFade):1.+filament*.34*fade);
     energy=mix(carbonBase,surface,lamboFinish?.035+.12*fresnel:.08+.36*fresnel);
    }
-   energy+=skyTint*vec3(1.,.91,.82)*sun*(.56+.44*fresnel)*(1.-wetness*.44)*(lamboFinish&&carbon?.18:lamboFinish?.7:1.);
+   energy+=skyTint*vec3(1.,.96,.90)*sun*(.23+.30*fresnel)*(1.-wetness*.44)*(carbon?.18:1.);
   if(cinema.x>.5){
    float key=.24+.76*max(0.,dot(N,normalize(vec3(-.75,.61,.47))));
    float sweep=exp(-abs(flakePos.z-mix(-3.1,3.4,cinema.y))*1.65);
@@ -2732,8 +2746,10 @@ vec2 bumpGradient(vec2 uv){
   }
   // Soft shoulder keeps detail on white cars in direct light.
   energy=max(vec3(0.),energy);
-  vec3 high=max(energy-.66,vec3(0.));
-  c=pow(min(energy,vec3(.66))+.34*high/(high+.34),vec3(1./2.2));
+  float mx=max(max(energy.r,energy.g),energy.b);
+  float shoulder=mx<=.70?mx:.70+.30*(1.-exp(-(mx-.70)/.30));
+  energy*=shoulder/max(mx,.00001);
+  c=mix(energy*12.92,1.055*pow(energy,vec3(1./2.4))-.055,step(vec3(.0031308),energy));
  }
  if(shadowTexel>0.&&dot(coatV,coatV)>.001){
   float range=length(worldP-nearFocus);
