@@ -2384,6 +2384,13 @@ float groundLight(){
 }
 uniform samplerCube environment;
 uniform sampler2D radianceMap;
+// Split-sum environment BRDF approximation (Lazarov / Karis).
+vec3 envBRDF(vec3 f0,float rough,float nv){
+ vec4 p=rough*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);
+ float a=min(p.x*p.x,exp2(-9.28*clamp(nv,0.,1.)))*p.x+p.y;
+ vec2 ab=vec2(-1.04,1.04)*a+p.zw;
+ return clamp(f0*ab.x+ab.y,0.,1.);
+}
 vec3 radiance(vec3 dir,float blur){
  vec2 uv=vec2(.5+.15915494*atan(dir.x,dir.z+.00001),.5+.5*dir.y);
  vec4 m=texture2D(radianceMap,uv,blur);
@@ -2641,6 +2648,12 @@ vec2 bumpGradient(vec2 uv){
    float baseRough=pickupPaint?.29:racePaint?.24:(decalIndex>11.5&&decalIndex<12.5)?.31:.20;
    float paintRough=baseRough+((decalIndex>1.5&&decalIndex<2.5)||(decalIndex>15.5&&decalIndex<16.5)?.025:0.);
    float clearRough=pickupPaint?.20:racePaint?.17:.135;
+   float polish=smoothstep(.22,.84,max(c.r,max(c.g,c.b)));
+   float rough=metal?mix(.42,.19,polish):rubber?.82:carbon?.44:windowPane?.095:lightLens?.15:paintRough;
+   float film=wetness*(cinema.x>.5?0.:1.);
+   rough=mix(rough,rubber?.53:.09,film*.72);
+   clearRough=mix(clearRough,.085,film);
+   float envRough=(metal||rubber||carbon||windowPane||lightLens)?rough:clearRough;
    bool realMaterial=cinema.x>.5&&nativeMatReady>.5&&flakePos.y>=256.;
    bool nativeCarbon=carbon&&flakePos.y>63.&&flakePos.y<100.;
     bool mappedTyre=rubber&&flakePos.y>127.&&!realMaterial;
@@ -2693,8 +2706,8 @@ vec2 bumpGradient(vec2 uv){
     vec3 Vn=normalize(coatV);
     float nvS=max(.001,dot(N,Vn));
     vec3 Rn=reflect(-Vn,N);
-    float roughS=rubber?.84:carbon?.44:windowPane?.105:metal?.28:lightLens?.15:paintRough;
-    float lodS=rubber?6.:carbon?3.45:windowPane?.55:metal?2.05:lightLens?1.10:clearRough*6.5;
+
+    float lodS=envRough*7.;
     vec3 envS=max(vec3(0.),studioRadiance(Rn,lodS));
     float envPeak=max(max(envS.r,envS.g),envS.b);
     envS*=1./(1.+max(0.,envPeak-5.)*.085);
@@ -2720,19 +2733,19 @@ vec2 bumpGradient(vec2 uv){
     vec3 result;
     if(rubber){
       float sidewall=mappedTyre&&detailActive>.5?mix(.93,1.07,detail.r):1.;
-      result=lin*irradiance*sidewall+envS*(.0025+.009*fG);
+      result=lin*irradiance*sidewall+envS*envBRDF(vec3(.028),rough,nvS)*.26;
     }else if(carbon){
       float fabric=detailActive>.5?mix(.81,1.17,clamp((!realMaterial&&!nativeCarbon?studioCarbon(flakePos,N,0.).r:detail.r)*3.,0.,1.)):1.;
       vec3 carbonPigment=max(lin,vec3(.004,.005,.006))*.80*fabric;
-      result=carbonPigment*irradiance+envS*(.022+.21*fG);
+      result=carbonPigment*irradiance+envS*envBRDF(vec3(.045),rough,nvS)*.65;
     }else if(windowPane){
       // Smoky tinted glass has a dark absorption base and reflected environment, not pale blue paint.
-      result=lin*.18+envS*(.042+.70*fG)+vec3(.002,.003,.005);
+      result=lin*.18+envS*envBRDF(vec3(.042),rough,nvS)*.9+vec3(.002,.003,.005);
     }else if(metal){
       // Source tint distinguishes graphite rims, brushed alloy and polished bright accents.
       float mPeak=max(max(lin.r,lin.g),lin.b);
       vec3 F0=mix(vec3(.035),sqrt(lin),.83);
-      vec3 F=F0+(vec3(.91)-F0)*fG;
+      vec3 F=envBRDF(F0,rough,nvS);
       result=lin*irradiance*.09+envS*F*.82;
       result*=mix(.78,1.,smoothstep(.02,.40,mPeak));
     }else if(lightLens){
@@ -2749,7 +2762,7 @@ vec2 bumpGradient(vec2 uv){
       vec3 base=lin*(1.-metallic)*irradiance*pearl;
       vec3 baseEnv=max(vec3(0.),studioRadiance(Rn,2.8+paintRough*3.0));
       vec3 metallicTint=sqrt(lin)*baseEnv*(.09+.22*metallic);
-      float Fc=.04+.82*fG;
+      float Fc=envBRDF(vec3(.04),clearRough,nvS).x;
       // Dielectric interface attenuates the substrate on both optical paths.
       result=(base+metallicTint)*(1.-Fc)*(1.-Fc)+envS*Fc*.86;
       // Neutral, elongated strip fixtures follow reflected direction, not the car's flat color.
@@ -2769,9 +2782,10 @@ vec2 bumpGradient(vec2 uv){
    if(rubber){
     float diffuse=.61+.43*max(0.,dot(N,normalize(sunlight)));
     float micro=mappedTyre&&detailActive>.5?(length(detail.gb-vec2(.5))-.08)*.7:hash(floor(flakePos*95.))-.5;
-    float soft=.034*pow(1.-clamp(dot(N,V),0.,1.),3.);
-    vec3 tireEnv=radiance(reflect(-V,N),4.2)*skyTint;
-     vec3 rubberColor=c*(diffuse+.06*micro)+vec3(soft*.44)+sqrt(max(tireEnv,vec3(0.)))*(.008+.023*pow(1.-clamp(dot(N,V),0.,1.),3.));
+    float tireV=clamp(dot(N,V),0.,1.);
+    vec3 tireEnv=radiance(reflect(-V,N),rough*5.3)*skyTint;
+     vec3 tireLight=envBRDF(vec3(.028),rough,tireV)*max(tireEnv,vec3(0.));
+     vec3 rubberColor=sqrt(c*c*max(.01,diffuse+.06*micro)*(1.-.24*film)+tireLight*(.095+.16*film));
     gl_FragColor=vec4(rubberColor,trailOpacity);return;
    }
    vec3 R=reflect(-V,N);
@@ -2779,9 +2793,9 @@ vec2 bumpGradient(vec2 uv){
   float nv=clamp(dot(N,V),0.,1.);
   float fresnel=.045+.955*pow(1.-nv,5.);
   float shape=clamp(dot(R,L),0.,1.);
-  vec3 sky=radiance(R,windowPane?.48:metal?1.85:carbon?3.45:clearRough*5.8)*skyTint;
+  vec3 sky=radiance(R,envRough*6.4)*skyTint;
   vec4 live=textureCube(environment,R);
-  vec3 surface=mix(sky,live.rgb*live.rgb*1.10,reflectionOn*live.a*(windowPane?.74:.59));
+  vec3 surface=mix(sky,live.rgb*live.rgb*1.10,reflectionOn*live.a*(1.-envRough*.85)*(windowPane?.81:.68));
    // Broad studio-style highlights shape the panels without mirror/plastic glare.
    float strip=exp(-abs(R.y-.28)*11.)*pow(max(0.,R.z*.73+R.x*.68),2.);
    surface+=showroom*vec3(.76,.86,.96)*strip*.23;
@@ -2808,12 +2822,13 @@ vec2 bumpGradient(vec2 uv){
    vec3 ambient=radiance(N,5.)*skyTint;
   vec3 halfV=normalize(L+V);
    float nH=max(0.,dot(N,halfV)),nL=max(0.,dot(N,L));
-   float rough=windowPane?.11:metal?.28:carbon?.47:paintRough;
+   float vh=clamp(dot(V,halfV),0.,1.);
    float alpha2=rough*rough*rough*rough;
    float ggx=alpha2/max(.0001,3.141593*pow(nH*nH*(alpha2-1.)+1.,2.));
    float k=(rough+1.)*(rough+1.)*.125;
    float visibilityGGX=(nv/(nv*(1.-k)+k))*(nL/(nL*(1.-k)+k));
-   float spec=min(1.7,ggx*visibilityGGX/(4.*max(.12,nv))*fresnel);
+   float directF=mix(metal?.52:.04,1.,pow(1.-vh,5.));
+   float spec=min(1.7,ggx*visibilityGGX/(4.*max(.04,nv))*directF);
    float sun=spec+.10*pow(shape,30.);
   
   // Paint-space metallic grains, filtered by projected footprint.
@@ -2844,7 +2859,7 @@ vec2 bumpGradient(vec2 uv){
   float flake=visible*smoothstep(.67,.98,grain)*glint*(lamboFinish?.14:1.);
   vec3 under=diffuse+(.032+.085*flake)*c*radiance(R,3.1)*skyTint;
   // Layered pigmented base and polished dielectric clearcoat; not bare chrome.
-   float coatF=.04+.76*pow(1.-nv,5.);
+   float coatF=envBRDF(vec3(.04),clearRough,nv).x;
    if(lamboFinish&&!windowPane&&!carbon&&!metal&&!lightLens&&!rubber)surface*=.72;
    float pigment=max(max(c.r,c.g),c.b);
    vec3 paintTint=sqrt(max(baseLinear,vec3(.001)));
@@ -2852,12 +2867,12 @@ vec2 bumpGradient(vec2 uv){
    vec3 energy=(under+pigmentReflection)*(1.-coatF)*(1.-coatF)+surface*coatF*.80;
    energy+=vec3(1.,.96,.88)*sun*.22;
   if(windowPane){
-   float glaze=.041+.72*pow(1.-nv,5.);
+   float glaze=envBRDF(vec3(.042),rough,nv).x;
    energy=baseLinear*.14+surface*glaze*.84+vec3(.002,.004,.008);
   }
   if(metal){
     // Brushed metal trim/rims: toned, rough reflected radiance and a small directional sheen.
-    energy=baseLinear*(.09+.10*nl)+surface*mix(sqrt(baseLinear),vec3(.36),.12)*(.55+.40*fresnel)+vec3(.03)*sun;
+    energy=baseLinear*(.09+.10*nl)+surface*envBRDF(mix(vec3(.035),sqrt(baseLinear),.83),rough,nv)*.79+vec3(.03)*sun;
    }
    if(lightLens){
     energy=baseLinear*(.82+.28*nl)+surface*(.08+.27*fresnel)+baseLinear*.18;
@@ -2868,7 +2883,7 @@ vec2 bumpGradient(vec2 uv){
     float filament=mix(sin(weave.x*6.283),sin(weave.y*6.283),stripe);
     float fade=smoothstep(28.,105.,footprint);
     vec3 carbonBase=vec3(.012,.017,.024)*(detailActive>.5?mix(1.,clamp(detail.r*5.+.32,.55,1.65),detailFade):1.+filament*.34*fade);
-    energy=mix(carbonBase,surface,lamboFinish?.035+.12*fresnel:.08+.36*fresnel);
+    energy=mix(carbonBase,surface,envBRDF(vec3(.052),rough,nv)*(lamboFinish?.7:1.));
    }
    energy+=skyTint*vec3(1.,.96,.90)*sun*(.23+.30*fresnel)*(1.-wetness*.44)*(carbon?.18:1.);
   if(cinema.x>.5){
