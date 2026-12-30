@@ -3652,7 +3652,7 @@ function trackhawkBody(travel){
  box(0,.295,2.351,1.823,.052,.169,black)
 }
 function aeroRoadster(travel){
- const pearl=selected===17?0xbec6cf:0xdce3eb,carbon=0x10131d,glass=0x0a1928
+ const pearl=selected===17?0x899198:0xdce3eb,carbon=0x10131d,glass=0x0a1928
  const bilson=selected===17,green=0x58ef16
  const air=renderHero&&!bilson?flightHeight:0
  for(const s of [-1,1]){
@@ -4080,7 +4080,8 @@ function meshLabel(){
 $('meshToggle').onclick=()=>{hdMeshes=!hdMeshes;meshLabel();try{localStorage.speedHDMeshes=hdMeshes?'on':'off'}catch{}}
 $('modelCredits').onclick=()=>$('meshCreditsDialog').showModal()
 meshLabel()
-importedAssets[17]=importedAssets[4]
+// Share the Roadster geometry except its hood emblem and rear lettering.
+importedAssets[17]={...importedAssets[4],name:'bilson',parts:importedAssets[4].parts.filter((_,i)=>i!==41&&i!==42)}
 const decodedMeshes=new Map()
 function decodeModel(id){
  if(decodedMeshes.has(id))return decodedMeshes.get(id)
@@ -4105,7 +4106,7 @@ function importedCar(id,X,Z,travel){
  for(const part of parts){
   const [tag,r,g,b]=part.rgba,vs=part.verts,sp=part.spin
   const roll=sp&&!part.fixed?-travel/Math.max(.25,sp[1]):0,sc=Math.cos(roll),ss=Math.sin(roll)
-  const bilSilver=id===17&&tag===1, nr=bilSilver?.75:r/255,ng=bilSilver?.79:g/255,nb=bilSilver?.84:b/255
+  const bilSilver=id===17&&tag===1, nr=bilSilver?.53:r/255,ng=bilSilver?.56:g/255,nb=bilSilver?.59:b/255
   for(let j=0;j<vs.length;j+=6){
    let lx=vs[j]*inv,ly=vs[j+1]*inv,lz=vs[j+2]*inv
    let nx=vs[j+3]*nn,ny=vs[j+4]*nn,nz=vs[j+5]*nn
