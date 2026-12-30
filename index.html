@@ -208,6 +208,13 @@ body:has(#faceoff:not([hidden])) :is(#hud,#signal,button:not(#skipMatch),#touch,
 #matchGrid b{font:italic 1000 clamp(22px,6vw,58px) Arial;color:#ffda68}
 #skipMatch{position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);background:#0a1627cc;border:1px solid #ffffff66;padding:12px 23px;border-radius:24px;font:bold 13px Arial;color:white}
 </style><div id="faceoff" hidden><div id="matchCourse"></div><div id="matchGrid"><div>YOU<strong id="matchPlayer"></strong></div><b>VS</b><div>RIVAL<strong id="matchRival"></strong></div></div><button id="skipMatch">Skip intro ›</button></div><style>
+#dragPicker{max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
+#dragPicker h2{margin:5px 0}
+#dragPicker p{margin:8px 0}
+@media(max-width:540px),(max-height:740px){
+ #dragPicker{padding:14px!important;width:min(390px,95vw)!important;font-size:13px!important}
+ #dragPicker select{margin:3px 0 8px!important;padding:7px!important;font-size:14px!important}
+}
 #catOffer{position:fixed;inset:5% 0 auto;margin:auto;width:min(85vw,410px);padding:15px;border:1px solid #ffc85888;border-radius:16px;background:linear-gradient(115deg,#201d25fa,#0b1423fa);color:white;text-align:center;font:700 14px Arial;box-shadow:0 10px 36px #0006}
 #catOffer::backdrop{background:#03091a26}
 #catOffer strong{display:block;color:#ffcf60;font:italic 900 21px Arial}
@@ -6626,7 +6633,7 @@ function aeroChamber(){
   }
  }
  let id=i+Math.floor(d/10),height=4+Math.sin(id*37)*1.4
- if(!rush?.alpine&&!coastActive&&!rush?.coaster&&landscapeIndex!==2&&id%(landscapeIndex===1?2:5)===0){
+ if(strip?.zone==null&&!rush?.alpine&&!coastActive&&!rush?.coaster&&landscapeIndex!==2&&id%(landscapeIndex===1?2:5)===0){
  let a=s*(9+extra)
  height=height*1.28+.9
  const tilt=.48*Math.sin(id*27+s)
@@ -6651,6 +6658,34 @@ function aeroChamber(){
  }}
  if(strip){
   origin(0,0)
+  if(strip.zone!=null){
+   const alpine=strip.zone===2,accent=alpine?0x58eaff:0xffa327
+   for(let side of [-1,1])for(let j=-1;j<16;j++){
+    const z=16*j-d%16
+    box(side*5.44,.31,z,.3,.62,16,alpine?0x213f61:0x752e19)
+    box(side*5.44,.65,z,.32,.06,16,accent)
+    box(side*5.28,.38,z,.05,.22,5,0xfff6d3)
+   }
+   for(let i=Math.max(1,Math.floor(d/125));i*125<Math.min(strip.L,d+230);i++){
+    const z=i*125-d
+    if(z< -20)continue
+    for(let side of [-1,1]){
+     if(alpine){
+      box(side*5.85,3.35,z,.32,6.7,.36,0x273448)
+      box(side*5.65,3.4,z,.08,6.2,.38,accent)
+      box(side*5.34,5.6,z,.64,.4,.42,0xe4ffff)
+     }else{
+      for(let k=0;k<9;k++){
+       const edge=5.9+Math.sin(k*2+i)*.32-Math.max(0,k-5)*.85
+       box(side*(edge+3),k*1.02+.44,z,6,1.1,5+Math.sin(k+i),[0x994029,0xb65329,0xca6d3e,0xeb9757][k%4])
+      }
+     }
+    }
+    box(0,alpine?6.6:9.36,z,alpine?12:16,alpine?.4:1.1,alpine?.45:4,alpine?0xdeeaff:0xbd6235)
+    if(alpine)box(0,6.33,z,11.6,.14,.36,accent)
+    slab(0,.031,z,10,.25,accent)
+   }
+  }
   if(strip.L<2000){
    for(let side of [-1,1]){
     for(let i=-1;i<14;i++){
@@ -6826,20 +6861,74 @@ function aeroChamber(){
 let debt=0,last=performance.now()
 const grid=document.createElement('dialog')
 grid.style.cssText='width:min(390px,86vw);box-sizing:border-box;padding:24px;color:white;background:#101b30;border:1px solid #71edd6;border-radius:20px;font:600 15px Arial;text-align:left'
+grid.id='dragPicker'
 document.body.append(grid)
 const options=models.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
-grid.innerHTML='<small style="color:#79f3da">HEAD TO HEAD</small><h2>DRAG STRIP</h2><p id="purse" style="color:#ffda68;font-weight:bold"></p><label>Track<select id="stripTrack"><option value="1609.344">Blue Mile · 1 mile</option><option value="5000">Classic · 5 km</option></select></label><label>Your car<select id="stripCar">'+options+'</select></label><label>Rival car<select id="stripCPU">'+options+'</select></label><label>Rival driver<select id="stripLevel"><option>Rookie</option><option selected>Pro</option><option>Expert</option></select></label><p style="line-height:1.45;color:#c7d8ef">Hold Gas or ↑ to launch. Tap NOS or press Space for nitro. Lanes are automatic.</p><button id="stripGo">RACE RIVAL</button> <button id="stripBack">BACK</button>'
+grid.innerHTML='<small style="color:#79f3da">HEAD TO HEAD</small><h2>DRAG STRIP</h2><p id="purse" style="color:#ffda68;font-weight:bold"></p><label>Track<select id="stripTrack"></select></label><div id="trackShop" style="border-radius:10px;padding:12px;margin-bottom:12px;background:#1d3047"><div id="trackNote" role="status" style="line-height:1.4"></div><button id="buyMap" hidden>Unlock</button></div><label>Your car<select id="stripCar">'+options+'</select></label><label>Rival car<select id="stripCPU">'+options+'</select></label><label>Rival driver<select id="stripLevel"><option>Rookie</option><option selected>Pro</option><option>Expert</option></select></label><p style="line-height:1.45;color:#c7d8ef">Hold Gas or ↑ to launch. Tap NOS or press Space for nitro. Lanes are automatic.</p><button id="stripGo">RACE RIVAL</button> <button id="stripBack">BACK</button>'
 for(const el of grid.querySelectorAll('select'))el.style.cssText='display:block;width:100%;padding:9px;margin:5px 0 13px;border-radius:7px;background:#23334d;color:white;font:bold 16px Arial'
 for(const el of grid.querySelectorAll('button'))el.style.cssText='font:bold 13px Arial;padding:12px;color:#12203a;background:#79f3da;border-radius:7px;margin:0'
-const coinKey='speed.drag.coins.v1',winCoins=100
-let balance=0
+const maps=[
+ {name:'Blue Mile',length:1609.344,distance:'1 mile',price:0},
+ {name:'Classic',length:5000,distance:'5 km',price:0},
+ {name:'Desert Drag',length:2500,distance:'2.5 km',price:75000,zone:0},
+ {name:'Mountain Drag',length:4000,distance:'4 km',price:100000,zone:2}
+]
+const coinKey='speed.drag.wallet.v2',winCoins=100
+const trackPicker=$('stripTrack'),buyMap=$('buyMap')
+const fmtCoins=n=>n.toLocaleString('en-US')+' coins'
+const chosenMap=()=>maps[trackPicker.selectedIndex]
+let ownedMaps=[]
+function unlockedMap(m){return !m.price||ownedMaps.includes(m.name)}
+function refreshShop(){
+ readBalance()
+ $('purse').textContent=fmtCoins(balance)+' · +'+winCoins+' per win'
+ maps.forEach((m,i)=>{
+  const option=trackPicker.options[i]||trackPicker.appendChild(new Option())
+  option.value=m.length
+  option.textContent=m.name+' · '+m.distance+(m.price?' · '+(unlockedMap(m)?'Owned':fmtCoins(m.price)):'')
+ })
+ const m=chosenMap(),locked=!unlockedMap(m),missing=m.price-balance
+ $('stripGo').disabled=locked
+ $('stripGo').style.opacity=locked?'.45':'1'
+ $('trackShop').hidden=!m.price
+ $('trackShop').style.background=m.zone===2?'linear-gradient(120deg,#234367,#222b49)':'linear-gradient(120deg,#783716,#38222a)'
+ $('trackNote').textContent=(m.zone===2?'Snowy peaks and pine forests':'Sandstone arches and cacti')+' · '+(!locked?'Owned':missing>0?fmtCoins(missing)+' more needed':'One-time purchase')
+ buyMap.hidden=!locked||missing>0
+ buyMap.style.marginTop='9px'
+ buyMap.style.background='#ffcf60'
+ buyMap.textContent='Unlock for '+fmtCoins(m.price)
+}
+trackPicker.onchange=refreshShop
+buyMap.onclick=()=>{
+ const m=chosenMap()
+ readBalance()
+ if(unlockedMap(m)||balance<m.price)return refreshShop()
+ try{
+  saveWallet(balance-m.price,[...ownedMaps,m.name]);unsavedCoins=0
+ }catch{
+  $('trackNote').textContent='Could not save this map. No coins spent.'
+  return
+ }
+ updateCoinCounters();refreshShop()
+ $('trackNote').textContent=m.name+' unlocked · '+fmtCoins(balance)+' left'
+}
+function saveWallet(coins,mapsOwned){
+ localStorage.setItem(coinKey,JSON.stringify({coins,mapsOwned}))
+ balance=coins;ownedMaps=mapsOwned
+}
+let balance=0,unsavedCoins=0
 function readBalance(){
- try{const saved=Number(localStorage.getItem(coinKey));if(Number.isSafeInteger(saved)&&saved>=0)balance=Math.max(saved,balance)}catch{}
+ try{
+  const wallet=JSON.parse(localStorage.getItem(coinKey))
+  const saved=wallet?.coins??Number(localStorage.getItem('speed.drag.coins.v1'))
+  if(Number.isSafeInteger(saved)&&saved>=0)balance=saved+unsavedCoins
+  ownedMaps=Array.isArray(wallet?.mapsOwned)?wallet.mapsOwned:[]
+ }catch{}
  return balance
 }
 function creditCoins(amount){
  balance=readBalance()+amount
- try{localStorage.setItem(coinKey,String(balance))}catch{}
+ try{saveWallet(balance,ownedMaps);unsavedCoins=0}catch{unsavedCoins+=amount}
  updateCoinCounters()
 }
 function updateCoinCounters(){
@@ -6847,23 +6936,26 @@ function updateCoinCounters(){
  $('garageCoins').textContent=$('raceCoins').textContent=label
 }
 updateCoinCounters()
-window.addEventListener('storage',e=>{if(e.key===coinKey)updateCoinCounters()})
+window.addEventListener('storage',e=>{if(e.key===coinKey){updateCoinCounters();if(grid.open)refreshShop()}})
 function matchVisible(){return state==='race'&&strip?.intro>0}
 $('skipMatch').onclick=()=>{if(matchVisible()){strip.intro=0;$('faceoff').hidden=true;document.activeElement?.blur()}}
 $('stripBtn').onclick=()=>{
- $('purse').textContent=readBalance()+' coins · +'+winCoins+' per win'
+ refreshShop()
  $('stripCar').value=selected;$('stripCPU').value=selected===15?14:selected===14?15:selected===7?8:7;grid.showModal()
 }
 $('stripBack').onclick=()=>grid.close()
-$('stripGo').onclick=()=>{grid.close();selectModel(+$('stripCar').value);launchStrip()}
-function launchStrip(){resetFlight()
+$('stripGo').onclick=()=>{refreshShop();if(!unlockedMap(chosenMap()))return;grid.close();selectModel(+$('stripCar').value);launchStrip()}
+function launchStrip(){
+ const map=chosenMap()
+ if(!map||!unlockedMap(map))return
+ resetFlight()
  const cpu=+$('stripCPU').value,level=$('stripLevel').selectedIndex
- strip={cpu,level,intro:3.4,L:+$('stripTrack').value,course:$('stripTrack').selectedIndex?"Classic 5 km":"Blue Mile",z:0,speed:0,name:models[cpu].name,me:0,them:0}
+ strip={cpu,level,intro:3.4,L:map.length,course:map.name==='Classic'?'Classic 5 km':map.name,zone:map.zone,z:0,speed:0,name:models[cpu].name,me:0,them:0}
  $('matchCourse').textContent=strip.course.toUpperCase()+'  /  +'+winCoins+' COINS TO WIN'
  $('matchPlayer').textContent=models[selected].name
  $('matchRival').textContent=strip.name
  document.activeElement?.blur();audioStart();resetView();autoOff();seatView(false)
- rush=null;cupMode=false;duel=true;track=courses[0];cars=[];rivals=[];particles=[]
+ rush=null;cupMode=false;duel=true;track=courses[map.zone??0];document.body.style.background=track.sky;cars=[];rivals=[];particles=[]
  t=d=v=chase=flash=lift=gear=shift=lateral=zoom=hits=passes=debt=0
  x=-2.24/5.65;boost=wasBoost=false;countdown=3;n=1;rpm=950;resetRainRig()
  $('best').hidden=$('cupHud').hidden=true
