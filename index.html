@@ -193,8 +193,8 @@ header,#cars,#menu,footer{z-index:2}
 #weatherMode{font:700 12px Arial;padding:7px 12px;border-radius:20px;background:#10182adc;color:#c7eaff;margin-left:5px}
 #weatherMode[aria-pressed=true]{background:#25506a;border-color:#90e3ff;color:white}
 @media(max-height:540px),(max-width:440px){#weatherMode{font-size:10px;padding:5px 7px}}
-</style><style>#decalMode{font:700 12px Arial;padding:7px 12px;border-radius:20px;color:#eaf8ff;background:#17243a;margin-left:4px}#decalMode[aria-pressed=true]{background:#325772;border-color:#93d3ef}@media(max-height:540px),(max-width:440px){#decalMode{font-size:10px;padding:5px 7px}}</style><canvas id="screen"></canvas><canvas id="fx" style="pointer-events:none"></canvas><header><b><i>///</i> SPEED</b><span id="best"></span><button id="sound">Sound off</button><button id="graphicsQuality" title="Auto adapts racing detail; Quality keeps full detail; Fast lowers render cost">GFX: Auto</button><button id="meshToggle" title="Use detailed licensed or original models">HD models: On</button><button id="modelCredits" title="3D model attributions">Model credits</button><button id="studioMode" title="Switch between cinematic studio and original road">Studio</button><button id="inside" title="Driver’s seat (V)" hidden>Cockpit · V</button><button id="view2099" title="Switch camera (C)" hidden>Front · C</button><button id="pause" hidden>Ⅱ</button></header>
-<button id="touchDrive" hidden></button><div id="reward" role="status" hidden></div><div id="hud" hidden><small id="cupHud" hidden></small><div id="speed"></div><small id="standing"></small><small id="clock"></small><small id="clean"></small><progress id="fuel" aria-label="Nitro" max="1" value="1"></progress><button id="autoPilot" hidden title="Electric arcade driving assist (T). Steering, accelerator or brake returns manual control. Nitro remains available." aria-pressed="false" style="display:block;margin-top:9px;font:700 11px Arial;padding:9px 12px;background:#122133;border-color:#58deee;color:#9dffff">AUTOPILOT OFF - T</button></div><div id="signal" hidden></div><section id="menu"><small id="caption">SUNSET HIGHWAY &nbsp; / &nbsp; 3 KM</small><h1 id="title">SPEED</h1><button id="go">DAILY RUN</button><button id="other">RACE RIVALS</button><button id="mountainRace">MOUNTAIN RACE</button><button id="riverRally">RIVER RALLY</button><button id="coaster">360° ROLLER COASTER</button><button id="sideRace">SIDEWINDER</button><button id="future">CANYON 2099</button><button id="aeroBtn" title="Inspect car geometry and visualize idealized airflow">AERO LAB</button><button id="stripBtn" style="background:#79f3da;color:#081a26">DRAG STRIP</button><button id="cup">CHAMPIONSHIP</button><button id="home" hidden>MENU</button><div id="info">Beat 60 seconds. Speeding near police starts a chase. Near misses and brake-drifts refill NOS.</div><div id="intro">Three rounds &nbsp; / &nbsp; Highest score wins the cup</div><div id="splits" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div><div id="report"></div><div id="champ"></div><div id="stats"></div><div id="menuSettings" aria-label="Game display and road settings"><button id="finishStyle"></button><button id="ghostToggle">Ghost on</button><button id="decalMode" aria-pressed="false" title="Original racing-number decals on painted body panels">Decals: Off</button><button id="suspensionMode" title="Toggle visual per-wheel spring travel and body weight transfer">Suspension: On</button><button id="coastMode" title="Switch between coastal cliffs and original highway">Coast: On</button><button id="weatherMode" aria-pressed="false" title="Toggle rain realism (visual only)">Weather: Dry</button></div><div id="engine">ARCADE PHYSICS</div></section>
+</style><style>#rimMode[aria-pressed=true]{background:#ffce70;color:#151922}#rimMode,#decalMode{font:700 12px Arial;padding:7px 12px;border-radius:20px;color:#eaf8ff;background:#17243a;margin-left:4px}#decalMode[aria-pressed=true]{background:#325772;border-color:#93d3ef}@media(max-height:540px),(max-width:440px){#rimMode,#decalMode{font-size:10px;padding:5px 7px}}</style><canvas id="screen"></canvas><canvas id="fx" style="pointer-events:none"></canvas><header><b><i>///</i> SPEED</b><span id="best"></span><button id="sound">Sound off</button><button id="graphicsQuality" title="Auto adapts racing detail; Quality keeps full detail; Fast lowers render cost">GFX: Auto</button><button id="meshToggle" title="Use detailed licensed or original models">HD models: On</button><button id="modelCredits" title="3D model attributions">Model credits</button><button id="studioMode" title="Switch between cinematic studio and original road">Studio</button><button id="inside" title="Driver’s seat (V)" hidden>Cockpit · V</button><button id="view2099" title="Switch camera (C)" hidden>Front · C</button><button id="pause" hidden>Ⅱ</button></header>
+<button id="touchDrive" hidden></button><div id="reward" role="status" hidden></div><div id="hud" hidden><small id="cupHud" hidden></small><div id="speed"></div><small id="standing"></small><small id="clock"></small><small id="clean"></small><progress id="fuel" aria-label="Nitro" max="1" value="1"></progress><button id="autoPilot" hidden title="Electric arcade driving assist (T). Steering, accelerator or brake returns manual control. Nitro remains available." aria-pressed="false" style="display:block;margin-top:9px;font:700 11px Arial;padding:9px 12px;background:#122133;border-color:#58deee;color:#9dffff">AUTOPILOT OFF - T</button></div><div id="signal" hidden></div><section id="menu"><small id="caption">SUNSET HIGHWAY &nbsp; / &nbsp; 3 KM</small><h1 id="title">SPEED</h1><button id="go">DAILY RUN</button><button id="other">RACE RIVALS</button><button id="mountainRace">MOUNTAIN RACE</button><button id="riverRally">RIVER RALLY</button><button id="coaster">360° ROLLER COASTER</button><button id="sideRace">SIDEWINDER</button><button id="future">CANYON 2099</button><button id="aeroBtn" title="Inspect car geometry and visualize idealized airflow">AERO LAB</button><button id="stripBtn" style="background:#79f3da;color:#081a26">DRAG STRIP</button><button id="cup">CHAMPIONSHIP</button><button id="home" hidden>MENU</button><div id="info">Beat 60 seconds. Speeding near police starts a chase. Near misses and brake-drifts refill NOS.</div><div id="intro">Three rounds &nbsp; / &nbsp; Highest score wins the cup</div><div id="splits" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div><div id="report"></div><div id="champ"></div><div id="stats"></div><div id="menuSettings" aria-label="Game display and road settings"><button id="finishStyle"></button><button id="ghostToggle">Ghost on</button><button id="rimMode" aria-pressed="false" title="M · Bare metal rims and burnout sparks">Rims: Off</button><button id="decalMode" aria-pressed="false" title="Original racing-number decals on painted body panels">Decals: Off</button><button id="suspensionMode" title="Toggle visual per-wheel spring travel and body weight transfer">Suspension: On</button><button id="coastMode" title="Switch between coastal cliffs and original highway">Coast: On</button><button id="weatherMode" aria-pressed="false" title="Toggle rain realism (visual only)">Weather: Dry</button></div><div id="engine">ARCADE PHYSICS</div></section>
 <dialog id="meshCreditsDialog" style="color:#e2edf6;background:#101c28;border:1px solid #8bb7c7;border-radius:16px;max-width:min(620px,90vw);padding:26px;font:14px Arial;line-height:1.6"><form method="dialog"><button style="float:right">Close</button></form>
 <h2>Detailed model credits</h2><p>Fifteen exterior variants from licensed sources: eleven matching or approximate named vehicles and four custom derivatives. Optimized geometry, replacement materials, wheel pivots, sizing and game integration by SPEED. The Urus SE, ThrustSSC and Hellcat Redeye are new original detailed meshes made for SPEED, not exact manufacturer assets. All 18 have HD geometry in the standard showroom and race modes. All brand names refer to unofficial fan vehicles; no manufacturer endorsement.</p>
 <ul><li><a style="color:#a0d9ff" href="https://sketchfab.com/3d-models/free-bugatti-chiron-374890e62c5a44e9a739ca638b6e0a18" target="_blank">Free Bugatti Chiron</a> by ALIEEEN; adapted by <a style="color:#a0d9ff" href="https://github.com/freaxnx01/game-rhyflitzer/blob/main/assets/hyper.LICENSE.md" target="_blank">game-rhyflitzer</a>.</li>
@@ -1023,6 +1023,7 @@ onkeydown=e=>{
  if(rush&&countdown<.34&&countdown>0&&e.code==='ArrowUp'&&!e.repeat)rush.ready=true
  if(rush&&state==='win'&&e.code==='Enter'&&e.target?.tagName!=='BUTTON'){e.preventDefault();retry2099(true);return}
  if($('panel2099').open)return
+ if(selected!==12&&e.code==='KeyM'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&(state==='menu'||state==='race'))$('rimMode').click()
  if(e.code==='KeyV'&&!e.repeat&&state==='race')seatView(!cockpit)
  if(e.code==='KeyC'&&!e.repeat)switchView()
  if(state==='menu'&&['ArrowRight','ArrowLeft'].includes(e.code)){
@@ -1691,7 +1692,14 @@ function autoPlan(dt,curve=0){
  if(rush){const steer=Math.max(.18,1.96-Math.abs(v)*.009)*Math.max(.25,prefs.sens)*(rush.lab?18/rush.lab.width:1)*Math.min(1,Math.max(.1,Math.abs(v)/10));response-=(curve*v*v*(prefs.assist?.014:.035)+(rush.id===5?.23*Math.sin(t*2):0))/steer}
  return {input:clamp(response,-1,1),target};
 }
+let rimsOnly=false,drawBare=false
+$('rimMode').onclick=()=>{
+ rimsOnly=!rimsOnly
+ $('rimMode').setAttribute('aria-pressed',String(rimsOnly))
+ $('rimMode').textContent=rimsOnly?'Rims: On':'Rims: Off'
+}
 let spinDistance=0,burnMist=0
+function bareMode(){return rimsOnly&&selected!==12}
 function burning(){
  return state==='race'&&!!keys.ArrowUp&&!!keys.ArrowDown&&Math.abs(v)<1.2&&flightHeight<.05&&lift<.05&&!strip?.me
 }
@@ -1916,9 +1924,13 @@ const gradientSprites=new Map();
  }
  pen.globalCompositeOperation='source-over'
  if(burning()){
-  burnMist+=dt*32
+  burnMist+=dt*(bareMode()?110:32)
   while(burnMist>=1){
    burnMist--
+   if(bareMode()){
+    for(const side of [-1,1])particles.push({X:X+side*.94,Y:.035,Z:-1.56,age:0,life:.16+Math.random()*.34,vx:side*(Math.random()*5-.9),vy:.8+Math.random()*3.6,vz:-2-Math.random()*8,burn:true,spark:true})
+    continue
+   }
    for(const side of [-1,1])particles.push({X:X+side*.98,Y:.13,Z:-1.67,age:0,life:.76+Math.random()*.43,vx:side*(.55+Math.random()),vy:.58+Math.random()*.75,vz:-.6-Math.random()*1.6,burn:true})
   }
  }
@@ -1931,7 +1943,8 @@ const gradientSprites=new Map();
  if(p.spark){
  let [u,l]=project(p.X-p.vx*.025,p.Y-p.vy*.025,p.Z-p.vz*.025)
  pen.globalAlpha=fade;pen.strokeStyle='#ffe4a1';pen.lineWidth=1.6;pen.beginPath();pen.moveTo(a,b);pen.lineTo(u,l);pen.stroke()
- glow(a,b,9,'#ff8115',fade)
+ glow(a,b,p.burn?15:9,'#ff8115',fade)
+ if(p.burn&&p.age<.12){pen.fillStyle='#fffbd6';pen.fillRect(a-4,b-1,8,2);pen.fillRect(a-1,b-4,2,8)}
  }else glow(a,b,k*(.24+p.age*1.6),p.burn?'#f4f8ff':p.dust?'#f6ac68':'#ded9cf',.45*fade)
  return true
  })
@@ -3081,6 +3094,7 @@ garageStrip.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX
 function selectModel(i,save=true,bilGift=false){
  if(state!=='menu')return
  selected=(i+models.length)%models.length
+ document.getElementById('rimMode').hidden=selected===12
  if(!aeroLab)revealCar();manual=false
  if(selected===17){
   $('car-bilson').textContent='Bilson Engangered'
@@ -3113,9 +3127,31 @@ function trim(A,B,width,height,col){
  face(P(A,1),P(B,1),P(B,-1),P(A,-1),col)
 }
 function tireFace(a,b,c,d,color){rubberPanel=true;try{face(a,b,c,d,color)}finally{rubberPanel=false}}
+ // Open, machined rims. Match the rolling radius to each car's axle height.
+ function bareRim(x,z,r,travel,width){
+ const side=Math.sign(x),y=r+cornerTravel(side,z),roll=-travel/r
+ const p=(a,k,t)=>[x+side*width*t,y+r*k*Math.sin(a),z+r*k*Math.cos(a)]
+ const prev=wheelDrawing;wheelDrawing=true
+ try{
+ for(let i=0;i<48;i++){
+  const a=i*Math.PI/24,b=(i+1)*Math.PI/24
+  const band=(k,t,h,u,c)=>face(p(a,k,t),p(b,k,t),p(b,h,u),p(a,h,u),c)
+  band(1,-1,1,1,0x838b94);band(1,1,.965,1.06,0xcbd2d7)
+  band(.965,1.06,.9,1,0x9099a2);band(.9,1,.9,-1,0x424a52)
+  band(.9,-1,1,-1,0xaab3bc);band(.22,.95,.15,1.04,0x9ca6ad);band(.15,1.04,0,1.04,0x414850)
+  if(i%8===0){
+   const q=a+roll
+   for(const dir of [-1,1]){
+    const h=q+dir*.24
+    face(p(q-.18,.18,.95),p(q+.18,.18,.95),p(h+.055,.93,.91),p(h-.055,.93,.91),dir>0?0xbcc5cc:0x68717b)
+   }
+  }
+ }
+ }finally{wheelDrawing=prev}
+ }
  function wheelSet(s,z,r,travel,kind){
  const before=wheelDrawing;wheelDrawing=renderHero
- try{return detailWheel(s,z,r,travel,kind)}finally{wheelDrawing=before}
+ try{if(drawBare)return bareRim(s*.92,z,r,travel,.15);return detailWheel(s,z,r,travel,kind)}finally{wheelDrawing=before}
  }
  function detailWheel(s,z,r,travel,kind){
  const spring=cornerTravel(s,z)
@@ -4653,6 +4689,7 @@ function importedCar(id,X,Z,travel){
  for(const part of parts){
   if(fold===1&&(part.roofPanel||part.windowDrop))continue
   const [tag,r,g,b]=part.rgba,vs=part.verts,sp=part.spin
+  if(drawBare&&sp)continue
   const roll=sp&&!part.fixed?-(travel+(Z===0&&!(strip&&X===2.24)&&sp[2]<0?spinDistance:0))/Math.max(.25,sp[1]):0,sc=Math.cos(roll),ss=Math.sin(roll)
   const bilSilver=id===17&&tag===1, nr=bilSilver?.53:r/255,ng=bilSilver?.56:g/255,nb=bilSilver?.59:b/255,cornerY=sp?cornerTravel(sp[0],sp[2])*scale:0
   for(let j=0;j<vs.length;j+=6){
@@ -4691,13 +4728,24 @@ function importedCar(id,X,Z,travel){
   }
   carScale=1
  }
+ if(drawBare){
+  const seen=new Set()
+  carScale=1.08
+  try{for(const {spin:sp} of parts){
+   if(!sp)continue
+   const [x,r,z]=sp,key=Math.sign(x)+2*Math.sign(z)
+   if(seen.has(key))continue
+   seen.add(key)
+   bareRim(x,z,r,travel+(z<0?spinDistance:0),Math.min(.16,r*.38))
+  }}finally{carScale=1}
+ }
  if(fold>0)spyderInterior()
  // Keep original drag-specific wheelie hardware and large rear slicks on custom derivatives.
  if(id===14||id===15){
   dragSin=ds;dragCos=dc;carScale=1.08
   try{
    const chrome=0xaebcc9,ink=0x11151c;
-   for(const side of [-1,1]){const P=(x,y,z)=>[side*x,y,z];wheelSet(side,-1.41,.52,travel,14);wheelSet(side,1.52,.36,travel,13);wheelieArm(P,chrome,ink)}
+   for(const side of [-1,1]){const P=(x,y,z)=>[side*x,y,z];wheelSet(side,-1.41,.52,travel+(drawBare?spinDistance:0),14);wheelSet(side,1.52,.36,travel,13);wheelieArm(P,chrome,ink)}
    box(0,.421,-3.57,.59,.032,.032,chrome)
    box(0,.955,1.30,.61,.19,.66,ink);box(0,1.10,1.34,.49,.13,.43,chrome)
    for(let x of [-.142,0,.142])disc(x,1.10,1.57,.058,ink)
@@ -4749,6 +4797,10 @@ function importedCar(id,X,Z,travel){
  return true
 }
 function vehicle(...args){
+ drawBare=bareMode()&&renderHero&&args[3]&&!(strip&&args[0]===2.24)
+ try{return drawVehicle(...args)}finally{drawBare=false}
+}
+function drawVehicle(...args){
  if((renderHero||selected===18)&&args[3]&&(hdMeshes||selected===18)&&!aeroLab){
   carScale=1;usedHD=importedCar(selected,args[0],args[1],args[5]===undefined?d:args[5])
   if(usedHD){refinedTriangles=0;bevelBudget=0;return}
@@ -6184,7 +6236,7 @@ $('speed').textContent=selected===12?speedLabel()+' | TWIN JET':electricDrive()?
  }
  $('signal').style.fontSize=''
  if(state==='race'&&!countdown&&!throttleHeld()&&v===0){$('signal').style.fontSize='min(8vw,7vh)';$('signal').hidden=false;$('signal').textContent='HOLD ↑ GAS'}
- if(burning())$('speed').textContent='BURNOUT / '+Math.round(rpm)+' RPM'
+ if(burning())$('speed').textContent=(bareMode()?'RIMS / ':'BURNOUT / ')+Math.round(rpm)+' RPM'
  adjustRaceResolution(dt);if(state==='menu'&&studioMode&&!aeroLab){const key=[selected,rearView,studioInspect,hdMeshes,graphicsQuality,spyder,revMode,bilEV,decalsOn,wetMode,coastEnabled,prefs.paint,preview,stripes,innerWidth,innerHeight,materialAtlasReady,materialTileSize,nativeAtlasLoaded,nativeTextureTile,photostudio!==proceduralRadiance,!!importedAssets[selected]].join(':');const idle=revealAge>3&&now-foldStart>950&&Math.abs(bodyLean)+Math.abs(bodyPitch)<.001;if(idle&&key===lastStudioKey&&now-lastStudioDraw<200){requestAnimationFrame(frame);return}lastStudioKey=key;studioFrameCount++}else lastStudioKey='';lastStudioDraw=now;draw(dt);requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 if(typeof window!=='undefined')window.addEventListener('DOMContentLoaded',()=>{loadPhysics();loadNavigation()},{once:true})
