@@ -2109,6 +2109,7 @@ vec2 bumpGradient(vec2 uv){
   return vec2(texture2D(relief,fract(uv+ex)).r-texture2D(relief,fract(uv-ex)).r,texture2D(relief,fract(uv+ex.yx)).r-texture2D(relief,fract(uv-ex.yx)).r);
  }
  vec4 projectedDecal(vec3 normal,vec3 pos){
+  if(decalIndex>16.5&&abs(pos.x)>.052&&abs(pos.x)<.21&&pos.y>.47&&normal.y>.28)return vec4(.28,.98,.035,1.);
   if(decalOn<.5)return vec4(0.);
   vec2 uv=vec2(-2.);
   if(normal.y>.56&&pos.z>.47&&pos.z<2.07&&abs(pos.x)<.64)
@@ -3651,8 +3652,9 @@ function trackhawkBody(travel){
  box(0,.295,2.351,1.823,.052,.169,black)
 }
 function aeroRoadster(travel){
- const pearl=0xdce3eb,carbon=0x10131d,glass=0x0a1928
- const air=renderHero?flightHeight:0
+ const pearl=selected===17?0xbec6cf:0xdce3eb,carbon=0x10131d,glass=0x0a1928
+ const bilson=selected===17,green=0x58ef16
+ const air=renderHero&&!bilson?flightHeight:0
  for(const s of [-1,1]){
   const P=(x,y,z)=>[s*x,y,z]
   let prev
@@ -3664,6 +3666,12 @@ function aeroRoadster(travel){
     face(prev[j],row[j],row[j+1],prev[j+1],pane?glass:j>=5?carbon:pearl)
    }
    paintPanels=true
+   if(bilson&&prev&&(z<=-1.51||Math.abs(z)<=.22||z>1.3)){
+    paintPanels=false
+    const band=(row,x)=>P(x,row[0][1]+.006-.016*x/.589,row[0][2])
+    face(band(prev,.05),band(prev,.192),band(row,.192),band(row,.05),green)
+    paintPanels=true
+   }
    if(!prev||z===2.445)for(let j=0;j<6;j++)face(row[j],row[j+1],row[7],row[7],z>0?carbon:pearl)
    prev=row
   }
@@ -3700,9 +3708,13 @@ function aeroRoadster(travel){
   face(P(0,1.049,-2.466),P(1.073,1.008,-2.466),P(1.073,.94,-2.466),P(0,.977,-2.466),pearl)
   face(P(1.073,1.008,-2.466),P(1.032,.919,-2.044),P(1.046,.768,-2.094),P(1.102,.745,-2.492),pearl)
   paintPanels=false
+  if(bilson){
+   face(P(.05,.954,-2.044),P(.192,.95,-2.044),P(.192,1.048,-2.47),P(.05,1.053,-2.47),green)
+   face(P(.05,1.053,-2.47),P(.192,1.048,-2.47),P(.192,.97,-2.47),P(.05,.975,-2.47),green)
+  }
   for(let x of [.172,.518]){
    disc(s*x,.367,-2.417,.084,0x767f90)
-   disc(s*x,.367,-2.423,.067,air>.05?0x52deff:carbon)
+   disc(s*x,.367,-2.423,.067,air>.05?0x52deff:bilson&&bilEV?green:carbon)
    if(air>.05){
     const len=Math.min(air,.85+.09*Math.sin(t*40+x*9))
     for(const z of [-1.36,1.31]){
@@ -3716,7 +3728,8 @@ function aeroRoadster(travel){
  box(0,.139,2.318,1.564,.048,.344,carbon)
  box(0,.654,-2.369,1.803,.105,.04,carbon)
  box(0,.659,-2.399,1.772,.042,.024,keys.ArrowDown?0xff8a65:0xff1938)
- box(0,.519,-2.394,.31,.122,.027,0xcfd7da)
+ if(bilson){bilBadge(-2.43,.524,1);bilBadge(2.472,.316,-1)}
+ else box(0,.519,-2.394,.31,.122,.027,0xcfd7da)
  box(0,.301,-2.372,1.691,.297,.073,carbon)
  for(let j=-2;j<=2;j++)box(j*.33,.194,-2.414,.032,.187,.144,0x303847)
 }
@@ -4067,6 +4080,7 @@ function meshLabel(){
 $('meshToggle').onclick=()=>{hdMeshes=!hdMeshes;meshLabel();try{localStorage.speedHDMeshes=hdMeshes?'on':'off'}catch{}}
 $('modelCredits').onclick=()=>$('meshCreditsDialog').showModal()
 meshLabel()
+importedAssets[17]=importedAssets[4]
 const decodedMeshes=new Map()
 function decodeModel(id){
  if(decodedMeshes.has(id))return decodedMeshes.get(id)
@@ -4091,7 +4105,7 @@ function importedCar(id,X,Z,travel){
  for(const part of parts){
   const [tag,r,g,b]=part.rgba,vs=part.verts,sp=part.spin
   const roll=sp&&!part.fixed?-travel/Math.max(.25,sp[1]):0,sc=Math.cos(roll),ss=Math.sin(roll)
-  const nr=r/255,ng=g/255,nb=b/255
+  const bilSilver=id===17&&tag===1, nr=bilSilver?.75:r/255,ng=bilSilver?.79:g/255,nb=bilSilver?.84:b/255
   for(let j=0;j<vs.length;j+=6){
    let lx=vs[j]*inv,ly=vs[j+1]*inv,lz=vs[j+2]*inv
    let nx=vs[j+3]*nn,ny=vs[j+4]*nn,nz=vs[j+5]*nn
@@ -4105,7 +4119,7 @@ function importedCar(id,X,Z,travel){
    coatData[coatSize++]=ox+lx*cs+lz*sn;coatData[coatSize++]=height;coatData[coatSize++]=oz+lz*cs-lx*sn
    const rawAO=part.ao?part.ao[j/6]/255:1;const aoshade=studioActive&&(tag===1||tag===2)?1-(1-rawAO)*.34:rawAO;coatData[coatSize++]=nr*aoshade;coatData[coatSize++]=ng*aoshade;coatData[coatSize++]=nb*aoshade
    coatData[coatSize++]=(nx*cs+nz*sn)*tag;coatData[coatSize++]=ny*tag;coatData[coatSize++]=(nz*cs-nx*sn)*tag
-   if(studioActive&&nativeAtlasLoaded&&part.nativeUV&&!(decalsOn&&tag===1)){coatData[coatSize++]=part.nativeUV[j/3];coatData[coatSize++]=256+part.nativeMat*8+ly;coatData[coatSize++]=part.nativeUV[j/3+1]}else if(part.uv&&(tag===3||tag===4)){
+   if(studioActive&&nativeAtlasLoaded&&part.nativeUV&&!((decalsOn||id===17)&&tag===1)){coatData[coatSize++]=part.nativeUV[j/3];coatData[coatSize++]=256+part.nativeMat*8+ly;coatData[coatSize++]=part.nativeUV[j/3+1]}else if(part.uv&&(tag===3||tag===4)){
      coatData[coatSize++]=part.uv[j/3];coatData[coatSize++]=ly+(tag===4?128:64);coatData[coatSize++]=part.uv[j/3+1]
     }else if(tag===4&&sp){
      // W13 tyre atlas projection for other tyres: approximate sidewall/tread locations, not OEM-specific UV.
@@ -4153,7 +4167,7 @@ function importedCar(id,X,Z,travel){
    }
   }
  }
- if(id===17){bilBadge(-2.36,.46,1);bilBadge(2.372,.35,-1);if(!bilEV){pipes(-1);pipes(1)}}
+ if(id===17){bilBadge(-2.576,.49,1);bilBadge(2.58,.45,-1);if(!bilEV){pipes(-1);pipes(1)}}
  // Keep the existing fantasy EV-flight behavior with matching original thruster visuals.
  if(id===4&&flightHeight>.05){
   const len=Math.min(flightHeight,.85+.09*Math.sin(t*40))
@@ -4181,7 +4195,7 @@ function vehicleMesh(X,Z,paint,hero,yaw=0,travel=d){
  // The player has a soft contact shadow in the road shader.
  if(!renderHero)slab(0,.021,0,1.78,4.04,0x24262d)
  if(hero&&selected!==3){
-  if(selected===4)aeroRoadster(travel)
+  if(selected===4||selected===17)aeroRoadster(travel)
   else if(selected===16)trackhawkBody(travel)
   else if(selected===14||selected===15)dragBody(travel)
   else if(selected===13)redeyeBody(travel)
