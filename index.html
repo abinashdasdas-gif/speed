@@ -194,7 +194,7 @@ header,#cars,#menu,footer{z-index:2}
 #weatherMode[aria-pressed=true]{background:#25506a;border-color:#90e3ff;color:white}
 @media(max-height:540px),(max-width:440px){#weatherMode{font-size:10px;padding:5px 7px}}
 </style><style>#decalMode{font:700 12px Arial;padding:7px 12px;border-radius:20px;color:#eaf8ff;background:#17243a;margin-left:4px}#decalMode[aria-pressed=true]{background:#325772;border-color:#93d3ef}@media(max-height:540px),(max-width:440px){#decalMode{font-size:10px;padding:5px 7px}}</style><canvas id="screen"></canvas><canvas id="fx" style="pointer-events:none"></canvas><header><b><i>///</i> SPEED</b><span id="best"></span><button id="sound">Sound off</button><button id="graphicsQuality" title="Auto adapts racing detail; Quality keeps full detail; Fast lowers render cost">GFX: Auto</button><button id="meshToggle" title="Use detailed licensed or original models">HD models: On</button><button id="modelCredits" title="3D model attributions">Model credits</button><button id="studioMode" title="Switch between cinematic studio and original road">Studio</button><button id="inside" title="Driver’s seat (V)" hidden>Cockpit · V</button><button id="view2099" title="Switch camera (C)" hidden>Front · C</button><button id="pause" hidden>Ⅱ</button></header>
-<button id="touchDrive" hidden></button><div id="reward" role="status" hidden></div><div id="hud" hidden><small id="cupHud" hidden></small><div id="speed"></div><small id="standing"></small><small id="clock"></small><small id="clean"></small><progress id="fuel" aria-label="Nitro" max="1" value="1"></progress><button id="autoPilot" hidden title="Electric arcade driving assist (T). Steering, accelerator or brake returns manual control. Nitro remains available." aria-pressed="false" style="display:block;margin-top:9px;font:700 11px Arial;padding:9px 12px;background:#122133;border-color:#58deee;color:#9dffff">AUTOPILOT OFF - T</button></div><div id="signal" hidden></div><section id="menu"><small id="caption">SUNSET HIGHWAY &nbsp; / &nbsp; 3 KM</small><h1 id="title">SPEED</h1><button id="go">DAILY RUN</button><button id="other">RACE RIVALS</button><button id="mountainRace">MOUNTAIN RACE</button><button id="riverRally">RIVER RALLY</button><button id="coaster">360° ROLLER COASTER</button><button id="sideRace">SIDEWINDER</button><button id="future">CANYON 2099</button><button id="aeroBtn" title="Inspect car geometry and visualize idealized airflow">AERO LAB</button><button id="stripBtn" style="background:#79f3da;color:#081a26">DRAG STRIP</button><button id="cup">CHAMPIONSHIP</button><button id="home" hidden>MENU</button><div id="info">Beat 60 seconds. Speeding near police starts a chase. Near misses and brake-drifts refill NOS.</div><div id="intro">Three rounds &nbsp; / &nbsp; Highest score wins the cup</div><div id="splits" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div><div id="report"></div><div id="champ"></div><div id="stats"></div><button id="finishStyle"></button><button id="ghostToggle">Ghost on</button><button id="decalMode" aria-pressed="false" title="Original racing-number decals on painted body panels">Decals: Off</button><button id="suspensionMode" title="Toggle visual per-wheel spring travel and body weight transfer">Suspension: On</button><button id="coastMode" title="Switch between coastal cliffs and original highway">Coast: On</button><button id="weatherMode" aria-pressed="false" title="Toggle rain realism (visual only)">Weather: Dry</button><div id="engine">ARCADE PHYSICS</div></section>
+<button id="touchDrive" hidden></button><div id="reward" role="status" hidden></div><div id="hud" hidden><small id="cupHud" hidden></small><div id="speed"></div><small id="standing"></small><small id="clock"></small><small id="clean"></small><progress id="fuel" aria-label="Nitro" max="1" value="1"></progress><button id="autoPilot" hidden title="Electric arcade driving assist (T). Steering, accelerator or brake returns manual control. Nitro remains available." aria-pressed="false" style="display:block;margin-top:9px;font:700 11px Arial;padding:9px 12px;background:#122133;border-color:#58deee;color:#9dffff">AUTOPILOT OFF - T</button></div><div id="signal" hidden></div><section id="menu"><small id="caption">SUNSET HIGHWAY &nbsp; / &nbsp; 3 KM</small><h1 id="title">SPEED</h1><button id="go">DAILY RUN</button><button id="other">RACE RIVALS</button><button id="mountainRace">MOUNTAIN RACE</button><button id="riverRally">RIVER RALLY</button><button id="coaster">360° ROLLER COASTER</button><button id="sideRace">SIDEWINDER</button><button id="future">CANYON 2099</button><button id="aeroBtn" title="Inspect car geometry and visualize idealized airflow">AERO LAB</button><button id="stripBtn" style="background:#79f3da;color:#081a26">DRAG STRIP</button><button id="cup">CHAMPIONSHIP</button><button id="home" hidden>MENU</button><div id="info">Beat 60 seconds. Speeding near police starts a chase. Near misses and brake-drifts refill NOS.</div><div id="intro">Three rounds &nbsp; / &nbsp; Highest score wins the cup</div><div id="splits" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div><div id="report"></div><div id="champ"></div><div id="stats"></div><div id="menuSettings" aria-label="Game display and road settings"><button id="finishStyle"></button><button id="ghostToggle">Ghost on</button><button id="decalMode" aria-pressed="false" title="Original racing-number decals on painted body panels">Decals: Off</button><button id="suspensionMode" title="Toggle visual per-wheel spring travel and body weight transfer">Suspension: On</button><button id="coastMode" title="Switch between coastal cliffs and original highway">Coast: On</button><button id="weatherMode" aria-pressed="false" title="Toggle rain realism (visual only)">Weather: Dry</button></div><div id="engine">ARCADE PHYSICS</div></section>
 <dialog id="meshCreditsDialog" style="color:#e2edf6;background:#101c28;border:1px solid #8bb7c7;border-radius:16px;max-width:min(620px,90vw);padding:26px;font:14px Arial;line-height:1.6"><form method="dialog"><button style="float:right">Close</button></form>
 <h2>Detailed model credits</h2><p>Fifteen exterior variants from licensed sources: eleven matching or approximate named vehicles and four custom derivatives. Optimized geometry, replacement materials, wheel pivots, sizing and game integration by SPEED. The Urus SE, ThrustSSC and Hellcat Redeye are new original detailed meshes made for SPEED, not exact manufacturer assets. All 18 have HD geometry in the standard showroom and race modes. All brand names refer to unofficial fan vehicles; no manufacturer endorsement.</p>
 <ul><li><a style="color:#a0d9ff" href="https://sketchfab.com/3d-models/free-bugatti-chiron-374890e62c5a44e9a739ca638b6e0a18" target="_blank">Free Bugatti Chiron</a> by ALIEEEN; adapted by <a style="color:#a0d9ff" href="https://github.com/freaxnx01/game-rhyflitzer/blob/main/assets/hyper.LICENSE.md" target="_blank">game-rhyflitzer</a>.</li>
@@ -209,7 +209,7 @@ header,#cars,#menu,footer{z-index:2}
 <li><a style="color:#a0d9ff" href="https://github.com/NicoRuedaA/open-city/blob/main/coches/listos/jeep_grand_cherokee/ficha.toml" target="_blank">Jeep Grand Cherokee Trackhawk</a> AI-assisted approximate model by Cdevida (Vehículos 3D de España), adapted by open-city, CC BY 4.0.</li>
 <li><a style="color:#a0d9ff" href="https://tevy.dev/models/rally-car" target="_blank">Rally Car</a>, <a style="color:#a0d9ff" href="https://tevy.dev/models/supercar" target="_blank">Mid-Engine Supercar</a> (Photon), <a style="color:#a0d9ff" href="https://tevy.dev/models/electric-gt" target="_blank">Electric Grand Tourer</a> (Bilson), <a style="color:#a0d9ff" href="https://tevy.dev/models/muscle-car" target="_blank">Muscle Car</a> (Drag V8), all by Tevy, CC0 1.0. Fictional variants adapted by SPEED.</li></ul>
 <p>All credited named-vehicle assets: <a style="color:#a0d9ff" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">Creative Commons Attribution 4.0 International</a>. The models have been modified. Full textures and logos are not copied into the game; the Aventador texture was sampled into coarse material categories. Tevy base assets are CC0 1.0.</p><p>Photographic lighting: <a href="https://polyhaven.com/a/studio_small_09" target="_blank" style="color:#a0d9ff">Studio Small 09</a> and <a href="https://polyhaven.com/a/cloudy_cliffside_road" target="_blank" style="color:#a0d9ff">Cloudy Cliffside Road</a>, Poly Haven CC0. Offline prefiltered HDR images.</p><p>4K detail: Vecarz Roadster carbon material (CC BY 4.0); Nick Broad W13 carbon and tyre normal maps (CC BY 4.0), from Car or Driver source. Generic projected material variants are not OEM textures. Desktop native 4096-square tiles; smaller devices adapt resolution. <a style="color:#a0d9ff" href="https://sketchfab.com/3d-models/f1-mercedes-w13-concept-b9e85594aec847f78883343d67ee97fb" target="_blank">F1 Mercedes W13 Concept</a> by Nick Broad, adapted from <a style="color:#a0d9ff" href="https://github.com/francescobraicovich/car-or-driver/blob/194410da7c6892333eac8ccdc52d12b04a90cde4/site/assets/models/NOTICE.txt" target="_blank">Car or Driver</a>, CC BY 4.0, car-only asset; Chiron from ALIEEEN original CC BY 4.0 (full source via <a style="color:#a0d9ff" href="https://github.com/BenjaminContrerasFe/Proyecto-Grupo-Widi/tree/a6692c026811fb395ec12b630a04ac90cf78ac3d/Modelos_3D/Bugatti-Chiron" target="_blank">attributed distribution</a>). No driver or sponsor livery.</p></dialog>
-<nav id="cars" aria-label="Select your car"><button id="car-lambo" style="--paint:#ffbd22" title="Arcade top speed: 370 mph">Lambo</button><button id="car-mustang" style="--paint:#ff3946" title="Arcade top speed: 370 mph">Mustang</button><button id="car-wagon" style="--paint:#252932" title="Arcade top speed: 370 mph">G-Wagon</button><button id="car-coupe" style="--paint:#ffbe05" title="Arcade top speed: 370 mph">GT</button><button id="car-roadster" style="--paint:#f1f3fa" title="R to fly or land - 530 mph">Tesla Roadster</button><button id="car-photon" style="--paint:#43fafe" title="Arcade top speed: 390 mph">Photon V10</button><button id="car-rally" title="Arcade top speed: 290 mph" style="--paint:#ffc33a">Rally</button><button id="car-chiron" style="--paint:#ff4816" title="Arcade top speed: 480 mph">Bugatti Chiron</button><button id="car-f1" style="--paint:#e32929" title="Arcade top speed: 650 mph">F1</button><button id="car-vision" style="--paint:#37ddff" title="Electric · T for Autopilot · Arcade top speed: 580 mph">Vision AVTR</button><button id="car-rev" style="--paint:#ff641c" title="Revuelto · F changes drive · T for assist in electric or hybrid">Revuelto</button><button id="car-urus" style="--paint:#ff450a" title="Lamborghini Urus SE · V8 hybrid · 390 mph · F changes drive · T for Autopilot">Urus SE</button><button id="car-ssc" style="--paint:#263d60" title="Twin jets · 1000 mph · T for Autopilot">ThrustSSC</button><button id="car-redeye" style="--paint:#a4afb7" title="Challenger Hellcat Redeye · Supercharged V8 · 380 mph">Hellcat Redeye</button><button id="car-drag" style="--paint:#0762e3" title="Drag V8 · 720 mph · Wheelie launch">Drag V8</button><button id="car-mustangdrag" style="--paint:#eb2014" title="Supercharged dragster · 780 mph">Mustang Drag</button><button id="car-trackhawk" style="--paint:#f4f6fa" title="Jeep Grand Cherokee Trackhawk · Supercharged V8 · 400 mph">Trackhawk</button><button id="car-veyron" style="--paint:#1967ea" title="Bugatti Veyron W18 - 450 mph">Veyron W18</button><button id="car-bilson" style="--paint:#93ff44" title="Open a surprise for Dad">★ Surprise</button><button id="powerRev" hidden></button><button id="angle">Rear view</button><button id="detailView" title="Inspect model details in Studio" aria-pressed="false">Detail view</button></nav>
+<nav id="cars" aria-label="Garage vehicle selection"><div class="garage-meta"><div class="garage-heading"><div style="min-width:0"><div id="garageCounter">GARAGE 01 / 19</div><strong id="garageName" aria-live="polite">Lambo</strong></div><span id="garageSpeed" title="Arcade top speed">370 MPH</span></div><div id="garageControls" aria-label="Vehicle and preview controls"><button id="powerRev" hidden></button><button id="angle">Rear view</button><button id="detailView" title="Inspect model details in Studio" aria-pressed="false">Detail view</button></div></div><div class="garage-rail"><button type="button" id="garagePrev" aria-label="Previous car" title="Previous car">‹</button><div id="garageStrip" aria-label="Car models — swipe to browse"><button id="car-lambo" style="--paint:#ffbd22" title="Arcade top speed: 370 mph">Lambo</button><button id="car-mustang" style="--paint:#ff3946" title="Arcade top speed: 370 mph">Mustang</button><button id="car-wagon" style="--paint:#252932" title="Arcade top speed: 370 mph">G-Wagon</button><button id="car-coupe" style="--paint:#ffbe05" title="Arcade top speed: 370 mph">GT</button><button id="car-roadster" style="--paint:#f1f3fa" title="R to fly or land - 530 mph">Tesla Roadster</button><button id="car-photon" style="--paint:#43fafe" title="Arcade top speed: 390 mph">Photon V10</button><button id="car-rally" title="Arcade top speed: 290 mph" style="--paint:#ffc33a">Rally</button><button id="car-chiron" style="--paint:#ff4816" title="Arcade top speed: 480 mph">Bugatti Chiron</button><button id="car-f1" style="--paint:#e32929" title="Arcade top speed: 650 mph">F1</button><button id="car-vision" style="--paint:#37ddff" title="Electric · T for Autopilot · Arcade top speed: 580 mph">Vision AVTR</button><button id="car-rev" style="--paint:#ff641c" title="Revuelto · F changes drive · T for assist in electric or hybrid">Revuelto</button><button id="car-urus" style="--paint:#ff450a" title="Lamborghini Urus SE · V8 hybrid · 390 mph · F changes drive · T for Autopilot">Urus SE</button><button id="car-ssc" style="--paint:#263d60" title="Twin jets · 1000 mph · T for Autopilot">ThrustSSC</button><button id="car-redeye" style="--paint:#a4afb7" title="Challenger Hellcat Redeye · Supercharged V8 · 380 mph">Hellcat Redeye</button><button id="car-drag" style="--paint:#0762e3" title="Drag V8 · 720 mph · Wheelie launch">Drag V8</button><button id="car-mustangdrag" style="--paint:#eb2014" title="Supercharged dragster · 780 mph">Mustang Drag</button><button id="car-trackhawk" style="--paint:#f4f6fa" title="Jeep Grand Cherokee Trackhawk · Supercharged V8 · 400 mph">Trackhawk</button><button id="car-veyron" style="--paint:#1967ea" title="Bugatti Veyron W18 - 450 mph">Veyron W18</button><button id="car-bilson" style="--paint:#93ff44" title="Open a surprise for Dad">★ Surprise</button></div><button type="button" id="garageNext" aria-label="Next car" title="Next car">›</button></div></nav>
 <div id="tip">Hold ↑ Gas &nbsp; A / D Steer &nbsp; Down Brake / Steer to drift &nbsp; Space Nitro &nbsp; P Pause</div>
 <footer><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button id="boost" data-k="Space">NOS</button><button data-k="ArrowDown">Brake</button><button id="slide2099" data-k="Space" hidden>Drift</button><button id="gas2099" data-k="ArrowUp">↑ Gas</button></footer>
 <dialog id="panel2099"><form method="dialog"><button style="float:right">Back</button></form><small>2099 &nbsp; / &nbsp; CIRCUIT SERIES</small><h2>FUTURE CANYON RUSH</h2>
@@ -261,7 +261,80 @@ header,#cars,#menu,footer{z-index:2}
  <small>Idealized potential-flow visualization, not CFD or measured downforce. Race physics unchanged.</small>
  <span id="aeroPart" role="status">Tap a visible part of the 3D car to inspect it.</span>
  </aside>
- <script>
+ 
+<style id="garageStyles">
+/* Garage: isolated single-row vehicle rail and independent view controls. */
+#menuSettings{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}#menuSettings button{flex:0 0 auto}
+#cars{position:fixed;left:50%;right:auto;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(1160px,calc(100vw - 24px));max-height:none;overflow:visible;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:9px;padding:11px 13px;border:1px solid #91afca33;border-radius:17px;background:linear-gradient(145deg,#152337f7,#070d18f7);box-shadow:0 10px 40px #0008;z-index:4;text-align:left;touch-action:manipulation}
+#cars[hidden]{display:none!important}
+#cars .garage-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+#cars .garage-heading{display:flex;align-items:center;gap:12px;min-width:0}
+#garageCounter{font:700 10px/1.2 Arial;letter-spacing:1.8px;color:#93aabd;white-space:nowrap}
+#garageName{display:block;font:800 18px/1.2 Arial;letter-spacing:.15px;color:#f2f7fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#garageSpeed{color:#8fe5f2;font:700 11px/1.15 Arial;white-space:nowrap;padding:6px 8px;border:1px solid #80bdcc3d;border-radius:7px;background:#122937}
+#garageControls{display:flex;align-items:center;gap:6px;min-width:0;overflow:auto;scrollbar-width:none;touch-action:pan-x}
+#garageControls::-webkit-scrollbar{display:none}
+#cars #garageControls button{position:static;flex:0 0 auto;min-height:36px;color:#e2edf8;font:600 12px Arial;padding:8px 11px;margin:0;border:1px solid #7e99b13b;border-radius:8px;box-shadow:none;background:#111c2a;white-space:nowrap;touch-action:pan-x}
+#cars #garageControls button[hidden]{display:none!important}
+#cars #garageControls button[aria-pressed=true]{color:#9be8f1;border-color:#78ccd4;background:#1b3745;box-shadow:none}
+#cars #garageControls button:hover{background:#26384c}
+#cars .garage-rail{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:7px;align-items:stretch;min-width:0}
+#cars #garagePrev,#cars #garageNext{position:static;min-height:44px;width:40px;margin:0;padding:0;border:1px solid #7e99b14d;border-radius:9px;font:400 24px/1 Arial;color:#c6e4f1;background:#152436;box-shadow:none;touch-action:manipulation}
+#cars #garagePrev:hover,#cars #garageNext:hover{border-color:#91d6ed;background:#263b51}
+#cars #garageStrip{display:flex;align-items:stretch;gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#63809b55 transparent;overscroll-behavior-x:contain;scroll-snap-type:x proximity;touch-action:pan-x;padding:1px 1px 5px;min-width:0}
+#garageStrip::-webkit-scrollbar{height:4px}#garageStrip::-webkit-scrollbar-thumb{background:#506c86;border-radius:9px}
+#cars #garageStrip button{display:flex;align-items:center;justify-content:flex-start;flex:0 0 auto;min-height:44px;min-width:106px;margin:0;gap:8px;padding:9px 12px;border-radius:9px;white-space:nowrap;background:#131e2d;color:#cfdae8;font:600 12px Arial;border:1px solid #647b9338;box-shadow:none;scroll-snap-align:start;touch-action:pan-x}
+#cars #garageStrip button:before{content:"";flex:0 0 auto;width:8px;height:8px;border-radius:50%;transform:none;margin:0;border:1px solid #ffffff47;background:var(--paint,#80a4c4)}
+#cars #garageStrip button[aria-pressed=true]{border-color:#91d8ed;background:#233e52;color:#fff;font-weight:800;box-shadow:inset 0 -2px #91d8ed}
+#cars #garageStrip button:hover{background:#22364a}
+#cars #garageControls button:before,#cars #garagePrev:before,#cars #garageNext:before{display:none!important}
+#cars button:focus-visible{outline:2px solid #d3f4ff;outline-offset:-2px}
+@media(min-width:761px) and (min-height:551px){
+ body:not(.play) header{top:12px;left:3%;width:94%;gap:8px}
+ #menu:not(.result){top:clamp(58px,8vh,80px);left:50%;transform:translateX(-50%);width:min(94%,1110px);max-height:31dvh;overflow-y:auto;scrollbar-width:thin;touch-action:pan-y;padding:0 4px 4px}
+ #menu:not(.result) h1{font-size:clamp(32px,6vh,54px);margin:3px 0 7px}
+ #menu:not(.result) button{padding:8px 10px;font-size:12px;margin:2px}
+ #menu:not(.result) #go{font-size:13px;padding:9px 16px}
+ #menu:not(.result) #info{font-size:11px;margin:4px}
+}
+@media(max-width:760px){
+ body:not(.play) header{position:absolute;top:7px;left:10px;width:calc(100% - 20px);gap:3px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#6a849d70 transparent;touch-action:pan-x}
+ body:not(.play) header::-webkit-scrollbar{height:3px}body:not(.play) header::-webkit-scrollbar-thumb{background:#6a849d70;border-radius:5px}
+ body:not(.play) header b,body:not(.play) header #best,body:not(.play) header button{flex:0 0 auto;white-space:nowrap;touch-action:pan-x}
+ body:not(.play) header b{display:none}body:not(.play) header button{min-height:37px;padding:7px 4px;font-size:10px}body:not(.play) header #studioMode{font-size:10px;padding:7px 4px}
+ #menu:not(.result){top:52px;left:50%;transform:translateX(-50%);width:96%;max-height:34dvh;overflow-y:auto;scrollbar-width:thin;padding:0 5px 3px}
+ #menu:not(.result) h1{font-size:clamp(28px,6vh,40px);margin:2px 0}
+ #menu:not(.result) button{font-size:11px;min-height:36px;padding:7px 8px;margin:2px}
+ #menu:not(.result) #info,#menu:not(.result) #intro,#menu:not(.result) #engine{display:none}
+ #menu:not(.result) #menuSettings{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#63809b77 transparent;touch-action:pan-x;padding:2px 0}#menu:not(.result) #menuSettings button{touch-action:pan-x}
+ #cars{width:calc(100% - 16px);bottom:max(7px,env(safe-area-inset-bottom));padding:8px;gap:7px;border-radius:13px}
+ #cars .garage-meta{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+ #cars .garage-heading{justify-content:space-between;gap:6px}
+ #garageCounter{font-size:9px;letter-spacing:1px}
+ #garageName{font-size:15px}
+ #garageSpeed{font-size:10px;padding:5px 6px}
+ #garageControls{justify-content:flex-start}
+ #cars #garageControls button{min-height:38px;padding:7px 11px;font-size:11px}
+ #cars .garage-rail{grid-template-columns:36px minmax(0,1fr) 36px;gap:5px}
+ #cars #garagePrev,#cars #garageNext{width:36px;min-height:44px;font-size:23px}
+ #cars #garageStrip button{min-height:44px;min-width:95px;font-size:12px;padding:8px 10px}
+}
+@media(max-height:550px) and (min-aspect-ratio:13/10){
+ body:not(.play) header{top:6px;left:10px;width:calc(100% - 20px);gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#6a849d70 transparent;touch-action:pan-x}
+ body:not(.play) header button,body:not(.play) header b,body:not(.play) header #best{flex:0 0 auto;white-space:nowrap;touch-action:pan-x}
+ #menu:not(.result){top:48px;left:1%;width:35%;transform:none;max-height:calc(100dvh - 165px);overflow-y:auto;scrollbar-width:thin;padding:0 4px}
+ #menu:not(.result) h1,#menu:not(.result) #caption,#menu:not(.result) #intro,#menu:not(.result) #info,#menu:not(.result) #engine{display:none}
+ #menu:not(.result) button{min-height:34px;padding:6px 7px;font-size:11px;margin:2px}
+ #cars{width:calc(100% - 16px);bottom:max(6px,env(safe-area-inset-bottom));padding:7px 9px;gap:5px}
+ #cars .garage-meta{display:flex;gap:8px}
+ #garageName{font-size:15px}
+ #garageCounter{font-size:9px;letter-spacing:1px}
+ #cars #garageControls button{min-height:32px;padding:6px 8px;font-size:10px}
+ #cars #garageStrip button{min-height:40px}
+ #cars #garagePrev,#cars #garageNext{min-height:40px}
+}
+</style>
+<script>
 const $=id=>document.getElementById(id),c=$('screen'),keys={}
 let w,h,H,W,state='menu',d=0,x=0,v=0,t=0,n=1,cars=[],flash=0,boost=false,best=0,ctx,gain,motor
 let aeroLab=false,aeroSaved=0,aeroOldRear=false,aeroAngle=0,aeroWind=110,aeroFlow=true,aeroPickFrame=null,aeroFlowKey='',aeroFlowCount=0
@@ -274,7 +347,7 @@ let aeroLab=false,aeroSaved=0,aeroOldRear=false,aeroAngle=0,aeroWind=110,aeroFlo
  function closeAero(){
   if(!aeroLab)return
   aeroLab=false;aeroPickFrame=null;selectModel(aeroSaved,false);rearView=aeroOldRear
-  $('aeroPanel').hidden=true;$('menu').hidden=$('cars').hidden=false;document.body.classList.toggle('aero-lab',false)
+  $('aeroPanel').hidden=true;$('menu').hidden=$('cars').hidden=false;refreshGarage();document.body.classList.toggle('aero-lab',false)
  }
  $('aeroBtn').onclick=openAero;$('aeroClose').onclick=closeAero
  $('aeroWing').oninput=()=>{aeroAngle=+$('aeroWing').value;$('aeroWingValue').textContent=aeroAngle+'°'}
@@ -880,7 +953,7 @@ function mode(s){if(aeroLab)closeAero();$('aeroBtn').hidden=true;$('stripBtn').h
 function garage(){if(aeroLab)closeAero();$('aeroBtn').hidden=false;resetFlight();if(strip){v=0;debt=0}strip=null;$('stripBtn').hidden=false;autoOff();assistedRun=false;seatView(false);$('dial2099').hidden=true;
  rush=null;lift=0;$('mountainRace').hidden=$('riverRally').hidden=$('sideRace').hidden=$('coaster').hidden=$('future').hidden=false;$('slide2099').hidden=true;$('boost').dataset.k='Space';$('tip').textContent='Hold ↑ Gas · A / D Steer · Down Brake · Space Nitro · P Pause'
  $('cars').hidden=false
- state='menu';revealCar();duel=cupMode=cupDone=false;countdown=x=d=chase=lateral=flash=zoom=0;boost=false;rivals=[];particles=[];resetRainRig()
+ state='menu';refreshGarage();revealCar();duel=cupMode=cupDone=false;countdown=x=d=chase=lateral=flash=zoom=0;boost=false;rivals=[];particles=[];resetRainRig()
  document.body.style.background='';$('menu').className=''
  $('go').textContent='DAILY RUN';$('other').textContent='RACE RIVALS'
  $('other').hidden=$('cup').hidden=$('intro').hidden=$('ghostToggle').hidden=$('best').hidden=false
@@ -2974,6 +3047,23 @@ function syncRoof(){
  roofSwitch.title='Lambo convertible roof'
 }
 roofSwitch.onclick=toggleSoftTop
+
+function refreshGarage(scroll=true){
+ const m=models[selected],name=$('garageName'),counter=$('garageCounter'),speed=$('garageSpeed'),strip=$('garageStrip'),chip=$('car-'+m.id);
+ name.textContent=m.name;counter.textContent='GARAGE '+String(selected+1).padStart(2,'0')+' / '+models.length;speed.textContent=arcadeMph[selected]+' MPH';
+ for(let [i,item] of models.entries())$('car-'+item.id).tabIndex=i===selected?0:-1;
+ if(!scroll||$('cars').hidden)return;
+ const rail=strip.getBoundingClientRect(),box=chip.getBoundingClientRect();if(box.left<rail.left||box.right>rail.right){strip.scrollLeft+=box.left-rail.left-(rail.width-box.width)/2}
+}
+const garageStrip=$('garageStrip');
+models.forEach(m=>garageStrip.appendChild($('car-'+m.id)));
+$('garagePrev').onclick=()=>selectModel(selected-1,true,false);
+$('garageNext').onclick=()=>selectModel(selected+1,true,false);
+garageStrip.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ e.preventDefault();e.stopPropagation();let id=e.key==='Home'?0:e.key==='End'?models.length-1:selected+(e.key==='ArrowLeft'?-1:1);selectModel(id,true,false);$('car-'+models[selected].id).focus({preventScroll:true})
+});
+garageStrip.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&garageStrip.scrollWidth>garageStrip.clientWidth){e.preventDefault();garageStrip.scrollLeft+=e.deltaY}},{passive:false});
 function selectModel(i,save=true,bilGift=false){
  if(state!=='menu')return
  selected=(i+models.length)%models.length
@@ -2983,7 +3073,7 @@ function selectModel(i,save=true,bilGift=false){
   if(save&&bilGift&&!$('reveal').open)$('reveal').showModal()
  }
  revUI();syncRoof();models.forEach((m,j)=>$('car-'+m.id).setAttribute('aria-pressed',String(selected===j)))
- autoUI();if(save)try{localStorage.speedCar=models[selected].id}catch{}
+ autoUI();refreshGarage(!aeroLab);if(save)try{localStorage.speedCar=models[selected].id}catch{}
 }
 models.forEach((m,i)=>$('car-'+m.id).onclick=()=>selectModel(i,true,true))
 selectModel(selected,false)
@@ -5654,7 +5744,7 @@ function aeroChamber(){
  let ang=show?(rearView?0:Math.PI)-(selected===8?(rearView?.56:1.36):tall?(rearView?.14:.584):.506)+.071*Math.sin(performance.now()/2400):side2099*Math.PI*blend
  if(studioActive){
   ang=(rearView?0:Math.PI)-(selected===8?.70:.66)+(1-cameraU)*(rearView?-.60:.65)
-  dist*=1+.16*(1-cameraU);f*=1.12+.025*(1-cameraU);if(studioInspect)f*=ratio<.8?1.12:1.19
+  dist*=1+.16*(1-cameraU);f*=1.12+.025*(1-cameraU);if(studioInspect)f*=ratio<.8?1.12:1.19;if(ratio<.8)f*=studioInspect?.94:Math.min(1,.76+ratio*.12)
  }
  const lapS=rush?.coaster?d%rush.L:0,here=rush?.coaster?ridePose(lapS):null
  const seat=cockpit&&!show
@@ -5725,7 +5815,7 @@ function aeroChamber(){
   }
   gl.uniform3f(eye,viewX,viewY,viewZ)
  gl.uniform4f(lens,Math.sin(ang),Math.cos(ang),f/ratio,f)
- let pitch=show?Math.atan((viewY-(tall?1.04:.695))/dist)-Math.atan((wide?-.018:ratio<.7?.286:.147)/f):Math.atan((tall?2.676:2.5)/dist)-.212
+ let pitch=show?Math.atan((viewY-(tall?1.04:.695))/dist)-Math.atan((wide?-.018:ratio<.7?(studioActive?.17:.286):.147)/f):Math.atan((tall?2.676:2.5)/dist)-.212
  if(here&&!prefs.reduced)pitch-=.115*Math.cos(d*Math.PI/160)*Math.cos(ang)
  if(inLoop)pitch=Math.atan2(viewY-.7,dist)-.245
  pitch+=(Math.atan2(viewY-.72-flightHeight,dist)-pitch)*side
