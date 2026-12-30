@@ -2342,12 +2342,26 @@ float visibility(vec3 center,float span,float index){
  vec3 v=worldP-center;
  vec2 uv=.5+.5*vec2(dot(v,axis),dot(v,cross(sun,axis)))/span;
  if(min(uv.x,uv.y)<.004||max(uv.x,uv.y)>.996)return 1.;
- float ref=.5-dot(v,sun)/320.-(index<.5?.00078:.0032);
+ float ref=.5-dot(v,sun)/320.-(2.6*span*shadowTexel/320.+.00005);
  float light=0.;
- for(int j=0;j<4;j++){
-  vec2 off=vec2(mod(float(j),2.),floor(float(j)*.5))-.5;
-  vec2 z=texture2D(atlas,(uv+off*shadowTexel+vec2(index,0.))*vec2(.5,1.)).rg;
-  light+=step(ref,z.x+z.y/255.)*.25;
+ vec2 cell=uv/shadowTexel-.5;
+ if(index>.5||shadowTexel>.0015){
+  vec2 f=fract(cell);
+  for(int j=0;j<4;j++){
+   vec2 o=vec2(mod(float(j),2.),floor(float(j)*.5));
+   vec2 w=mix(1.-f,f,o);
+   vec2 z=texture2D(atlas,((floor(cell)+o+.5)*shadowTexel+vec2(index,0.))*vec2(.5,1.)).rg;
+   light+=step(ref,z.x+z.y/255.)*w.x*w.y;
+  }
+ }else{
+  vec2 base=floor(cell+.5),f=cell-base;
+  for(int j=0;j<9;j++){
+   vec2 o=vec2(mod(float(j),3.),floor(float(j)/3.))-1.;
+   vec2 t=.5+o*f;
+   vec2 w=mix(.75-f*f,.5*t*t,abs(o));
+   vec2 z=texture2D(atlas,((base+o+.5)*shadowTexel+vec2(index,0.))*vec2(.5,1.)).rg;
+   light+=step(ref,z.x+z.y/255.)*w.x*w.y;
+  }
  }
  return light;
 }
@@ -2462,7 +2476,7 @@ uniform float reflectionOn,wetness,planarPass,planarOn;
  }
  uniform float decalOn,decalIndex;
  uniform vec3 lampInfo,heroShadow;
- uniform vec4 studioWheelContact;
+ uniform vec4 studioWheelContact,contactPose;
  uniform float showroom;
  uniform vec2 cinema,coastScene;
 uniform vec3 skyTint,bodyBounce;
@@ -2574,15 +2588,16 @@ vec2 bumpGradient(vec2 uv){
   c+=skyTint*vec3(.41,.205,.076)*bandLight*(.35+streak);
   float rubber=abs(abs(mod(asphalt.x+1.87,3.74)-1.87)-.84);
   c*=1.-.105*(1.-smoothstep(.06,.34,rubber))*(1.-smoothstep(15.,84.,distRoad));
-  vec2 carPos=groundUV.xy-vec2(nearFocus.x,0.);
+  vec2 carPos=mat2(contactPose.xy,-contactPose.y,contactPose.x)*(groundUV.xy-vec2(nearFocus.x,0.));
    vec2 halfBody=max(vec2(.55,1.5),heroShadow.xy);
    vec2 reach=max(abs(carPos)-halfBody*vec2(.84,.88),vec2(0.));
    float contact=1.-smoothstep(.04,.76,length(reach));
-   vec2 tire=abs(carPos)-halfBody*vec2(.91,.65);
-   float wheelAO=1.-smoothstep(.035,.45,length(tire*vec2(1.40,.90)));
+   vec2 axle=vec2(abs(carPos.x),carPos.y);
+   vec2 frontPatch=(axle-studioWheelContact.xy)/vec2(.22,.35),rearPatch=(axle-studioWheelContact.zw)/vec2(.26,.39);
+   float wheelAO=contactPose.z*max(contactPose.w*exp(-dot(frontPatch,frontPatch)),exp(-dot(rearPatch,rearPatch)));
    float outer=1.-smoothstep(.66,1.58,length(carPos/halfBody));
    c+=floorGI(carPos)*(.072-.035*wetness);
-   c*=1.-heroShadow.z*(.35*contact+.24*wheelAO+.12*outer);
+   c*=1.-heroShadow.z*(.35*contact+.36*wheelAO+.12*outer);
  }
  if(wetness>.01&&groundUV.z>.5&&groundUV.z<1.5){
    vec2 tex=(groundUV.xy+vec2(0.,motion.x))*.11;
@@ -2649,6 +2664,7 @@ vec2 bumpGradient(vec2 uv){
    }
    vec2 ap=groundUV.xy/max(heroShadow.xy*.76,vec2(.5,1.2));
    float ao=1.-.63*exp(-dot(ap,ap));
+   if(shadowTexel>0.)ao*=.72+.28*visibility(nearFocus,23.,0.);
    if(studioWheelContact.x>.1){
     vec2 fw=(vec2(abs(groundUV.x),groundUV.y)-studioWheelContact.xy)/vec2(.21,.34);
     vec2 rw=(vec2(abs(groundUV.x),groundUV.y)-studioWheelContact.zw)/vec2(.24,.36);
@@ -5705,7 +5721,7 @@ void main(){
  p-=focus;
  gl_Position=vec4(dot(p,axis)/span,dot(p,cross(direction,axis))/span,-dot(p,direction)/160.,1.);
 }`,`precision highp float;
-void main(){float z=min(.99999,gl_FragCoord.z+.00015)*255.;gl_FragColor=vec4(floor(z)/255.,fract(z),0.,1.);}`)
+void main(){float z=min(.99999,gl_FragCoord.z+.000035)*255.;gl_FragColor=vec4(floor(z)/255.,fract(z),0.,1.);}`)
 const screenProgram=fxProgram(`
 attribute vec2 vertex;varying vec2 uv;
 void main(){uv=vertex*.5+.5;gl_Position=vec4(vertex,0.,1.);}`,`
@@ -5944,7 +5960,7 @@ function drawLampBeams(lamps){
   gl.uniform2f(worldU.planarScreen,w,h);gl.uniform1f(worldU.planarOn,1);planarFrames++
  }
  function cascades(show,X){
- let direction=[landscapeIndex===1?-.55:.54,.65,show?-.53:.53]
+ const ray=studioActive?[-.75,.65,.45]:[sunX,.57,sunZ],lengthRay=Math.hypot(...ray),direction=ray.map(a=>a/lengthRay)
  let near=[X,0,show?0:7],far=[bend(64),elevation(64),show?0:64]
  gl.uniform3f(worldU.sunDir,...direction);gl.uniform3f(worldU.nearFocus,...near);gl.uniform3f(worldU.farFocus,...far)
  if(!canShadow)return
@@ -6202,10 +6218,11 @@ function drawCabin(){
 let bodyLean=0,bodyPitch=0
  const carFootprints=new Map(),studioContactCache=new Map()
  function studioContact(id){if(studioContactCache.has(id))return studioContactCache.get(id);
- let pivots=[...new Map((importedAssets[id]?.contactPivots||((importedAssets[id]?.parts||[]).filter(p=>p.spin&&!p.fixed).map(p=>p.spin))).map(p=>[p.map(x=>Math.round(x*100)).join(','),p])).values()]
+ const model=importedAssets[id]||raceAssets[id];
+ let pivots=[...new Map((model?.contactPivots||((model?.parts||[]).filter(p=>p.spin&&!p.fixed).map(p=>p.spin))).map(p=>[p.map(x=>Math.round(x*100)).join(','),p])).values()]
  let front=pivots.filter(p=>p[2]>.2),rear=pivots.filter(p=>p[2]<-.2);
  const avg=(a,k)=>a.reduce((n,p)=>n+(k===0?Math.abs(p[k]):p[k]),0)/a.length*1.08;
- let v=front.length>=2&&rear.length>=2?[avg(front,0),avg(front,2),avg(rear,0),avg(rear,2)]:[0,0,0,0];studioContactCache.set(id,v);return v
+ let v=front.length>=2&&rear.length>=2?[avg(front,0),avg(front,2),avg(rear,0),avg(rear,2)]:(id===14||id===15)?[1,1.642,1,-1.523]:id===21||id===22?[1,1.814,1,-1.814]:id===20?[1,1.706,1,-1.706]:[1,1.54,1,-1.55];studioContactCache.set(id,v);return v
  }
  // A separate bounded FOV pulse on NOS onset, purely cosmetic.
  let fovKick=0,fovImpulse=0,fovWasBoost=false
@@ -6370,8 +6387,10 @@ function aeroChamber(){
  bodyPitch+=((animate?((keys.ArrowDown||keys.KeyS)?-.042:boost?.032:0)+(lift&&rush?rush.vy*.013:0)+(suspensionEnabled?(suspensionRig.corners[2].y+suspensionRig.corners[3].y-suspensionRig.corners[0].y-suspensionRig.corners[1].y)*.10:0):0)-bodyPitch)*follow
  gl.uniform1f(worldU.wetness,wetMode?1:0);gl.uniform1f(worldU.planarOn,0);gl.uniform1f(worldU.decalOn,decalsOn?1:0);gl.uniform1f(worldU.decalIndex,selected);gl.uniform3f(worldU.lampInfo,0,0,0)
   gl.uniform1f(worldU.showroom,state==='menu'?1:0)
-  const footprint=carFootprints.get(selected)||[1.16,2.50];gl.uniform4fv(uni('studioWheelContact'),studioActive?studioContact(selected):[0,0,0,0])
-  gl.uniform3f(worldU.heroShadow,footprint[0],footprint[1],Math.max(.18,1-(flightHeight+lift)*.23))
+  const footprint=carFootprints.get(selected)||[1.16,2.50];gl.uniform4fv(uni('studioWheelContact'),studioContact(selected))
+  const contactYaw=state==='race'?steerYaw():0,clearance=state==='race'?Math.max(0,flightHeight+lift+hopOffset):0
+  gl.uniform4f(uni('contactPose'),Math.cos(contactYaw),Math.sin(contactYaw),Math.exp(-6*clearance),state==='race'&&(selected===14||selected===15)?Math.exp(-26*dragPitch):1)
+  gl.uniform3f(worldU.heroShadow,footprint[0],Math.min(3,footprint[1]),Math.exp(-.85*clearance))
   count=0;coatSize=0;rivalVertices=0;gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  let show=state==='menu',ratio=w/h,wide=show&&h<=550&&ratio>=1.3,tall=selected===2||selected===16
  let f=show?(tall?2.53:3.14):1.68-(prefs.reduced?0:.155*zoom+.085*Math.min(1,v/80))
