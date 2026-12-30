@@ -2109,6 +2109,11 @@ vec2 bumpGradient(vec2 uv){
   return vec2(texture2D(relief,fract(uv+ex)).r-texture2D(relief,fract(uv-ex)).r,texture2D(relief,fract(uv+ex.yx)).r-texture2D(relief,fract(uv-ex.yx)).r);
  }
  vec4 projectedDecal(vec3 normal,vec3 pos){
+  if(abs(decalIndex-7.)<.5&&pos.y>.62&&normal.y>.22){
+   float width=smoothstep(1.36,2.48,pos.z);
+   float stripe=abs(pos.x)-.205+width*.045;
+   if(stripe>0.&&stripe<.213-width*.155)return vec4(1.,.37,.018,1.);
+  }
   if(decalIndex>16.5&&abs(pos.x)>.052&&abs(pos.x)<.21&&pos.y>.47&&normal.y>.28)return vec4(.28,.98,.035,1.);
   if(decalOn<.5)return vec4(0.);
   vec2 uv=vec2(-2.);
@@ -2524,7 +2529,7 @@ vec2 bumpGradient(vec2 uv){
 gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog))
 gl.useProgram(prog);gl.enable(gl.DEPTH_TEST)
 const sceneBuffer=gl.createBuffer(),coatBuffer=gl.createBuffer()
-const coatData=new Float32Array(3000000),refineBuffer=new Float32Array(1500000)
+let coatData=new Float32Array(3000000),refineBuffer=new Float32Array(1500000)
  let refinedTriangles=0
 let playerPaint=false,coatSize=0,nX=0,nY=0,nZ=0,coating=false,rubberPanel=false
 const attrs=['pos','col','panelNormal','localPoint'].map(k=>gl.getAttribLocation(prog,k))
@@ -4071,6 +4076,15 @@ function finishPanels(start){
 
 
 
+let rivalVertices=0
+function drawPaintedCars(){
+ if(rivalVertices){
+  gl.uniform1f(worldU.decalIndex,strip.cpu)
+  gl.drawArrays(gl.TRIANGLES,0,rivalVertices)
+  gl.uniform1f(worldU.decalIndex,selected)
+ }
+ gl.drawArrays(gl.TRIANGLES,rivalVertices,coatSize/12-rivalVertices)
+}
 let hdMeshes=true,usedHD=false
 try{hdMeshes=localStorage.speedHDMeshes!=='off'}catch{}
 function meshLabel(){
@@ -4110,6 +4124,14 @@ function decodeModel(id){
    v[j+3]=Math.round(nx*c-nz*s)
    v[j+5]=Math.round(nx*s+nz*c)
   }
+ }
+ if(id===7)for(const part of result){
+  if(part.rgba[0]===1)part.rgba=[1,18,23,32]
+  if(part.spin&&part.rgba[0]===5){
+   part.rgba=part.sourceMaterial==2?[5,240,75,16]:part.sourceMaterial==3?[5,84,89,98]:[5,28,33,41]
+  }
+  if(part.rgba[0]===6&&part.rgba[1]===223&&part!==result[45])part.rgba=[3,36,12,16]
+  part.nativeUV=null
  }
  decodedMeshes.set(id,result);return result
 }
@@ -4201,6 +4223,21 @@ function importedCar(id,X,Z,travel){
      coatData[coatSize++]=u;coatData[coatSize++]=ly+128;coatData[coatSize++]=vv
     }else{coatData[coatSize++]=lx;coatData[coatSize++]=ly;coatData[coatSize++]=lz}
   }
+ }
+ if(id===7){
+  carScale=1.08
+  for(const side of [-1,1]){
+   const x=side*.49
+   box(x,.39,-2.249,.206,.34,.19,0x101219)
+   for(const y of [.302,.478]){
+    const rim=(i,z)=>[x+.096*Math.cos(i*Math.PI/12),y+.096*Math.sin(i*Math.PI/12),z]
+    for(let i=0;i<24;i++)face(rim(i,-2.347),rim(i+1,-2.347),rim(i+1,-2.23),rim(i,-2.23),0x32353b)
+    disc(x,y,-2.347,.096,0x414752)
+    disc(x,y,-2.351,.084,0x89919b)
+    disc(x,y,-2.355,.073,boost?0x62cfff:0x08090e)
+   }
+  }
+  carScale=1
  }
  if(fold>0)spyderInterior()
  // Keep original drag-specific wheelie hardware and large rear slicks on custom derivatives.
@@ -4892,7 +4929,7 @@ function drawLampBeams(lamps){
    gl.bindBuffer(gl.ARRAY_BUFFER,coatBuffer)
    gl.bufferData(gl.ARRAY_BUFFER,coatData.subarray(0,coatSize),gl.DYNAMIC_DRAW)
    attrs.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,48,i*12)})
-   gl.drawArrays(gl.TRIANGLES,0,coatSize/12)
+   drawPaintedCars()
    gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuffer)
    attrs.forEach((a,i)=>{if(i<2)gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12);else gl.disableVertexAttribArray(a)})
   }
@@ -5263,7 +5300,7 @@ function aeroChamber(){
   gl.uniform1f(worldU.showroom,state==='menu'?1:0)
   const footprint=carFootprints.get(selected)||[1.16,2.50];gl.uniform4fv(uni('studioWheelContact'),studioActive?studioContact(selected):[0,0,0,0])
   gl.uniform3f(worldU.heroShadow,footprint[0],footprint[1],Math.max(.18,1-(flightHeight+lift)*.23))
-  count=0;coatSize=0;gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  count=0;coatSize=0;rivalVertices=0;gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  let show=state==='menu',ratio=w/h,wide=show&&h<=550&&ratio>=1.3,tall=selected===2||selected===16
  let f=show?(tall?2.53:3.14):1.68-(prefs.reduced?0:.155*zoom+.085*Math.min(1,v/80))
  let dist=show?Math.max(8.65,2.1+(wide?13.9:6.25)/ratio):Math.max(8,2.15+(duel?8.65:5.4)/ratio)
@@ -5454,8 +5491,10 @@ function aeroChamber(){
   box(0,5.78,strip.L-d,12,.28,.35,0xffc744)
   slab(0,.034,2.55-d,12,.16,0xffffff)
   if(Math.abs(strip.z-d)<180){
-   const own=selected;selected=strip.cpu
-   try{vehicle(2.24,strip.z-d,0xffffff,true,0,strip.z)}finally{selected=own}
+   const own=selected,air=flightHeight,pitchSaved=dragPitch;selected=strip.cpu
+   if(hdMeshes&&coatData.length<5600000)coatData=new Float32Array(5600000)
+   flightHeight=dragPitch=0;renderHero=playerPaint=hdMeshes
+   try{vehicle(2.24,strip.z-d,0xffffff,true,0,strip.z);rivalVertices=coatSize/12}finally{selected=own;renderHero=playerPaint=false;flightHeight=air;dragPitch=pitchSaved}
   }
  }else if(rush)scene2099();else if(d>2800)for(let i=0;i<46;i++)for(let j=0;j<3;j++)slab(i*.5-11.25,.024,3000-d+j*.5,.5,.5,(i+j)%2?dark:0xffffff)
  }
@@ -5538,7 +5577,7 @@ function aeroChamber(){
   gl.bindBuffer(gl.ARRAY_BUFFER,coatBuffer)
   gl.bufferData(gl.ARRAY_BUFFER,coatData.subarray(0,coatSize),gl.DYNAMIC_DRAW)
   attrs.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,48,i*12)})
-  gl.drawArrays(gl.TRIANGLES,0,coatSize/12)
+  drawPaintedCars()
   gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuffer)
   attrs.forEach((a,i)=>{if(i<2)gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12);else gl.disableVertexAttribArray(a)})
  }
