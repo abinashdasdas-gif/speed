@@ -4094,6 +4094,23 @@ function decodeModel(id){
    let uv=null;if(p.uv){const str=atob(p.uv),buf=new Uint8Array(str.length);for(let i=0;i<str.length;i++)buf[i]=str.charCodeAt(i);uv=new Float32Array(buf.buffer)}
    return {verts:new Int16Array(bytes.buffer),rgba:p.rgba,spin:p.spin,fixed:!!p.fixed,ao,uv,nativeUV,nativeMat:p.nativeMat,sourceMaterial:p.sourceMaterial}
  })
+ // Remove the steering angle baked into these meshes before rolling about local X.
+ if(id===0||id===3)for(const part of result){
+  const pivot=part.spin
+  if(!pivot)continue
+  if(id===3&&part.rgba[0]===1)part.fixed=true // red brake calipers
+  if(pivot[2]<0)continue
+  const angle=id===3?.4515:pivot[0]<0?-.295:-.279
+  const c=Math.cos(angle),s=Math.sin(angle),v=part.verts
+  for(let j=0;j<v.length;j+=6){
+   const x=v[j]-4096*pivot[0],z=v[j+2]-4096*pivot[2]
+   const nx=v[j+3],nz=v[j+5]
+   v[j]=Math.round(4096*pivot[0]+x*c-z*s)
+   v[j+2]=Math.round(4096*pivot[2]+x*s+z*c)
+   v[j+3]=Math.round(nx*c-nz*s)
+   v[j+5]=Math.round(nx*s+nz*c)
+  }
+ }
  decodedMeshes.set(id,result);return result
 }
 let spyderParts
