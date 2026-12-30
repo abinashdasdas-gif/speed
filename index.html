@@ -4172,7 +4172,7 @@ function meshTools(parts){
 }
 function roadsterConcept(parts){
  const {surface,oval,tau}=meshTools(parts)
- const silver=[1,194,201,211],glass=[2,16,19,28],black=[3,13,16,23],alloy=[5,160,170,183],rim=[5,35,39,47],tyre=[4,17,19,23]
+ const silver=[1,179,186,195],glass=[2,31,39,50],black=[3,13,16,23],alloy=[5,160,170,183],rim=[5,35,39,47],tyre=[4,17,19,23]
  const clamp=x=>Math.max(0,Math.min(1,x)),blend=x=>clamp(x)**2*(3-2*clamp(x))
  const wheel=.389
  const profile=z=>{
@@ -4180,24 +4180,27 @@ function roadsterConcept(parts){
   const dz=Math.min(Math.abs(z-1.46),Math.abs(z+1.46))
   const w=.978+.064*Math.exp(-3*dz*dz)-.252*front**3-.133*back**2
   const base=.79-.035*z-.231*front**2
-  const belt=base+.144*Math.exp(-5*dz*dz)+.055*back
-  const roof=.456*blend((z+1.97)/1.63)*blend((1.47-z)/1.55)
+  const belt=base+.115*Math.exp(-4*dz*dz)+.028*back
+  const roof=.434*blend((z+2.16)/1.85)*blend((1.59-z)/1.69)
   const top=base+roof+.027+.056*Math.exp(-5*dz*dz)
   const bottom=.126+.261*blend((.456-dz)/.046)+Math.sqrt(Math.max(0,.412**2-dz*dz))
   const edge=Math.max(belt,bottom+.048)
-  const shoulder=.73-.093*front-.045*back
+  const shoulder=.702-.085*front-.04*back+.047*blend(Math.abs(z)/1.25)
   return [[0,top,z],[shoulder*.86,top-.024,z],[shoulder,top-.048+.061*Math.exp(-6*dz*dz),z],[w*.89,Math.max(edge-.025,bottom+.065),z],[w,Math.max(bottom+.018,edge-.095),z],[w-.022*clamp((edge-bottom)*3),bottom+.01+.125*clamp((edge-bottom-.2)*3),z],[w-.061,bottom,z],[w-.26,bottom,z]]
  }
  function band(s,j,z,u){
   const p=profile(z),a=p[j],b=p[j+1]
-  return [s*(a[0]+u*(b[0]-a[0])),a[1]+u*(b[1]-a[1])+.012*u*(1-u),z]
+  const bow=u*(1-u),waist=Math.exp(-1.7*z*z)
+  const x=a[0]+u*(b[0]-a[0])+bow*(j===4?.072-.129*waist*u:j===2?.102:j===3?.066:0)
+  const y=a[1]+u*(b[1]-a[1])+bow*[.024,.017,.055,.072,.015,0,0][j]
+  return [s*x,y,z]
  }
  for(const s of [-1,1]){
   for(let j=0;j<7;j++){
    const zs=j<3?[-2.35,-1.16,-.92,.15,1.22,2.35]:[-2.35,2.35]
    for(let k=1;k<zs.length;k++){
     const lo=zs[k-1],hi=zs[k],pane=j<2?lo>=-1.16&&hi<=1.22: j===2&&lo>=-.92&&hi<=.15
-    surface(j>=5?black:pane?glass:silver,j<3?10:4,Math.ceil((hi-lo)*(j>=3?50:24)),(u,v)=>band(s,j,lo+(hi-lo)*v,u),-s)
+    surface(j>=5?black:pane?glass:silver,j<3?9:j===4?8:4,Math.ceil((hi-lo)*(j>=3?42:22)),(u,v)=>band(s,j,lo+(hi-lo)*v,u),-s)
    }
   }
   // Swept A-pillar, side glass and door shut lines.
@@ -4209,6 +4212,20 @@ function roadsterConcept(parts){
    const p=band(s,4,z+.006*u-.085*v,v)
    return [p[0]+s*.003,p[1],p[2]]
   },-s)
+  // Thin window seals, satin flush handles and sill highlights.
+  function seam(j,n,fn,col){
+   surface(col,1,n,(u,v)=>{
+    const [z,q]=fn(u,v),p=band(s,j,z,q)
+    return [p[0]+s*.006,p[1]+.005,p[2]]
+   },-s)
+  }
+  seam(2,36,(u,v)=>[-.92+1.945*v,.973+.026*u],black)
+  seam(2,18,(u,v)=>[.167+.87*v+.016*u,v],rim)
+  seam(2,18,(u,v)=>[-.509+.025*u-.086*v,v],black)
+  seam(1,25,(u,v)=>[1.22+1.12*v,.09*u],rim)
+  seam(4,16,(u,v)=>[-.81+.216*v,.118+.045*u],rim)
+  seam(4,24,(u,v)=>[-.965+1.93*v,.977+.022*u],alloy)
+  seam(4,36,(u,v)=>[-.96+1.92*v,.917+.055*u],black)
   oval(black,s*.984,.635,.91,.024,.028,.114,.45)
   oval([6,255,125,21],s*1.01,.642,.91,.006,.006,.055)
   for(const z of [-1.46,1.46]){
@@ -4216,14 +4233,16 @@ function roadsterConcept(parts){
    const pt=(a,r,x)=>[s*x,wheel+r*Math.sin(a),z+r*Math.cos(a)]
    surface(tyre,68,12,(u,v)=>pt(tau*u,.331+.058*Math.sin(Math.PI*v),.763+.287*v),-s)
    surface(tyre,68,6,(u,v)=>pt(tau*u,.307+.065*v,1.047+.012*Math.sin(Math.PI*v)),s)
-   surface([1,148,157,170],84,6,(u,v)=>pt(tau*u,.312*v,1.048-.012*Math.sin(Math.PI*v)),s)
-   surface(rim,84,4,(u,v)=>pt(tau*u,.301+.016*v,1.06),s)
+   surface(rim,68,3,(u,v)=>pt(tau*u,.312*v,1.028),s)
+   surface(alloy,72,3,(u,v)=>pt(tau*u,.301+.016*v,1.06),s)
    for(let i=0;i<6;i++){
     const a=i*tau/6
+    surface([1,144,151,160],8,8,(u,v)=>pt(a+.16*v+.524+(u-.5)*(.42+.346*v),.062+.232*v,1.041+.012*v-.009*Math.sin(Math.PI*u)),s)
     surface(black,8,9,(u,v)=>pt(a+.16*v+(u-.5)*(.52-.31*v),.045+.264*v,1.064+.014*Math.sin(Math.PI*u)),s)
-    surface(rim,3,8,(u,v)=>pt(a+.16*v+.022*u,.045+.264*v,1.08),s)
+    surface(alloy,2,6,(u,v)=>pt(a+.16*v+.018*u,.045+.264*v,1.08),s)
    }
-   surface(black,36,4,(u,v)=>pt(tau*u,.061*v,1.082),s)
+   surface(alloy,36,2,(u,v)=>pt(tau*u,.064*v,1.081),s)
+   surface(black,36,3,(u,v)=>pt(tau*u,.054*v,1.084+.004*(1-v*v)),s)
    for(let j=start;j<parts.length;j++)parts[j].spin=[s*.91,wheel,z]
   }
  }
@@ -4234,20 +4253,36 @@ function roadsterConcept(parts){
    return [width*x,y+v*h+curve*(1-x*x),end*(2.35+depth+.018*(1-x*x))]
   },end)
   panel(black,.136,top-.18,w,.001,.01)
+  panel(rim,top-.135,.062,w,.012,.023)
   panel(silver,top-.09,.068,w,.005,.025)
   panel(front?[6,238,248,255]:[6,254,16,33],top-.097,front?.021:.034,w*.99,.02,.024)
   panel(rim,.125,.033,w*1.02,.023)
+  panel(alloy,.15,.007,w*.971,.027,.005)
+  // Shaped bumper corners, recessed intake and swept diffuser cheeks.
+  for(const side of [-1,1]){
+   surface(front?rim:silver,10,16,(u,v)=>{
+    const width=front?.125+.092*v:.15+.167*v
+    return [side*(w-width*(1-u)),front?.167+.217*v:.247+.317*v-.053*u,end*(2.355+.04*(1-u*u)*Math.sin(Math.PI*v)+.042*(1-u))]
+   },side*end)
+   surface(rim,5,12,(u,v)=>[side*(w-(front?.126:.15)-.027*u-(front?.092:.167)*v),front?.167+.217*v:.247+.317*v,end*(2.398-.039*u)],side*end)
+  }
   if(front){
-   panel([3,5,7,10],.19,.106,.632,.015)
+   panel([5,50,60,75],.309,.054,.601,.015,.009)
+   panel([3,5,7,10],.183,.123,.632,.015)
+   for(let i=0;i<4;i++)panel(rim,.194+i*.028,.006,.607,.019)
   }else{
    panel(silver,.448,.29,w,.013,.02)
+   surface(black,36,6,(u,v)=>[(2*u-1)*(.695-.172*v),.412+.131*v,-2.399+.054*(2*u-1)**2],-1)
+   panel(black,.51,.139,.185,.023)
    panel(rim,.31,.142,.615,.02)
-   panel(alloy,.521,.116,.164,.029)
+   panel([1,182,192,198],.534,.092,.146,.037)
    for(const x of [-.447,-.149,.149,.447]){
     const port=(c,r,d)=>surface(c,36,6,(u,v)=>[x+r*v*Math.cos(tau*u),.383+r*v*Math.sin(tau*u),-2.35-d],1)
-    port(alloy,.061,.044);port(black,.05,.047);port(rim,.03,.049)
+    port(black,.069,.043)
+    surface(alloy,32,6,(u,v)=>[x+(.054+.009*v)*Math.cos(tau*u),.383+(.054+.009*v)*Math.sin(tau*u),-2.397-.008*Math.sin(Math.PI*v)],1)
+    port(rim,.05,.046);port(black,.041,.048)
    }
-   for(let i=-3;i<=3;i++)oval(black,i*.178,.236,-2.359,.012,.083,.06,.35)
+   for(let i=-3;i<=3;i++)oval(rim,i*.174,.235,-2.364,.012,.082,.057,.43)
   }
  }
  return parts
