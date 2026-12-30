@@ -2465,7 +2465,32 @@ uniform float reflectionOn,wetness,planarPass,planarOn;
  uniform vec4 studioWheelContact;
  uniform float showroom;
  uniform vec2 cinema,coastScene;
-uniform vec3 skyTint;
+uniform vec3 skyTint,bodyBounce;
+// Six directional irradiance samples from the completed local scene capture.
+// The last mip averages each face. Transparent regions receive outdoor skylight.
+vec4 bounceFace(vec3 axis){
+ #ifdef STUDIO_LOD
+ vec4 p=textureCubeLodEXT(environment,axis,7.);
+ #else
+ vec4 p=textureCube(environment,axis,12.);
+ #endif
+ return vec4(p.rgb*p.rgb/max(.06,p.a),p.a);
+}
+vec3 indirectLight(vec3 n,vec3 sky){
+ vec3 side=step(vec3(0.),n)*2.-1.;
+ vec3 w=n*n;
+ vec4 local=w.x*bounceFace(vec3(side.x,0.,0.))
+           +w.y*bounceFace(vec3(0.,side.y,0.))
+           +w.z*bounceFace(vec3(0.,0.,side.z));
+ vec3 hemi=mix(vec3(.09,.075,.06),vec3(.29,.36,.49),.5+.5*n.y)*skyTint;
+ vec3 openSky=.55*hemi+.45*min(sky,vec3(1.55));
+ return openSky*(1.-reflectionOn*local.a)+reflectionOn*local.rgb*1.45;
+}
+vec3 floorGI(vec2 pos){
+ vec2 reach=max(abs(pos)-heroShadow.xy*vec2(.84,.86),vec2(0.));
+ float falloff=exp(-dot(reach,reach)*1.9);
+ return bodyBounce*falloff*heroShadow.z;
+}
 float hash(vec3 p){
  p=fract(p*vec3(.1031,.11369,.13787));
  p+=dot(p,p.yzx+19.19);
@@ -2556,6 +2581,7 @@ vec2 bumpGradient(vec2 uv){
    vec2 tire=abs(carPos)-halfBody*vec2(.91,.65);
    float wheelAO=1.-smoothstep(.035,.45,length(tire*vec2(1.40,.90)));
    float outer=1.-smoothstep(.66,1.58,length(carPos/halfBody));
+   c+=floorGI(carPos)*(.072-.035*wetness);
    c*=1.-heroShadow.z*(.35*contact+.24*wheelAO+.12*outer);
  }
  if(wetness>.01&&groundUV.z>.5&&groundUV.z<1.5){
@@ -2629,7 +2655,7 @@ vec2 bumpGradient(vec2 uv){
     ao*=1.-.70*max(exp(-dot(fw,fw)),exp(-dot(rw,rw)));
    }
    float concrete=texture2D(relief,fract(groundUV.xy*.47)).r;
-    c=floorBase*(.88+.23*concrete)*ao+mirror.rgb*mirror.a*F*.045*cinema.y+vec3(.016,.023,.030)*pool;
+    c=(floorBase+floorGI(groundUV.xy)*.107)*(.88+.23*concrete)*ao+mirror.rgb*mirror.a*F*.045*cinema.y+vec3(.016,.023,.030)*pool;
    gl_FragColor=vec4(c,1.);return;
   }
   if(coatTag>.5){
@@ -2728,7 +2754,8 @@ vec2 bumpGradient(vec2 uv){
     float fill=max(0.,dot(N,normalize(vec3(.8,.4,-.45))));
     float top=max(0.,N.y);
     // Diffuse light fills dark panels without foggy, elevated blacks.
-    vec3 irradiance=.065+.35*diffEnv+vec3(.48*facing+.085*fill+.09*top);
+    vec3 floorLight=vec3(.20,.21,.24)*(.5-.5*N.y)*smoothstep(.03,.64,trueY);
+    vec3 irradiance=.05+.35*diffEnv+floorLight+vec3(.48*facing+.085*fill+.09*top);
     float fG=pow(1.-nvS,5.);
     vec3 result;
     if(rubber){
@@ -2854,7 +2881,8 @@ vec2 bumpGradient(vec2 uv){
       c=mix(c,max(vec3(0.),vec3(peak)+(c-vec3(peak))*1.23),chroma);
     }
     vec3 baseLinear=pow(max(c,vec3(0.)),vec3(2.2));
-   vec3 diffuse=baseLinear*(vec3(.16+.62*nl+.07*N.y)+.16*min(ambient,vec3(1.55)));
+   vec3 gi=indirectLight(N,ambient);
+   vec3 diffuse=baseLinear*(vec3(.095+.62*nl+.045*N.y)+.30*gi+.065*min(ambient,vec3(1.55)));
   diffuse*=.67+.33*smoothstep(.09,.80,trueY);
   float flake=visible*smoothstep(.67,.98,grain)*glint*(lamboFinish?.14:1.);
   vec3 under=diffuse+(.032+.085*flake)*c*radiance(R,3.1)*skyTint;
@@ -2872,7 +2900,7 @@ vec2 bumpGradient(vec2 uv){
   }
   if(metal){
     // Brushed metal trim/rims: toned, rough reflected radiance and a small directional sheen.
-    energy=baseLinear*(.09+.10*nl)+surface*envBRDF(mix(vec3(.035),sqrt(baseLinear),.83),rough,nv)*.79+vec3(.03)*sun;
+    energy=baseLinear*(.065+.10*nl+.10*gi)+surface*envBRDF(mix(vec3(.035),sqrt(baseLinear),.83),rough,nv)*.79+vec3(.03)*sun;
    }
    if(lightLens){
     energy=baseLinear*(.82+.28*nl)+surface*(.08+.27*fresnel)+baseLinear*.18;
@@ -2883,7 +2911,7 @@ vec2 bumpGradient(vec2 uv){
     float filament=mix(sin(weave.x*6.283),sin(weave.y*6.283),stripe);
     float fade=smoothstep(28.,105.,footprint);
     vec3 carbonBase=vec3(.012,.017,.024)*(detailActive>.5?mix(1.,clamp(detail.r*5.+.32,.55,1.65),detailFade):1.+filament*.34*fade);
-    energy=mix(carbonBase,surface,envBRDF(vec3(.052),rough,nv)*(lamboFinish?.7:1.));
+    energy=mix(carbonBase*(.91+.34*gi),surface,envBRDF(vec3(.052),rough,nv)*(lamboFinish?.7:1.));
    }
    energy+=skyTint*vec3(1.,.96,.90)*sun*(.23+.30*fresnel)*(1.-wetness*.44)*(carbon?.18:1.);
   if(cinema.x>.5){
@@ -3011,7 +3039,11 @@ let lastProbe=-1,probeState='',probeOK=true,probeReady=false,probeFaceNext=0,pro
   gl.uniform1i(probePass,probeFaceNext+1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,vertices);probeFaceDraws++;
  }
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.uniform1i(probePass,0);
- if(probeOK&&probeFaceNext===6){let tmp=liveCube;liveCube=workCube;workCube=tmp;probeReady=true;probePending=false}
+ if(probeOK&&probeFaceNext===6){
+  gl.bindTexture(cube,workCube)
+  gl.generateMipmap(cube)
+  gl.texParameteri(cube,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+  let tmp=liveCube;liveCube=workCube;workCube=tmp;probeReady=true;probePending=false}
  gl.bindTexture(cube,probeOK&&probeReady?liveCube:emptyCube);gl.uniform1f(useProbe,probeOK&&probeReady?1:0);
  }
  // Tileable noise. Red stores asphalt depth, green stores eroded ground depth.
@@ -5764,7 +5796,7 @@ function locations(program,names){
 }
 const shU=locations(depthProgram,'bendParams grade focus direction span')
 const postU=locations(screenProgram,'scene params sun plume exhaust strength wetScene rainSpeed')
-const worldU=locations(prog,'sunDir nearFocus farFocus atlas shadowTexel waveMap waterTime trailShift trailOpacity wetness planarPass planarOn planarMap planarScreen decalOn decalIndex lampInfo heroShadow showroom cinema coastScene')
+const worldU=locations(prog,'sunDir nearFocus farFocus atlas shadowTexel waveMap waterTime trailShift trailOpacity wetness planarPass planarOn planarMap planarScreen decalOn decalIndex lampInfo heroShadow bodyBounce showroom cinema coastScene')
 const shadowSize=innerWidth<760?512:1024
 function fxTexture(unit,width,height,filter){
  const texture=gl.createTexture()
@@ -6530,6 +6562,19 @@ function aeroChamber(){
  }
  gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,count),gl.DYNAMIC_DRAW)
  if(coatSize){gl.bindBuffer(gl.ARRAY_BUFFER,coatBuffer);gl.bufferData(gl.ARRAY_BUFFER,coatData.subarray(0,coatSize),gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,sceneBuffer)}
+ // Estimate reflected paint color from a bounded sample of the player's
+ // painted triangles. Skip rival vertices, glass, wheels and light lenses.
+ let br=0,bg=0,bb=0,bw=0
+ const firstPaint=rivalVertices*12
+ const stride=12*Math.max(1,Math.ceil((coatSize-firstPaint)/3072))
+ for(let i=firstPaint;i<coatSize;i+=stride){
+  const nx=coatData[i+6],ny=coatData[i+7],nz=coatData[i+8]
+  if(nx*nx+ny*ny+nz*nz>1.6)continue
+  const weight=Math.max(0,.8-ny)
+  br+=weight*coatData[i+3]**2;bg+=weight*coatData[i+4]**2;bb+=weight*coatData[i+5]**2;bw+=weight
+ }
+ const bounceScale=1/Math.max(1,bw)
+ gl.uniform3f(worldU.bodyBounce,br*bounceScale,bg*bounceScale,bb*bounceScale)
  if(!seat)reflections(X,environmentVertices,show)
  ripple(state==='race'?dt:0)
  gl.uniform1f(worldU.waterTime,d%18)
