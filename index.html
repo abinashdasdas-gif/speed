@@ -1797,8 +1797,8 @@ function overrun(dt,pull){
  else if(bmwGas&&rpm>1550){bmwPops=rpm>3700?4:2;bmwDelay=0}
  bmwGas=pull
  if(!bmwPops||(bmwDelay-=dt)>0||!engineLevel)return
- const strength=(bmwPops%2?.48:.87)*engineLevel
- burst(1800+Math.random()*650,300,.052,strength)
+ const strength=(bmwPops%2?.48:.87)*engineLevel*1.5
+ burst(1800+Math.random()*650,300,.072,strength)
  burst(290,72,.15,strength*1.35)
  bmwPops--;bmwDelay=.055+Math.random()*.105
 }
