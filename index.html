@@ -5547,6 +5547,7 @@ function importedCar(id,X,Z,travel){
   }}finally{carScale=1}
  }
  if(fold>0)spyderInterior()
+ carScale=1.08;try{chassisKit(id,parts)}finally{carScale=1}
  if(id===12&&state==='race'&&v>2){
   // Original stylized SSC twin exhaust visuals; no change to race physics.
   const len=(boost?1.23:.18+.49*jetSpool)*(1+.05*Math.sin(t*83))
@@ -5594,6 +5595,61 @@ function vehicle(...args){
  drawBare=bareMode()&&renderHero&&args[3]&&!(strip&&args[0]===2.24)
  try{return drawVehicle(...args)}finally{drawBare=false}
 }
+// Modular sill, running board and nozzle assemblies, in chassis coordinates.
+const sillFits=new Map()
+function chassisKit(id,parts){
+ if(!renderHero||brokenShells.has(id)||coatSize+24000>coatData.length)return
+ const truck=id===21||id===22,suv=truck||[2,11,16].includes(id),drag=id===14||id===15
+ const graphite=0x171d24,alloy=0x949fac,accent=id===17?0x74df37:id===14?0x368bfd:id===19||id===15?0xdc2932:alloy
+ if(id===12){
+  for(const side of [-1,1])for(let j=0;j<24;j++){
+   const a=j*Math.PI/12,b=a+.241
+   const p=(t,r,z)=>[side*.645+r*Math.cos(t),.54+r*Math.sin(t),z]
+   face(p(a,.354,-1.705),p(b,.354,-1.705),p(b-.04,.313,-1.84),p(a-.04,.313,-1.84),j%2?0x545e70:0x353f50)
+   face(p(a-.04,.313,-1.84),p(b-.04,.313,-1.84),p(b-.04,.294,-1.84),p(a-.04,.294,-1.84),alloy)
+  }
+  return
+ }
+ let w=id===23?.855:id===8?.76:truck?1.09:1.01,y=truck?.38:suv?.235:drag?.106:id===8?.09:.14
+ let front=id===23?.84:truck?1.16:.94,rear=drag?.79:front
+ if(parts){
+  if(!sillFits.has(id)){
+   let edge=0,bottom=1,fw=2,rw=2
+   for(const part of parts){
+    if(part.spin){
+     const [,r,z]=part.spin
+     if(z>0)fw=Math.min(fw,z-r-.1);else rw=Math.min(rw,-z-r-.1)
+     continue
+    }
+    const v=part.verts
+    for(let k=0;k<v.length;k+=6){
+     const x=Math.abs(v[k])/4096,h=v[k+1]/4096
+     if(Math.abs(v[k+2])>2900||x<.53||h<.05||h>.54)continue
+     bottom=Math.min(bottom,h);edge=Math.max(edge,x)
+    }
+   }
+   sillFits.set(id,[edge||w,bottom<1?bottom+.024:y,fw,rw])
+  }
+  const fit=sillFits.get(id);w=fit[0];y=fit[1];front=Math.min(front,Math.max(.53,fit[2]));rear=Math.min(rear,Math.max(.53,fit[3]))
+ }
+ const lip=truck?.19:suv?.115:.069,length=front+rear,mid=(front-rear)/2
+ for(const side of [-1,1]){
+  const x=side*(w+lip)
+  box(side*(w+lip-.19),y,mid,.38,truck?.095:.055,length,graphite)
+  box(x,y,mid,.014,.019,length*.96,accent)
+  if(suv){
+   for(let k=0;k<10;k++)box(x-side*lip*.5,y+(truck?.052:.031),mid+(k-4.5)*length*.088,lip*.87,.012,.056,0x565d68)
+   for(const z of [front*.7,-rear*.7])box(side*(w-.15),y+.06,z,.28,.13,.074,graphite)
+  }else{
+   for(let j=0;j<(drag?3:2);j++){
+    const z=-rear+j*.135,H=drag?.15:.094
+    const fin=b=>[x-side*b,y+.022,z]
+    face(fin(0),[x,y+H,z+.015],[x,y+.053,z+.106],[x,y+.022,z+.123],graphite)
+    face(fin(0),fin(.075),[x-side*.075,y+H,z+.015],[x,y+H,z+.015],0x303847)
+   }
+  }
+ }
+}
 function drawVehicle(...args){
  if(selected!==14&&selected!==15&&selected<20&&(renderHero||selected===18)&&args[3]&&(hdMeshes||selected===18)&&!aeroLab){
   carScale=1;usedHD=importedCar(selected,args[0],args[1],args[5]===undefined?d:args[5])
@@ -5603,7 +5659,7 @@ function drawVehicle(...args){
  const start=coatSize
  if(renderHero)bevelBudget=0
  carScale=1.08
- if(renderHero&&!(strip&&args[0]===2.24))args[5]=(args[5]??d)+spinDistance;try{vehicleMesh(...args);if(selected===19&&args[3]){bilBadge(-2.57,.74,1);srtBadge(.39,.74,-2.58,1);srtBadge(-.34,.71,2.57,-1)}}finally{carScale=1;paintPanels=false}
+ if(renderHero&&!(strip&&args[0]===2.24))args[5]=(args[5]??d)+spinDistance;try{vehicleMesh(...args);if(args[3]){paintPanels=false;chassisKit(selected)}if(selected===19&&args[3]){bilBadge(-2.57,.74,1);srtBadge(.39,.74,-2.58,1);srtBadge(-.34,.71,2.57,-1)}}finally{carScale=1;paintPanels=false}
  if(coatSize>start){finishPanels(start);refineHeroPanels(start)}
 }
 function vehicleMesh(X,Z,paint,hero,yaw=0,travel=d){
