@@ -1691,8 +1691,7 @@ function alpineValley(){
   }
   for(let j=0;j<4;j++){
    let x=j===3?36+wave(k,2)*4:-9-j*4-wave(k,j)*3,h=3+wave(k,j+6)*6,b=z+3*Math.sin(k+j)
-   box(x,h*.25,b,.23,h*.55,.23,0x503b2b)
-   peak(x,b,h*.24,h,0x29654e,0x13483c,false)
+   forestTree(x,b,h*1.25,Math.abs(k+j)%3,k*4+j)
   }
   if(k%3===0)peak(8,z,1.7,1.35,0x849296,0x52616a,false)
   if(rally)for(let j=0;j<42;j++)slab(11.5*(wave(k,j)-.5),.018,z+3.94*Math.sin(84*j+k),.061,.14,j%2?0x795238:0xc29365)
@@ -2426,6 +2425,10 @@ void main(){
   albedo+=scatter*transmission*thin;
   groundUV.z=0.;
  }
+ if(mat>6.5){
+  groundUV=vec3(col.gb,7.);
+  albedo=vec3(albedo.r);
+ }
  if(probeFace!=0){
   vec3 u=p+eye-probeEye;
   vec3 qv=probeFace==1?vec3(-u.z,-u.y,u.x):
@@ -2435,7 +2438,7 @@ void main(){
           probeFace==5?vec3(u.x,-u.y,u.z):vec3(-u.x,-u.y,-u.z);
   gl_Position=vec4(qv.xy,qv.z*1.004-.20,qv.z);
   coatN=vec3(0.);coatTag=0.;coatV=vec3(0.);flakePos=vec3(0.);
-  groundUV.z=0.;rgb=mix(albedo,haze,smoothstep(22.,54.,length(u)));
+  if(mat<6.5)groundUV.z=0.;rgb=mix(albedo,haze,smoothstep(22.,54.,length(u)));
   return;
  }
    if(planarPass>.5)p.y=-worldP.y-eye.y;
@@ -2665,6 +2668,13 @@ vec2 bumpGradient(vec2 uv){
  }
  void main(){
   vec3 c=rgb;
+  if(groundUV.z>6.5){
+   vec4 leaf=texture2D(decalMap,groundUV.xy);
+   if(leaf.a<.37)discard;
+   float fog=smoothstep(24.,190.,length(coatV));
+   gl_FragColor=vec4(mix(leaf.rgb*rgb.r,vec3(.45,.56,.61),fog),1.);
+   return;
+  }
   // Mirror only geometry above the local road plane, never the road itself.
   if(planarPass>.5){
    if(worldP.y<.025||(groundUV.z>.5&&groundUV.z<2.5))discard;
@@ -2725,9 +2735,12 @@ vec2 bumpGradient(vec2 uv){
    vec2 axle=vec2(abs(carPos.x),carPos.y);
    vec2 frontPatch=(axle-studioWheelContact.xy)/vec2(.22,.35),rearPatch=(axle-studioWheelContact.zw)/vec2(.26,.39);
    float wheelAO=contactPose.z*max(contactPose.w*exp(-dot(frontPatch,frontPatch)),exp(-dot(rearPatch,rearPatch)));
+   // Tight core and soft penumbra follow suspension and front axle lift.
+   float lift=mix(1.,contactPose.w,smoothstep(-.8,1.4,carPos.y));
+   contact*=contactPose.z*lift;
    float outer=1.-smoothstep(.66,1.58,length(carPos/halfBody));
    c+=floorGI(carPos)*(.072-.035*wetness);
-   c*=1.-heroShadow.z*(.35*contact+.36*wheelAO+.12*outer);
+   c*=1.-heroShadow.z*(.34*contact+.30*wheelAO+.18*wheelAO*wheelAO+.12*outer);
  }
  if(headPower>0.&&groundUV.z>.5&&groundUV.z<1.5){
   vec2 p=mat2(contactPose.xy,-contactPose.y,contactPose.x)*(groundUV.xy-vec2(nearFocus.x,0.));
@@ -2908,7 +2921,8 @@ vec2 bumpGradient(vec2 uv){
     float top=max(0.,N.y);
     // Diffuse light fills dark panels without foggy, elevated blacks.
     vec3 floorLight=vec3(.20,.21,.24)*(.5-.5*N.y)*smoothstep(.03,.64,trueY);
-    vec3 irradiance=.05+.35*diffEnv+floorLight+vec3(.48*facing+.085*fill+.09*top);
+    float floorAO=.66+.34*smoothstep(.015,.58,trueY);
+    vec3 irradiance=(.05+.35*diffEnv+floorLight)*floorAO+vec3(.48*facing+.085*fill+.09*top);
     float fG=pow(1.-nvS,5.);
     vec3 result;
     if(rubber){
@@ -2962,7 +2976,9 @@ vec2 bumpGradient(vec2 uv){
     gl_FragColor=vec4(clamp(srgb,0.,1.),trailOpacity);return;
    }
    if(rubber){
-    float diffuse=.61+.43*max(0.,dot(N,normalize(sunlight)));
+    float tyreAO=.60+.40*smoothstep(.0,.19,trueY);
+    if(mappedTyre)tyreAO*=1.-.32*smoothstep(.41,.72,trueY);
+    float diffuse=.61*tyreAO+.43*max(0.,dot(N,normalize(sunlight)));
     float micro=mappedTyre&&detailActive>.5?(length(detail.gb-vec2(.5))-.08)*.7:hash(floor(flakePos*95.))-.5;
     float tireV=clamp(dot(N,V),0.,1.);
     vec3 tireEnv=radiance(reflect(-V,N),rough*5.3)*skyTint;
@@ -3037,8 +3053,10 @@ vec2 bumpGradient(vec2 uv){
     }
     vec3 baseLinear=pow(max(c,vec3(0.)),vec3(2.2));
    vec3 gi=indirectLight(N,ambient);
-   vec3 diffuse=baseLinear*(vec3(.095+.62*nl+.045*N.y)+.30*gi+.065*min(ambient,vec3(1.55)));
-  diffuse*=.67+.33*smoothstep(.09,.80,trueY);
+   // Ground and downward-facing recesses occlude indirect light only.
+   float cavity=(1.-smoothstep(.02,.78,trueY))*(.49-.26*N.y);
+   vec3 bounce=vec3(.095+.045*N.y)+.30*gi+.065*min(ambient,vec3(1.55));
+   vec3 diffuse=baseLinear*(vec3(.62*nl)+bounce*(1.-cavity));
   float flake=visible*smoothstep(.67,.98,grain)*glint*(lamboFinish?.14:1.);
   vec3 under=diffuse+(.032+.085*flake)*c*radiance(R,3.1)*skyTint;
   // Layered pigmented base and polished dielectric clearcoat; not bare chrome.
@@ -3230,6 +3248,53 @@ function makeRelief(){
  gl.uniform1i(uni('relief'),1)
  gl.activeTexture(gl.TEXTURE0)
 }
+// Eight seeded foliage silhouettes in unused atlas cells 24–31.
+function paintForest(g){
+ for(let id=0;id<8;id++){
+  let state=883+id*239
+  const rand=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296)
+  g.save();g.translate(id%4*256,1536+256*Math.floor(id/4))
+  g.beginPath();g.rect(5,5,246,246);g.clip()
+  function limb(x,y,X,Y,r,col){
+   g.strokeStyle=col;g.lineWidth=r;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()
+  }
+  const pine=id<4,lean=rand()*16-8
+  for(let k=0;k<12;k++){
+   const y=249-k*19
+   limb(128+lean*k/12,y,128+lean*(k+1)/12,y-20,(pine?8:12)*(1-k/13),'#49382b')
+   limb(130+lean*k/12,y,130+lean*(k+1)/12,y-20,1.6,'#85694a')
+  }
+  if(pine){
+   for(let k=0;k<96;k++){
+    const t=k/96,y=212-193*t,x=128+lean*t,side=k%2?1:-1
+    const len=(.53+.47*rand())*(1-t)*104+3,drop=len*(.08+rand()*.34)
+    limb(x,y,x+len*side,y+drop,1.6,'#393826')
+    for(let j=0;j<58;j++){
+     const u=rand(),a=x+len*side*u,b=y+drop*u-12*Math.sin(u*3.14)
+     const color=['#102d25','#183c30','#214b38','#305b40','#487042','#739251'][Math.min(5,Math.floor(rand()*3+t+u+(j>49?1:0)))]
+     limb(a,b,a+side*(3+rand()*10),b+rand()*18-6-t*8,1+rand()*2.5,id===3&&j>49?'#c1d5cd':color)
+    }
+   }
+  }else{
+   const palette=id===7?['#473a1b','#78451e','#985324','#bd752c','#e6a542']:['#152f20','#234324','#385827','#55732f','#849947']
+   const buds=[]
+   for(let k=0;k<42;k++){
+    const a=k*2.4,r=Math.sqrt(rand()),x=128+Math.cos(a)*r*93,y=99+Math.sin(a)*r*68
+    const bx=128+(x-128)*.49,by=145+(y-100)*.45
+    limb(128,201-rand()*41,bx,by,3.6,'#483725');limb(bx,by,x,y,2,'#574632')
+    buds.push([x,y,15+rand()*17])
+   }
+   for(const [x,y,size] of buds.sort((a,b)=>b[1]-a[1])){
+    for(let j=0;j<290;j++){
+     const a=rand()*6.283,r=Math.sqrt(rand()),dx=Math.cos(a)*r,dy=Math.sin(a)*r
+     g.fillStyle=palette[Math.max(0,Math.min(4,Math.floor(1.1+rand()*2.1-dy*1.65+dx*.6-y*.004)))]
+     g.fillRect(x+dx*size,y+dy*size*.84,1+rand()*4.5,1+rand()*3)
+    }
+   }
+  }
+  g.restore()
+ }
+}
 function makeDecals(){
   const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=2048;
   const g=atlas.getContext('2d');g.textAlign='center';g.textBaseline='middle'
@@ -3243,6 +3308,7 @@ function makeDecals(){
    g.fillStyle='#46d8ff';g.fillRect(44,193,140,4);g.fillStyle='#ff9c32';g.fillRect(184,193,28,4)
    g.restore()
   }
+  paintForest(g)
   gl.activeTexture(gl.TEXTURE7);const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex)
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
@@ -5683,11 +5749,7 @@ function terrainTile(i,zone){
   if(zone===2){
    for(let j=0;j<3;j++){
     let x=side*(10+rnd()*10),z=1+8*rnd(),h=3+6*rnd()
-    box(x,h*.31,z,.25,h*.71,.25,0x2a2334)
-    for(let k=0;k<3;k++){
-     const y=h*(.28+.193*k),r=h*(.238-.044*k)
-     peak(x,y,z,r,h*.3,6,0x153947,k===2?0xe6eaff:0x769598)
-    }
+    forestTree(x,z,h,Math.abs(i+j)%4,i*3+j)
    }
   }else if(zone===0){
    if(i%3===0){
@@ -5831,11 +5893,7 @@ function coastalTile(i){
   for(let k=0;k<7;k++)tri(points[k],points[(k+1)%7],top,0x434b4c,12);
   if(q<3){
    let a=cliffRow(tileZ+z)[3+q],r=.22+rnd()*.45
-   for(let k=0;k<5;k++){
-    let b=k*1.256,c=b+1.256;
-    const base=[a[0]-.12,a[1],z],tip=[a[0]-.28,a[1]+r,z],left=[a[0]+r*Math.cos(b)-.12,a[1]+r*.35,z+r*Math.sin(b)],right=[a[0]+r*Math.cos(c)-.12,a[1]+r*.35,z+r*Math.sin(c)]
-    tri(base,left,right,0x193629,0);tri(tip,right,left,0x30513c,0)
-   }
+   forestTree(a[0]-.14,z,r*2.8,4+q,i+q,a[1]-r*1.4)
   }
  }
  // Distant island silhouettes, shore foam and roadside chevron marker.
@@ -5959,6 +6017,16 @@ precision highp float;
 varying vec2 uv;
 uniform sampler2D scene,haloTex;
 uniform float bloomPower,onlyGlow;
+vec3 addBloom(vec3 base);
+// Display-referred grade after bloom. Keep black and white endpoints fixed.
+vec3 finishFrame(vec3 base){
+ vec3 c=clamp(addBloom(base),0.,1.);
+ float y=dot(c,vec3(.2126,.7152,.0722));
+ float mid=4.*y*(1.-y);
+ float tone=y+mid*(.022+.096*(y-.5));
+ vec3 split=mix(vec3(-.010,.003,.019),vec3(.023,.006,-.014),smoothstep(.19,.84,y));
+ return clamp(vec3(tone)+(c-y)*(1.+.104*mid)+mid*split,0.,1.);
+}
 vec3 addBloom(vec3 base){
  if(bloomPower<=0.)return base;
  vec3 glow=texture2D(haloTex,uv).rgb;
@@ -5979,7 +6047,7 @@ float noise(vec3 p){
  mix(mix(hash3(i+q.xxy),hash3(i+q.yxy),a.x),mix(hash3(i+q.xyy),hash3(i+q.yyy),a.x),a.y),a.z);
 }
 void main(){
- if(onlyGlow>.5){gl_FragColor=vec4(addBloom(texture2D(scene,uv).rgb),1.);return;}
+ if(onlyGlow>.5){gl_FragColor=vec4(finishFrame(texture2D(scene,uv).rgb),1.);return;}
  vec2 p=uv;
  float time=params.x,aspect=params.y;
  vec2 delta=(p-exhaust)*vec2(aspect,1.);
@@ -6041,7 +6109,7 @@ void main(){
  vec2 frameUV=uv-.5;
  color.rgb*=1.-.23*dot(frameUV,frameUV);
  color.rgb=mix(color.rgb,color.rgb*color.rgb*(3.-2.*clamp(color.rgb,0.,1.)),.12);
- color.rgb=addBloom(color.rgb);gl_FragColor=color;
+ color.rgb=finishFrame(color.rgb);gl_FragColor=color;
 }`)
 function locations(program,names){
  let out={};for(let key of names.split(' '))out[key]=gl.getUniformLocation(program,key)
@@ -6280,7 +6348,7 @@ function composite(dt,X,camX,camY,f,pitch,dist,glowOnly=false){
  smoke+=((active&&keys.ArrowDown&&v>24?.82:active&&flash>.22?.63:0)-smoke)*(1-Math.exp(-dt*6))
  const glow=bloomOn&&haloOK&&!prefs.reduced&&!aeroLab
  glowOnly=glowOnly||!active
- if(prefs.reduced||(!glow&&glowOnly))return
+ if(prefs.reduced)glowOnly=true
  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,screenTex)
  // Only allocate on size change; reuse the texture for each frame.
  if(screenWidth!==w||screenHeight!==h){
@@ -6796,6 +6864,14 @@ function aeroChamber(){
   }
   materialOffset=6
   const steps=Math.abs(z)<52?6:3
+  if(Math.abs(z)<44)for(let k=1;k<15;k++){
+   const t=k/16
+   for(let side of [-1,1]){
+    const tip=leaf(t,side*1.7)
+    tip[1]-=.22+.12*Math.sin(k)
+    face(leaf(t,0),leaf(t+.046,0),tip,tip,0x24442e)
+   }
+  }
   for(let k=0;k<steps;k++){
    const u=k/steps,v=(k+1)/steps
    for(let side of [-1,1])face(leaf(u,0),leaf(v,0),leaf(v,side),leaf(u,side),side>0?0x183129:0x122523)
@@ -7284,6 +7360,18 @@ function drawRoadItems(){
   }
  }
 }
+function forestTree(x,z,h,id,seed,base=0){
+ const w=h*(id<4?.39:.54),u=(id%4)*.25,v=(1-Math.floor(id/4))*.125
+ for(let j=0;j<2;j++){
+  const a=seed*.73+j*Math.PI*.5,dx=w*Math.cos(a),dz=w*Math.sin(a)
+  for(const k of [0,1,2,0,2,3]){
+   const side=k===1||k===2?1:-1,top=k>=2
+   data[count++]=ox+x+side*dx;data[count++]=base+(top?h:-.23);data[count++]=oz+z+side*dz
+   data[count++]=14+(top?.95:.62)+.04*Math.cos(a)
+   data[count++]=u+(side>0?.249:.001);data[count++]=v+(top?.124:.001)
+  }
+ }
+}
 function roadsideGrove(){
  origin(0,0);materialOffset=0
  for(let i=Math.floor(d/20);i<Math.floor(d/20)+10;i++){
@@ -7294,28 +7382,8 @@ function roadsideGrove(){
    const seed=i*37+side*5,h=3.8+1.25*Math.sin(seed)
    const X=side*(coastActive?14.35:(strip||rush?10:15.8)+1.1*Math.cos(seed))*Math.max(1,rush?.lab?rush.lab.width/18:1)
    const pine=strip?.zone===2||rush?.alpine||i%2===0
-   const nearTree=z<75
-   if(nearTree){
-    for(let b of [-1,1]){
-     box(X+.18*b,h*.35,z,.49,.095,.12,0x543a2c)
-     box(X+.37*b,h*.41,z,.09,h*.16,.10,0x714627)
-    }
-    box(X-.113,h*.21,z,.02,h*.36,.12,0x77513a)
-   }
-   box(X,h*.18,z,.23,h*.84,.23,0x593d32)
-   for(let tier=0;tier<(nearTree?3:2);tier++){
-    const y=h*(.32+tier*(nearTree?.19:.25)),r=h*(.35-tier*.085)
-    const leaf=(j,u)=>{
-     const a=(j%6)*Math.PI/3+seed+tier*.55,R=r*u*(1+.15*Math.cos(a*3+seed))
-     return [X+Math.cos(a)*R,y+.14*Math.sin(2*a),z+Math.sin(a)*R]
-    }
-    for(let j=0;j<6;j++){
-     const top=k=>[X+(leaf(k,1)[0]-X)*(pine?.02:.55),y+h*(pine?.52:.32),z+(leaf(k,1)[2]-z)*(pine?.02:.55)]
-     const color=pine?(tier===2&&landscapeIndex===2?0xe7faff:[0x123f37,0x226247,0x42865c][tier]):[0x395e37,0x578540,0x92ad48][tier]
-     face(leaf(j,1),leaf(j+1,1),top(j+1),top(j),color,.87+.18*Math.sin(j+seed))
-     if(!pine||nearTree&&tier===2)face(top(j),top(j+1),[X,y+h*.5,z],[X,y+h*.5,z],color,1.13)
-    }
-   }
+   forestTree(X,z,h*1.45,pine?Math.abs(seed)%3:4+Math.abs(seed)%4,seed)
+   if(i%3!==1)forestTree(X+side*.85,z+4+Math.sin(seed),h*.92,4+Math.abs(i)%3,seed+2)
   }
  }
 }
