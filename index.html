@@ -653,7 +653,7 @@ $('finishStyle').onclick=()=>{
 styleLabel()
 function position(){return 1+rivals.filter(a=>a.z>d).length}
 function drifting(){if(rush)return rush.charge>0;return keys.ArrowDown&&v>32&&Math.abs(lateral)>.45&&Math.abs(x)<.85&&flash<=0}
-function steerYaw(){return lateral*(rush?(rush.charge?.23:.061):.052+(keys.ArrowDown?Math.min(1,Math.max(0,(v-25)/10))*.109:0))}
+function steerYaw(){if(rush?.arena)return rush.arena.slip;return lateral*(rush?(rush.charge?.23:.061):.052+(keys.ArrowDown?Math.min(1,Math.max(0,(v-25)/10))*.109:0))}
 function makeRival(lane,top,color){
  return {x:lane,target:lane,z:0,v:0,top,color,cool:0,think:0}
 }
@@ -1342,11 +1342,16 @@ function launch(id,format){
   track.amp=r.hills?39:r.gravel?24:32;r.pads=[]
   document.body.style.background='linear-gradient(#297bbb,#b9e2ed 46%,#587d88)'
  }
+ if(format==='Drift Arena'){
+  r.arena={x:0,z:-38,yaw:0,slip:0,score:0,chain:0,marks:[],zones:[[-23,7],[23,7],[0,35]],best:0}
+  try{r.arena.best=Number(localStorage.speedDriftBest)||0}catch{}
+  track.amp=0;r.laps=1;r.pads=[];cars=[];rivals=[];countdown=3
+ }
  resetFlight();if(custom)applyLab(r,custom);autoUI();showDial();lift=0;$('cupHud').hidden=false;$('cupHud').textContent=r.alpine?format.toUpperCase():coaster?format.toUpperCase():custom?'TRACK LAB':names2099[id];$('tip').textContent='Hold ↑ Gas · ↓ brake · Space drift · Shift nitro · R reset'
  $('boost').dataset.k='ShiftLeft';$('slide2099').hidden=false
 }
 function message2099(msg){rush.notice=msg;rush.until=t+1.3}
-function respawn2099(){resetFlight()
+function respawn2099(){if(rush?.arena){Object.assign(rush.arena,{x:0,z:-38,yaw:0,slip:0,chain:0});v=lateral=rush.charge=0;return}resetFlight()
  if(!rush||state!=='race'||countdown)return
  d=rush.gate*rush.L/16;x=lateral=chase=v=lift=rush.vy=0;flash=.35;rush.trick=false;rush.flight=null;rush.air=0;rush.turbo=0;boost=false
 }
@@ -1396,7 +1401,106 @@ function flyGap(a,old,metres,speed,dt){
  a.flight=null;a.air=0;a.vy=0
  return u>=gapLength?1:-1
 }
+function arenaStep(dt,r){
+ const a=r.arena
+ if(countdown>0){countdown=Math.max(0,countdown-dt);return}
+ t+=dt;flash=Math.max(0,flash-dt)
+ const turn=+!!(keys.KeyD||keys.ArrowRight)- +!!(keys.KeyA||keys.ArrowLeft)
+ const brake=keys.ArrowDown||keys.KeyS,gas=throttleHeld()&&!brake&&!revving()
+ const slide=keys.Space&&turn&&v>7&&!lift&&!flightHeight
+ boost=!!(gas&&(keys.ShiftLeft||keys.ShiftRight)&&n>.01)
+ n=Math.max(0,Math.min(1,n+dt*(boost?-.34:slide?.15:.04)))
+ v=Math.max(0,Math.min(boost?48:36,v+dt*(brake?-25:gas?(boost?24:13)-v*(slide?.49:.33):-5)))
+ lateral+=(turn-lateral)*(1-Math.exp(-dt*7))
+ a.slip+=((slide?.74*lateral:0)-a.slip)*(1-Math.exp(-dt*5))
+ a.yaw+=dt*lateral*Math.min(v*.14,slide?1.58:1.07)
+ d+=v*dt;a.x+=Math.sin(a.yaw)*v*dt;a.z+=Math.cos(a.yaw)*v*dt
+ const radius=Math.hypot(a.x,a.z)
+ if(radius>57){
+  const normal=Math.atan2(a.x,a.z)
+  a.x*=56/radius;a.z*=56/radius
+  a.yaw=2*normal+Math.PI-a.yaw
+  v*=.35;a.chain=a.slip=0;flash=.48;hits++;impact()
+ }
+ r.charge=slide&&Math.abs(a.slip)>.24&&!flash?1:0
+ a.bonus=a.zones.some(([X,Z])=>Math.abs(Math.hypot(a.x-X,a.z-Z)-14)<4)
+ if(r.charge){
+  a.chain+=dt;a.score+=dt*v*8*Math.abs(a.slip)*Math.min(5,1+a.chain/2)*(a.bonus?2:1)
+  if(!a.marks.length||d-a.marks.at(-1)[3]>.68){
+   a.marks.push([a.x,a.z,a.yaw+a.slip,d,t]);if(a.marks.length>320)a.marks.shift()
+  }
+ }else a.chain=0
+ if(t>=90){
+  a.best=Math.max(a.best,Math.floor(a.score))
+  try{localStorage.speedDriftBest=a.best}catch{}
+  mode('pause');state='win';boost=false
+  $('title').textContent='DRIFT ARENA';$('caption').textContent='90 SECOND RUN'
+  $('info').textContent=Math.floor(a.score).toLocaleString()+' drift points'
+  $('stats').textContent='BEST '+a.best.toLocaleString()+' · '+hits+' wall hits'
+  $('go').textContent='DRIFT AGAIN';$('other').textContent='RETRY'
+ }
+}
+function arenaWorld(a){
+ const c=Math.cos(a.yaw),s=Math.sin(a.yaw)
+ const place=(X,Z,angle=0)=>origin((X-a.x)*c-(Z-a.z)*s,(Z-a.z)*c+(X-a.x)*s,angle-a.yaw)
+ place(0,0);materialOffset=0
+ slab(0,-.025,0,200,200,0x333b46)
+ for(let j=-6;j<=6;j++){
+  slab(j*10,-.019,0,.029,127,0x222936);slab(0,-.018,j*10,127,.03,0x222936)
+ }
+ const gold=0xffba39,cyan=0x54e7ec
+ for(const [X,Z] of a.zones){
+  place(X,Z)
+  for(let i=0;i<72;i++){
+   const pt=(j,r)=>[r*Math.sin(j*Math.PI/36),.006,r*Math.cos(j*Math.PI/36)]
+   for(const radius of [10,14,18])if(radius!==14||i%3)face(pt(i,radius),pt(i+1,radius),pt(i+1,radius+.17),pt(i,radius+.17),radius===14?gold:cyan)
+  }
+  for(let j=0;j<6;j++){
+   const u=j*Math.PI/3,x=2*Math.sin(u),z=2*Math.cos(u)
+   box(x,.12,z,.48,.24,.48,0xff5e18);box(x,.35,z,.28,.25,.28,0xfff6da);box(x,.55,z,.16,.17,.16,0xff641a)
+  }
+ }
+ for(let j=0;j<96;j++){
+  const u=j*Math.PI/48
+  place(60*Math.sin(u),60*Math.cos(u),u)
+  box(0,.51,0,4,1.03,.78,j%2?0x162336:0xedeae4)
+  box(0,1.07,0,3.97,.094,.85,j%12<6?gold:cyan)
+  if(j%4===0){
+   box(0,4,1,.18,8,.18,0x253343);box(0,8,1,3,.58,.41,0xfff4c5)
+   box(0,3,17,14,7,8,0x283953);box(0,6.51,17,14.2,.12,8.1,cyan)
+  }
+  if(j%4===2)forestTree(0,7,6+Math.sin(j)*2,j%3,j)
+ }
+ place(0,0)
+ let previous
+ for(const [X,Z,yaw,metres,when] of a.marks){
+  const sn=Math.sin(yaw),cs=Math.cos(yaw)
+  const tread=offset=>[X+offset*cs-1.42*sn,.016,Z-offset*sn-1.42*cs]
+  const pair=[tread(-1),tread(-.74),tread(.74),tread(1)]
+  if(previous&&when-previous.when<.14&&Math.hypot(X-previous.X,Z-previous.Z)<2)
+   for(const i of [0,2])face(previous.pair[i],previous.pair[i+1],pair[i+1],pair[i],0x191c24)
+  previous={pair,X,Z,when}
+ }
+ origin(0,0)
+}
+function arenaHud(a){
+ const dial=$('dial2099'),g=dial.getContext('2d')
+ dial.hidden=false
+ g.save();g.clearRect(0,0,dial.width,dial.height)
+ g.translate(dial.width/2,dial.height/2);g.scale(dial.width/138,dial.height/138)
+ function ring(x,y,r,col,width){g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.strokeStyle=col;g.lineWidth=width;g.stroke()}
+ ring(0,0,59,'#f8faff',1.5);g.fillStyle='#081426aa';g.fill()
+ for(const [x,z] of a.zones)ring(x,-z,14,'#ffbf40',5)
+ g.translate(a.x,-a.z);g.rotate(a.yaw+a.slip);g.fillStyle='#69ffff'
+ g.beginPath();g.moveTo(0,-8);g.lineTo(5,5);g.lineTo(0,3);g.lineTo(-5,5);g.closePath();g.fill()
+ g.restore()
+ $('cupHud').textContent='DRIFT ARENA · '+Math.floor(a.score).toLocaleString()
+ $('standing').textContent=rush.charge?'SLIDE ×'+Math.min(5,1+a.chain/2).toFixed(1)+(a.bonus?' · ZONE ×2':''):'GAS + STEER + DRIFT'
+ $('clock').textContent=Math.max(0,90-t).toFixed(1)+' s left'
+ $('clean').textContent='BEST '+a.best.toLocaleString()+' · '+hits+' HITS'
+}
 function simulate2099(dt){
+ if(rush.arena)return arenaStep(dt,rush)
  let r=rush,{L,id}=r
  if(countdown>0){countdown=Math.max(0,countdown-dt);if(!countdown&&throttleHeld()&&r.ready&&!keys.ArrowDown&&!keys.KeyS){v=16;message2099('PERFECT START')}return}
  t+=dt;flash=Math.max(0,flash-dt);let curve=Math.sin(d/track.length+track.phase)*track.amp/track.length**2;const auto=autoPlan(dt,curve)
@@ -1670,7 +1774,7 @@ function scene2099(){
  let ghost=r.prior[Math.floor(t*15)]
  if(ghost&&ghost[0]>d+5&&ghost[0]<d+150)vehicle(ghost[1]*5.65,ghost[0]-d,0x53ffff,false,0,ghost[0])
 }
-function hud2099(){if(typeof document.body.append==='function')routeMap({...track,L:rush.L},rush)
+function hud2099(){if(rush.arena)return arenaHud(rush.arena);if(typeof document.body.append==='function')routeMap({...track,L:rush.L},rush)
  let r=rush
  if(r.coaster){
   const slope=Math.sin(d*Math.PI/160),metres=d%r.L-loopStart
@@ -1742,7 +1846,7 @@ $('powerRev').onclick=cycleRev
 function revPower(){return selected===19?1.56:selected===17?(bilEV?1.74:1.61):selected===15?2.57:selected===14?2.65:selected===12?3.1:hybridCar()?[1,.91,1.32][revMode]:1}
 function revSteer(){return selected===17?1.02:hybridCar()?[1.09,.89,1.02][revMode]:1}
 function electricDrive(){return selected===17&&bilEV||selected===4||selected===9||hybridCar()&&revMode===1}
-function autoAvailable(){return (selected===17||(hybridCar()?revMode!==0:selected===12||(!strip||selected===9)&&electricDrive()))&&state==='race'&&!cupMode&&!(rush&&rush.coaster)}
+function autoAvailable(){return !rush?.arena&&(selected===17||(hybridCar()?revMode!==0:selected===12||(!strip||selected===9)&&electricDrive()))&&state==='race'&&!cupMode&&!(rush&&rush.coaster)}
 function autoUI(){const b=$('autoPilot');b.hidden=!autoAvailable();b.setAttribute('aria-pressed',String(autopilot));b.textContent=autopilot?'AUTOPILOT ON - T':'AUTOPILOT OFF - T'}
 function autoOff(){autopilot=false;autoCap=0;autoUI()}
 function autoToggle(){if(autopilot){autoOff();return}if(!autoAvailable())return;if(selected===17)manual=false;autopilot=true;assistedRun=true;autoLane=!rush?highwayLanes.reduce((a,b)=>Math.abs(a-x)<Math.abs(b-x)?a:b):x<-.33?-.66:x>.33?.66:0;autoThink=0;autoCap=0;autoUI()}
@@ -6627,7 +6731,7 @@ function composite(dt,X,camX,camY,f,pitch,dist,glowOnly=false){
  let dz=dist-2.12,dy=.47-camY,k=.5*f/(dz*Math.cos(pitch)-dy*Math.sin(pitch))
  let u=.5+(X-camX-2.12*Math.sin(steerYaw()))*k*h/w,y=.5+(dy*Math.cos(pitch)+dz*Math.sin(pitch))*k
  gl.uniform1i(postU.scene,3)
- gl.uniform4f(postU.params,t,w/h,wetMode||rush?.alpine?0:(strip?.zone===1||landscapeIndex===0?1:.36)*Math.min(Math.abs(v)/55,1),0)
+ gl.uniform4f(postU.params,t,w/h,wetMode||rush?.alpine||rush?.arena?0:(strip?.zone===1||landscapeIndex===0?1:.36)*Math.min(Math.abs(v)/55,1),0)
   gl.uniform1f(postU.wetScene,wetMode?1:0);gl.uniform1f(postU.rainSpeed,Math.min(1,Math.abs(v)/105))
  gl.uniform3f(postU.sun,...(coastActive?[.24,.60,.45]:wetMode?[.5,.75,0]:[[.74,.66,1],[.28,.69,.88],[.72,.74,0]][landscapeIndex]))
  gl.uniform4f(postU.plume,u,y,k,1.6+v*.027)
@@ -6994,7 +7098,7 @@ function aeroChamber(){
  if(!dusk.hidden&&coastSkyKey!==skyKey){coastSkyKey=skyKey;dusk.style.transformOrigin="left center";dusk.style.transform=skyPose;paintDusk()}
  riseRate=rush?.hills?Math.PI*16/rush.L:rush?.coaster?Math.PI/160:1/92
  risePhase=rush?.hills?d*riseRate:rush?.coaster?d*riseRate-Math.PI/2:d/(rush?rush.L/(Math.PI*6):92)+track.phase
- riseAmp=rush?.hills?13:rush?.alpine?(rush.gravel?5:8):strip||show||here?0:rush?(rush.lab?rush.lab.hills:2+rush.id*.29):[2.9,3.5,4.8][landscapeIndex]
+ riseAmp=rush?.arena?0:rush?.hills?13:rush?.alpine?(rush.gravel?5:8):strip||show||here?0:rush?(rush.lab?rush.lab.hills:2+rush.id*.29):[2.9,3.5,4.8][landscapeIndex]
  gl.uniform4f(slope,riseAmp,Math.sin(risePhase),Math.cos(risePhase),riseRate)
  phase=d/track.length+track.phase;bendAmp=strip||show?0:track.amp
  if(here&&!rush.sideways)bendAmp*=easeLoop(Math.min(1,Math.max(0,-edge/230)))
@@ -7063,10 +7167,10 @@ function aeroChamber(){
  if(matchup)pitch+=(Math.atan2(viewY-.72,dist)-.115-pitch)*matchup
  gl.uniform1f(tilt,pitch)
  origin(0,0)
- if(rush?.alpine)alpineValley();else if(!aeroLab&&!studioActive)landscape(show,here)
+ if(rush?.arena)arenaWorld(rush.arena);else if(rush?.alpine)alpineValley();else if(!aeroLab&&!studioActive)landscape(show,here)
  const six=!rush&&!strip,extra=six?5.6:0
  const roadStart=count;let stripRoadEnd=0
- if(aeroLab){aeroChamber()}else if(studioActive){studioStage()}else{
+ if(rush?.arena){}else if(aeroLab){aeroChamber()}else if(studioActive){studioStage()}else{
  for(let j=show||orbit2099?-25:-4;j<=25;j++){
   let z=10*j+5-d%10
   if(brokenTile(z+d))continue
@@ -7199,7 +7303,7 @@ function aeroChamber(){
   }
  }else if(rush)scene2099();else if(d>2800)for(let i=0;i<46;i++)for(let j=0;j<3;j++)slab(i*.5-11.25,.024,3000-d+j*.5,.5,.5,(i+j)%2?dark:0xffffff)
  }
-  if(!show&&!aeroLab){
+  if(!show&&!aeroLab&&!rush?.arena){
    // Expand the shoulders without scaling cars, racing lines or boost pads.
    const edge=six?10:4,scale=rush?.lab?rush.lab.width/18:1
    for(let k=roadStart,end=stripRoadEnd||count;k<end;k+=6){
@@ -7241,7 +7345,7 @@ function aeroChamber(){
  if(!show)for(let a of cars)if(!a.hit&&a.z-d>(orbit2099?-185:-6)&&a.z-d<(a.skyGate?320:185))a.barrier?roadworks(a):movingCar(a,parseInt(a.color.slice(1),16),a.z)
  for(let a of rivals)if(a.z-d>(orbit2099?-185:-5)&&a.z-d<185)movingCar(a,a.color,a.z)
  const lampSources=[]
-  if(wetMode&&!show&&!here&&!strip&&!rush?.lab){
+  if(wetMode&&!show&&!here&&!strip&&!rush?.lab&&!rush?.arena){
    materialOffset=0
    const base=Math.floor(d/36)
    for(let j=base-1;j<=base+5;j++){
@@ -7654,7 +7758,7 @@ function advance(dt){
  while(debt+1e-10>=1/120&&state==='race'){debt-=1/120;const oldSpeed=v;flightStep(1/120)
   if(hopOffset>0){hopVelocity-=18/120;hopOffset=Math.max(0,hopOffset+hopVelocity/120)}
   if(burning()){v=0;spinDistance+=.285;boost=false}
-  const oldRoadD=d;step(1/120);if(state==='race')collectRoad(oldRoadD,1/120)
+  const oldRoadD=d;step(1/120);if(state==='race'&&!rush?.arena)collectRoad(oldRoadD,1/120)
   if(selected===17&&manual&&!bilEV)v=Math.min(v,carTopSpeed()*bilRatios[gear])
   if((selected!==14&&selected!==15)||v<=0||countdown)dragPitch=0
   else dragPitch+=((v>oldSpeed?launchPitch(v):0)-dragPitch)*.155
@@ -7710,7 +7814,10 @@ function setupRaceMenu(){
  $('go').before(quick)
  quick.innerHTML='<button id="moreEvents">MORE MODES</button>'
  quick.prepend($('go'),$('other'),$('stripBtn'))
- $('eventsList').append($('cup'),$('mountainRace'),$('riverRally'),$('hills'),$('future'))
+ const arenaButton=document.createElement('button')
+ arenaButton.id='driftArena';arenaButton.textContent='DRIFT ARENA'
+ arenaButton.onclick=()=>launch(0,'Drift Arena')
+ $('eventsList').append(arenaButton,$('cup'),$('mountainRace'),$('riverRally'),$('hills'),$('future'))
  $('stuntList').append($('coaster'),$('sideRace'),$('aeroBtn'))
  $('sound').insertAdjacentHTML('afterend','<button id="openOptions">Settings</button>')
  $('displayList').append($('graphicsQuality'),$('meshToggle'),$('studioMode'),$('modelCredits'))
