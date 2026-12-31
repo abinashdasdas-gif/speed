@@ -207,7 +207,7 @@ body:has(#faceoff:not([hidden])) :is(#hud,#signal,button:not(#skipMatch),#touch,
 #matchGrid strong{display:block;color:white;letter-spacing:0;font:italic 900 clamp(15px,min(4vw,5.5vh),46px)/1.06 Arial;margin-top:1vh;text-transform:uppercase}
 #matchGrid b{font:italic 1000 clamp(22px,6vw,58px) Arial;color:#ffda68}
 #skipMatch{position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);background:#0a1627cc;border:1px solid #ffffff66;padding:12px 23px;border-radius:24px;font:bold 13px Arial;color:white}
-</style><div id="faceoff" hidden><div id="matchCourse"></div><div id="matchGrid"><div>YOU<strong id="matchPlayer"></strong></div><b>VS</b><div>RIVAL<strong id="matchRival"></strong></div></div><button id="skipMatch">Skip intro ›</button></div><style>
+</style><div id="faceoff" hidden><div id="matchCourse"></div><div id="matchGrid"><div><span id="matchDriver">YOU</span><strong id="matchPlayer"></strong></div><b>VS</b><div>RIVAL<strong id="matchRival"></strong></div></div><button id="skipMatch">Skip intro ›</button></div><style>
 #dragPicker{max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
 #dragPicker h2{margin:5px 0}
 #dragPicker p{margin:8px 0}
@@ -222,7 +222,23 @@ body:has(#faceoff:not([hidden])) :is(#hud,#signal,button:not(#skipMatch),#touch,
 #catOffer button{margin:0 3px;padding:12px 18px;border-radius:9px;background:#344258;color:white;font:800 14px Arial}
 #catOffer #catYes{background:#ffcf60;color:#151822}
 @media(max-height:470px){#catOffer{top:1%;padding:8px}#catOffer p{margin:4px}}
-</style><dialog id="catOffer" aria-labelledby="catTitle"><strong id="catTitle">HELLCAT REDEYE</strong><p>Race me to the 3 km finish?<br>Beat me for <b style="color:#ffcf60">25,000 coins</b>.</p><button id="catYes">Accept</button><button id="catNo">Decline</button></dialog><button id="fixShell" hidden style="position:fixed;right:3%;top:42%;z-index:9;background:#ffcd58;color:#171922;font-weight:900;padding:11px;border-radius:10px">Repair · Y</button><button id="touchDrive" hidden></button><div id="reward" role="status" hidden></div><div id="hud" hidden><small id="cupHud" hidden></small><div id="speed"></div><small id="standing"></small><small id="clock"></small><small class="coinTotal" id="raceCoins"></small><small id="clean"></small><progress id="fuel" aria-label="Nitro" max="1" value="1"></progress><button id="hop" style="padding:8px;background:#192c41;color:#ffeeab;pointer-events:auto;touch-action:manipulation">Bounce · B</button><button id="autoPilot" hidden title="Electric arcade driving assist (T). Steering, accelerator or brake returns manual control. Nitro remains available." aria-pressed="false" style="display:block;margin-top:9px;font:700 11px Arial;padding:9px 12px;background:#122133;border-color:#58deee;color:#9dffff">AUTOPILOT OFF - T</button></div><div id="signal" hidden></div><section id="menu"><small id="caption">SUNSET HIGHWAY &nbsp; / &nbsp; 3 KM</small><h1 id="title">SPEED</h1><button id="go">DAILY RUN</button><button id="other">RACE RIVALS</button><button id="mountainRace">MOUNTAIN RACE</button><button id="hills">OFF-ROAD HILLS</button><button id="riverRally">RIVER RALLY</button><button id="coaster">360° ROLLER COASTER</button><button id="sideRace">SIDEWINDER</button><button id="future">CANYON 2099</button><button id="aeroBtn" title="Inspect car geometry and visualize idealized airflow">AERO LAB</button><button id="stripBtn" style="background:#79f3da;color:#081a26">DRAG STRIP</button><button id="cup">CHAMPIONSHIP</button><button id="home" hidden>MENU</button><div id="info">Beat 60 seconds. Speeding near police starts a chase. Near misses and brake-drifts refill NOS.</div><div id="intro">Three rounds &nbsp; / &nbsp; Highest score wins the cup</div><div id="splits" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div><div id="report"></div><div id="champ"></div><div id="stats"></div><div id="menuSettings" aria-label="Game display and road settings"><button id="finishStyle"></button><button id="ghostToggle">Ghost on</button><button id="bmwLevel" hidden>Exhaust: Ultra</button><button id="bloomSwitch" aria-pressed="true">Bloom: On</button><button id="rimMode" aria-pressed="false" title="M · Bare metal rims and burnout sparks">Rims: Off</button><button id="decalMode" aria-pressed="false" title="Original racing-number decals on painted body panels">Decals: Off</button><button id="suspensionMode" title="Toggle visual per-wheel spring travel and body weight transfer">Suspension: On</button><button id="coastMode" title="Switch between coastal cliffs and original highway">Coast: On</button><button id="weatherMode" aria-pressed="false" title="Toggle rain realism (visual only)">Weather: Dry</button></div><div id="engine">ARCADE PHYSICS</div></section>
+</style><style>
+#driverShop{box-sizing:border-box;width:min(460px,95vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(145deg,#192e44,#091122 65%);color:#fff;font:600 14px Arial;padding:clamp(12px,4vw,24px);border:1px solid #42617e;border-radius:19px}
+#driverShop::backdrop{background:#020816bb}
+#driverShop h2{font:italic 900 26px Arial;margin:8px 0}
+#driverShop p{color:#bcd1e6;line-height:1.45;margin:8px 0 14px}
+#driverShop button{font:bold 13px Arial;background:#79f3da;color:#091b27;border:0;border-radius:9px;padding:11px;margin:0;min-width:78px}
+#driverShop button:disabled{background:#25374e;color:#b8c9db}
+#driverShop #closeDrivers{float:right;background:#324560;color:white}
+#driverList article{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #ffffff24}
+#driverList article div{flex:1}
+#driverList small{display:block;margin-top:5px;color:#aec8dc}
+#driverList i{display:block;width:32px;height:32px;flex-shrink:0;border-radius:55% 60% 12% 20%;position:relative;box-shadow:inset 0 -5px 7px #0006,inset 0 2px 3px #fff9}
+#driverList i:after{content:'';position:absolute;top:10px;right:0;background:linear-gradient(#557795,#0a1426);width:23px;height:10px;border-radius:8px 0 0 9px;border-bottom:2px solid #15243b}
+#driverTotal,#driverList article.active small{color:#79f3da}
+</style>
+<dialog id="driverShop" aria-labelledby="driverTitle"><button id="closeDrivers">Done</button><h2 id="driverTitle">DRIVER STORE</h2><strong id="driverTotal" role="status"></strong><p>Earn 1,000 points per drag win. Buy a driver once, then switch for free.</p><div id="driverList"></div></dialog>
+<dialog id="catOffer" aria-labelledby="catTitle"><strong id="catTitle">HELLCAT REDEYE</strong><p>Race me to the 3 km finish?<br>Beat me for <b style="color:#ffcf60">25,000 coins</b>.</p><button id="catYes">Accept</button><button id="catNo">Decline</button></dialog><button id="fixShell" hidden style="position:fixed;right:3%;top:42%;z-index:9;background:#ffcd58;color:#171922;font-weight:900;padding:11px;border-radius:10px">Repair · Y</button><button id="touchDrive" hidden></button><div id="reward" role="status" hidden></div><div id="hud" hidden><small id="cupHud" hidden></small><div id="speed"></div><small id="standing"></small><small id="clock"></small><small class="coinTotal" id="raceCoins"></small><small id="raceDriver" style="color:#79f3da"></small><small id="clean"></small><progress id="fuel" aria-label="Nitro" max="1" value="1"></progress><button id="hop" style="padding:8px;background:#192c41;color:#ffeeab;pointer-events:auto;touch-action:manipulation">Bounce · B</button><button id="autoPilot" hidden title="Electric arcade driving assist (T). Steering, accelerator or brake returns manual control. Nitro remains available." aria-pressed="false" style="display:block;margin-top:9px;font:700 11px Arial;padding:9px 12px;background:#122133;border-color:#58deee;color:#9dffff">AUTOPILOT OFF - T</button></div><div id="signal" hidden></div><section id="menu"><small id="caption">SUNSET HIGHWAY &nbsp; / &nbsp; 3 KM</small><h1 id="title">SPEED</h1><button id="go">DAILY RUN</button><button id="other">RACE RIVALS</button><button id="mountainRace">MOUNTAIN RACE</button><button id="hills">OFF-ROAD HILLS</button><button id="riverRally">RIVER RALLY</button><button id="coaster">360° ROLLER COASTER</button><button id="sideRace">SIDEWINDER</button><button id="future">CANYON 2099</button><button id="aeroBtn" title="Inspect car geometry and visualize idealized airflow">AERO LAB</button><button id="stripBtn" style="background:#79f3da;color:#081a26">DRAG STRIP</button><button id="cup">CHAMPIONSHIP</button><button id="home" hidden>MENU</button><div id="info">Beat 60 seconds. Speeding near police starts a chase. Near misses and brake-drifts refill NOS.</div><div id="intro">Three rounds &nbsp; / &nbsp; Highest score wins the cup</div><div id="splits" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div><div id="report"></div><div id="champ"></div><div id="stats"></div><div id="menuSettings" aria-label="Game display and road settings"><button id="finishStyle"></button><button id="ghostToggle">Ghost on</button><button id="bmwLevel" hidden>Exhaust: Ultra</button><button id="bloomSwitch" aria-pressed="true">Bloom: On</button><button id="rimMode" aria-pressed="false" title="M · Bare metal rims and burnout sparks">Rims: Off</button><button id="decalMode" aria-pressed="false" title="Original racing-number decals on painted body panels">Decals: Off</button><button id="suspensionMode" title="Toggle visual per-wheel spring travel and body weight transfer">Suspension: On</button><button id="coastMode" title="Switch between coastal cliffs and original highway">Coast: On</button><button id="weatherMode" aria-pressed="false" title="Toggle rain realism (visual only)">Weather: Dry</button></div><div id="engine">ARCADE PHYSICS</div></section>
 <dialog id="meshCreditsDialog" style="color:#e2edf6;background:#101c28;border:1px solid #8bb7c7;border-radius:16px;max-width:min(620px,90vw);padding:26px;font:14px Arial;line-height:1.6"><form method="dialog"><button style="float:right">Close</button></form>
 <h2>Detailed model credits</h2><p>Fifteen exterior variants from licensed sources: eleven matching or approximate named vehicles and four custom derivatives. Optimized geometry, replacement materials, wheel pivots, sizing and game integration by SPEED. The Urus SE, ThrustSSC and Hellcat Redeye are new original detailed meshes made for SPEED, not exact manufacturer assets. All 18 have HD geometry in the standard showroom and race modes. All brand names refer to unofficial fan vehicles; no manufacturer endorsement.</p>
 <ul><li><a style="color:#a0d9ff" href="https://sketchfab.com/3d-models/free-bugatti-chiron-374890e62c5a44e9a739ca638b6e0a18" target="_blank">Free Bugatti Chiron</a> by ALIEEEN; adapted by <a style="color:#a0d9ff" href="https://github.com/freaxnx01/game-rhyflitzer/blob/main/assets/hyper.LICENSE.md" target="_blank">game-rhyflitzer</a>.</li>
@@ -237,7 +253,7 @@ body:has(#faceoff:not([hidden])) :is(#hud,#signal,button:not(#skipMatch),#touch,
 <li><a style="color:#a0d9ff" href="https://github.com/NicoRuedaA/open-city/blob/main/coches/listos/jeep_grand_cherokee/ficha.toml" target="_blank">Jeep Grand Cherokee Trackhawk</a> AI-assisted approximate model by Cdevida (Vehículos 3D de España), adapted by open-city, CC BY 4.0.</li>
 <li><a style="color:#a0d9ff" href="https://tevy.dev/models/rally-car" target="_blank">Rally Car</a>, <a style="color:#a0d9ff" href="https://tevy.dev/models/supercar" target="_blank">Mid-Engine Supercar</a> (Photon), <a style="color:#a0d9ff" href="https://tevy.dev/models/electric-gt" target="_blank">Electric Grand Tourer</a> (Bilson), <a style="color:#a0d9ff" href="https://tevy.dev/models/muscle-car" target="_blank">Muscle Car</a> (Drag V8), all by Tevy, CC0 1.0. Fictional variants adapted by SPEED.</li></ul>
 <p>All credited named-vehicle assets: <a style="color:#a0d9ff" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">Creative Commons Attribution 4.0 International</a>. The models have been modified. Full textures and logos are not copied into the game; the Aventador texture was sampled into coarse material categories. Tevy base assets are CC0 1.0.</p><p>Photographic lighting: <a href="https://polyhaven.com/a/studio_small_09" target="_blank" style="color:#a0d9ff">Studio Small 09</a> and <a href="https://polyhaven.com/a/cloudy_cliffside_road" target="_blank" style="color:#a0d9ff">Cloudy Cliffside Road</a>, Poly Haven CC0. Offline prefiltered HDR images.</p><p>4K detail: Vecarz Roadster carbon material (CC BY 4.0); Nick Broad W13 carbon and tyre normal maps (CC BY 4.0), from Car or Driver source. Generic projected material variants are not OEM textures. Desktop native 4096-square tiles; smaller devices adapt resolution. <a style="color:#a0d9ff" href="https://sketchfab.com/3d-models/f1-mercedes-w13-concept-b9e85594aec847f78883343d67ee97fb" target="_blank">F1 Mercedes W13 Concept</a> by Nick Broad, adapted from <a style="color:#a0d9ff" href="https://github.com/francescobraicovich/car-or-driver/blob/194410da7c6892333eac8ccdc52d12b04a90cde4/site/assets/models/NOTICE.txt" target="_blank">Car or Driver</a>, CC BY 4.0, car-only asset; Chiron from ALIEEEN original CC BY 4.0 (full source via <a style="color:#a0d9ff" href="https://github.com/BenjaminContrerasFe/Proyecto-Grupo-Widi/tree/a6692c026811fb395ec12b630a04ac90cf78ac3d/Modelos_3D/Bugatti-Chiron" target="_blank">attributed distribution</a>). No driver or sponsor livery.</p></dialog>
-<nav id="cars" aria-label="Garage vehicle selection"><div class="garage-meta"><div class="garage-heading"><div style="min-width:0"><div class="coinRow"><div id="garageCounter">GARAGE 01 / 19</div><span class="coinTotal" id="garageCoins"></span></div><strong id="garageName" aria-live="polite">Lambo</strong></div><span id="garageSpeed" title="Arcade top speed">370 MPH</span></div><div id="garageControls" aria-label="Vehicle and preview controls"><button id="powerRev" hidden></button><button id="angle">Rear view</button><button id="detailView" title="Inspect model details in Studio" aria-pressed="false">Detail view</button></div></div><div class="garage-rail"><button type="button" id="garagePrev" aria-label="Previous car" title="Previous car">‹</button><div id="garageStrip" aria-label="Car models — swipe to browse"><button id="car-lambo" style="--paint:#ffbd22" title="Arcade top speed: 370 mph">Lambo</button><button id="car-mustang" style="--paint:#ff3946" title="Arcade top speed: 370 mph">Mustang</button><button id="car-wagon" style="--paint:#252932" title="Arcade top speed: 370 mph">G-Wagon</button><button id="car-coupe" style="--paint:#ffbe05" title="Arcade top speed: 370 mph">GT</button><button id="car-roadster" style="--paint:#f1f3fa" title="R to fly or land - 530 mph">Tesla Roadster</button><button id="car-photon" style="--paint:#43fafe" title="Arcade top speed: 390 mph">Photon V10</button><button id="car-rally" title="Arcade top speed: 290 mph" style="--paint:#ffc33a">Rally</button><button id="car-chiron" style="--paint:#ff4816" title="Arcade top speed: 480 mph">Bugatti Chiron</button><button id="car-f1" style="--paint:#e32929" title="Arcade top speed: 650 mph">F1</button><button id="car-vision" style="--paint:#37ddff" title="Electric · T for Autopilot · Arcade top speed: 580 mph">Vision AVTR</button><button id="car-rev" style="--paint:#ff641c" title="Revuelto · F changes drive · T for assist in electric or hybrid">Revuelto</button><button id="car-urus" style="--paint:#ff450a" title="Lamborghini Urus SE · V8 hybrid · 390 mph · F changes drive · T for Autopilot">Urus SE</button><button id="car-ssc" style="--paint:#263d60" title="Twin jets · 1000 mph · T for Autopilot">ThrustSSC</button><button id="car-redeye" style="--paint:#a4afb7" title="Challenger Hellcat Redeye · Supercharged V8 · 380 mph">Hellcat Redeye</button><button id="car-drag" style="--paint:#0762e3" title="Drag V8 · 720 mph · Wheelie launch">Drag V8</button><button id="car-mustangdrag" style="--paint:#151820" title="Supercharged dragster · 780 mph">Mustang Drag</button><button id="car-trackhawk" style="--paint:#f4f6fa" title="Jeep Grand Cherokee Trackhawk · Supercharged V8 · 400 mph">Trackhawk</button><button id="car-veyron" style="--paint:#1967ea" title="Bugatti Veyron W18 - 450 mph">Veyron W18</button><button id="car-ridge" style="--paint:#ff7027">Ridge D6</button><button id="car-iron" style="--paint:#1684bb">Iron V8</button><button id="car-bmw" style="--paint:#a2acba" title="BMW 760i V12 · Lift off for exhaust pops">BMW 760i</button><button id="car-bilsonsrt" style="--paint:linear-gradient(90deg,#f42640 48%,#247aff 52%)" title="Bilson Engangered SRT - Demon 170 V8">★ Surprise II</button><button id="car-bilson" style="--paint:#93ff44" title="Open a surprise for Dad">★ Surprise</button></div><button type="button" id="garageNext" aria-label="Next car" title="Next car">›</button></div></nav>
+<nav id="cars" aria-label="Garage vehicle selection"><div class="garage-meta"><div class="garage-heading"><div style="min-width:0"><div class="coinRow"><div id="garageCounter">GARAGE 01 / 19</div><span class="coinTotal" id="garageCoins"></span><span id="garagePts" style="color:#79f3da;font:bold 11px Arial"></span></div><strong id="garageName" aria-live="polite">Lambo</strong></div><span id="garageSpeed" title="Arcade top speed">370 MPH</span></div><div id="garageControls" aria-label="Vehicle and preview controls"><button id="openDrivers" style="color:#8fffe0;border-color:#58cabb">Driver Store</button><button id="powerRev" hidden></button><button id="angle">Rear view</button><button id="detailView" title="Inspect model details in Studio" aria-pressed="false">Detail view</button></div></div><div class="garage-rail"><button type="button" id="garagePrev" aria-label="Previous car" title="Previous car">‹</button><div id="garageStrip" aria-label="Car models — swipe to browse"><button id="car-lambo" style="--paint:#ffbd22" title="Arcade top speed: 370 mph">Lambo</button><button id="car-mustang" style="--paint:#ff3946" title="Arcade top speed: 370 mph">Mustang</button><button id="car-wagon" style="--paint:#252932" title="Arcade top speed: 370 mph">G-Wagon</button><button id="car-coupe" style="--paint:#ffbe05" title="Arcade top speed: 370 mph">GT</button><button id="car-roadster" style="--paint:#f1f3fa" title="R to fly or land - 530 mph">Tesla Roadster</button><button id="car-photon" style="--paint:#43fafe" title="Arcade top speed: 390 mph">Photon V10</button><button id="car-rally" title="Arcade top speed: 290 mph" style="--paint:#ffc33a">Rally</button><button id="car-chiron" style="--paint:#ff4816" title="Arcade top speed: 480 mph">Bugatti Chiron</button><button id="car-f1" style="--paint:#e32929" title="Arcade top speed: 650 mph">F1</button><button id="car-vision" style="--paint:#37ddff" title="Electric · T for Autopilot · Arcade top speed: 580 mph">Vision AVTR</button><button id="car-rev" style="--paint:#ff641c" title="Revuelto · F changes drive · T for assist in electric or hybrid">Revuelto</button><button id="car-urus" style="--paint:#ff450a" title="Lamborghini Urus SE · V8 hybrid · 390 mph · F changes drive · T for Autopilot">Urus SE</button><button id="car-ssc" style="--paint:#263d60" title="Twin jets · 1000 mph · T for Autopilot">ThrustSSC</button><button id="car-redeye" style="--paint:#a4afb7" title="Challenger Hellcat Redeye · Supercharged V8 · 380 mph">Hellcat Redeye</button><button id="car-drag" style="--paint:#0762e3" title="Drag V8 · 720 mph · Wheelie launch">Drag V8</button><button id="car-mustangdrag" style="--paint:#151820" title="Supercharged dragster · 780 mph">Mustang Drag</button><button id="car-trackhawk" style="--paint:#f4f6fa" title="Jeep Grand Cherokee Trackhawk · Supercharged V8 · 400 mph">Trackhawk</button><button id="car-veyron" style="--paint:#1967ea" title="Bugatti Veyron W18 - 450 mph">Veyron W18</button><button id="car-ridge" style="--paint:#ff7027">Ridge D6</button><button id="car-iron" style="--paint:#1684bb">Iron V8</button><button id="car-bmw" style="--paint:#a2acba" title="BMW 760i V12 · Lift off for exhaust pops">BMW 760i</button><button id="car-bilsonsrt" style="--paint:linear-gradient(90deg,#f42640 48%,#247aff 52%)" title="Bilson Engangered SRT - Demon 170 V8">★ Surprise II</button><button id="car-bilson" style="--paint:#93ff44" title="Open a surprise for Dad">★ Surprise</button></div><button type="button" id="garageNext" aria-label="Next car" title="Next car">›</button></div></nav>
 <div id="tip">Hold ↑ Gas &nbsp; A / D Steer &nbsp; Down Brake / Steer to drift &nbsp; Space Nitro &nbsp; P Pause</div>
 <footer><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button id="boost" data-k="Space">NOS</button><button data-k="ArrowDown">Brake</button><button id="slide2099" data-k="Space" hidden>Drift</button><button id="gas2099" data-k="ArrowUp">↑ Gas</button></footer>
 <dialog id="panel2099"><form method="dialog"><button style="float:right">Back</button></form><small>2099 &nbsp; / &nbsp; CIRCUIT SERIES</small><h2>FUTURE CANYON RUSH</h2>
@@ -1162,7 +1178,7 @@ onblur=()=>{if(state==='race')pause()}
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='race')pause()})
 onkeydown=e=>{
  if(homeShot){if(e.code==='Escape'||e.code==='Enter')endHome();return}
- if(grid.open||$('catOffer').open)return
+ if(grid.open||$('driverShop').open||$('catOffer').open)return
  if(e.code==='KeyY'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat)repairShell()
  if(e.code==='KeyB'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)bounce()
  if(selected===17&&state==='race'&&['KeyQ','KeyE'].includes(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(!e.repeat)changeBilGear(e.code==='KeyE'?1:-1);return}
@@ -6881,7 +6897,7 @@ let ownedMaps=[]
 function unlockedMap(m){return !m.price||ownedMaps.includes(m.name)}
 function refreshShop(){
  readBalance()
- $('purse').textContent=fmtCoins(balance)+' · +'+winCoins+' per win'
+ $('purse').textContent=fmtCoins(balance)+' · +'+winCoins+' & 1,000 pts per win'
  maps.forEach((m,i)=>{
   const option=trackPicker.options[i]||trackPicker.appendChild(new Option())
   option.value=m.length
@@ -6912,31 +6928,67 @@ buyMap.onclick=()=>{
  updateCoinCounters();refreshShop()
  $('trackNote').textContent=m.name+' unlocked · '+fmtCoins(balance)+' left'
 }
-function saveWallet(coins,mapsOwned){
- localStorage.setItem(coinKey,JSON.stringify({coins,mapsOwned}))
+const driverCatalog=[
+ ['Rookie',0,'#9aaabf'],
+ ['American Driver',4000,'#1460cf 40%,white 40% 60%,#ed3648 60%'],
+ ['German Driver',8000,'#141926 33%,#ed3648 33% 66%,#ffd144 66%'],
+ ['Francia Driver',14000,'90deg,#1262cc 33%,white 33% 66%,#ed3648 66%'],
+ ['Italian Driver',18000,'90deg,#14ae78 33%,white 33% 66%,#ed3648 66%'],
+ ['Drag American Driver',20000,'130deg,#f74124 35%,#ffc439 35% 50%,#17233d 50%']
+]
+let driverPoints=0,unbankedPts=0,drivers=[0],activeDriver=0
+const pointsText=n=>n.toLocaleString('en-US')+' pts'
+function showDrivers(){
+ readBalance()
+ $('driverTotal').textContent=pointsText(driverPoints)+' · '+driverCatalog[activeDriver][0]
+ $('driverList').innerHTML=driverCatalog.map(([name,cost,paint],i)=>{
+  const owned=drivers.includes(i),active=i===activeDriver,short=cost-driverPoints
+  return '<article class="'+(active?'active':'')+'"><i style="background:linear-gradient('+ (i?paint:paint+','+paint) +')"></i><div>'+name+'<small>'+(owned?(active?'Current driver':'Owned'):pointsText(cost))+'</small></div><button data-pick="'+i+'" '+(active||(!owned&&short>0)?'disabled':'')+'>'+(active?'Selected':owned?'Select':short>0?'Locked':'Buy & use')+'</button></article>'
+ }).join('')
+}
+$('openDrivers').onclick=()=>{showDrivers();$('driverShop').showModal()}
+$('closeDrivers').onclick=()=>$('driverShop').close()
+$('driverList').onclick=e=>{
+ const i=Number(e.target.dataset.pick)
+ if(!driverCatalog[i])return
+ readBalance()
+ const cost=drivers.includes(i)?0:driverCatalog[i][1]
+ if(driverPoints<cost||activeDriver===i)return showDrivers()
+ try{saveWallet(balance,ownedMaps,driverPoints-cost,cost?[...drivers,i]:drivers,i)}
+ catch{$('driverTotal').textContent='Could not save driver. No points spent.';return}
+ updateCoinCounters();showDrivers()
+}
+function saveWallet(coins,mapsOwned,points=driverPoints,roster=drivers,driver=activeDriver){
+ localStorage.setItem(coinKey,JSON.stringify({coins,mapsOwned,points,roster,driver}))
+ driverPoints=points;drivers=roster;activeDriver=driver;unbankedPts=unsavedCoins=0
  balance=coins;ownedMaps=mapsOwned
 }
 let balance=0,unsavedCoins=0
 function readBalance(){
  try{
   const wallet=JSON.parse(localStorage.getItem(coinKey))
+  driverPoints=(Number.isSafeInteger(wallet?.points)&&wallet.points>=0?wallet.points:0)+unbankedPts
+  drivers=[0,...driverCatalog.map((_,i)=>i).filter(i=>i&&Array.isArray(wallet?.roster)&&wallet.roster.includes(i))]
+  activeDriver=drivers.includes(wallet?.driver)?wallet.driver:0
   const saved=wallet?.coins??Number(localStorage.getItem('speed.drag.coins.v1'))
   if(Number.isSafeInteger(saved)&&saved>=0)balance=saved+unsavedCoins
   ownedMaps=Array.isArray(wallet?.mapsOwned)?wallet.mapsOwned:[]
  }catch{}
  return balance
 }
-function creditCoins(amount){
- balance=readBalance()+amount
- try{saveWallet(balance,ownedMaps);unsavedCoins=0}catch{unsavedCoins+=amount}
+function creditCoins(amount,points=0){
+ balance=readBalance()+amount;driverPoints+=points
+ try{saveWallet(balance,ownedMaps);unsavedCoins=0}catch{unsavedCoins+=amount;unbankedPts+=points}
  updateCoinCounters()
 }
 function updateCoinCounters(){
  const label=readBalance().toLocaleString('en-US')+' coins'
+ $('garagePts').textContent=pointsText(driverPoints)
+ $('raceDriver').textContent=driverCatalog[activeDriver][0]+' · '+pointsText(driverPoints)
  $('garageCoins').textContent=$('raceCoins').textContent=label
 }
 updateCoinCounters()
-window.addEventListener('storage',e=>{if(e.key===coinKey){updateCoinCounters();if(grid.open)refreshShop()}})
+window.addEventListener('storage',e=>{if(e.key===coinKey){updateCoinCounters();if(grid.open)refreshShop();if($('driverShop').open)showDrivers()}})
 function matchVisible(){return state==='race'&&strip?.intro>0}
 $('skipMatch').onclick=()=>{if(matchVisible()){strip.intro=0;$('faceoff').hidden=true;document.activeElement?.blur()}}
 $('stripBtn').onclick=()=>{
@@ -6951,8 +7003,8 @@ function launchStrip(){
  resetFlight()
  const cpu=+$('stripCPU').value,level=$('stripLevel').selectedIndex
  strip={cpu,level,intro:3.4,L:map.length,course:map.name==='Classic'?'Classic 5 km':map.name,zone:map.zone,z:0,speed:0,name:models[cpu].name,me:0,them:0}
- $('matchCourse').textContent=strip.course.toUpperCase()+'  /  +'+winCoins+' COINS TO WIN'
- $('matchPlayer').textContent=models[selected].name
+ $('matchCourse').textContent=strip.course.toUpperCase()+'  /  +'+winCoins+' COINS + 1,000 PTS'
+ $('matchDriver').textContent='YOU · '+driverCatalog[activeDriver][0];$('matchPlayer').textContent=models[selected].name
  $('matchRival').textContent=strip.name
  document.activeElement?.blur();audioStart();resetView();autoOff();seatView(false)
  rush=null;cupMode=false;duel=true;track=courses[map.zone??0];document.body.style.background=track.sky;cars=[];rivals=[];particles=[]
@@ -6986,12 +7038,12 @@ function stripStep(dt){
  if((r.me&&r.them)||t>=75){
   const won=r.me&&(!r.them||r.me<r.them)
   if(won&&!r.paid){
-   r.paid=true;creditCoins(winCoins)
+   r.paid=true;creditCoins(winCoins,1000)
   }
   mode('pause');state='stripEnd';boost=false;v=0
   $('title').textContent=won?'YOU WIN':r.them?'RIVAL WINS':'TIME UP'
   $('go').textContent='REMATCH';$('other').textContent='CHANGE CARS'
-  $('stats').textContent=(won?'+'+winCoins+' coins · ':'')+readBalance()+' coins total · '+strip.course+' · '+$('stripLevel').value+' rival'
+  $('stats').textContent=(won?'+'+winCoins+' coins · +1,000 pts · ':'')+readBalance()+' coins total · '+strip.course+' · '+$('stripLevel').value+' rival'
  }
  if(state!=='race'){
   const time=a=>a?a.toFixed(3)+' s':'DNF'
