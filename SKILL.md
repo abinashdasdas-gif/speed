@@ -1,6 +1,6 @@
 ---
 name: speed-webgl
-description: Use for SPEED racing game changes, especially vehicle meshes, clearcoat paint, HDRI lighting, audio, mobile controls, gameplay and WebGL performance testing.
+description: Use for SPEED racing game changes, especially vehicle meshes, clearcoat paint, HDRI lighting, color grading, ambient occlusion, audio, mobile controls, gameplay and WebGL performance testing.
 ---
 
 # SPEED racing game
@@ -11,6 +11,19 @@ Locate outputs/Speed.html and check whether work/publish/index.html matches befo
 
 Inspect vehicleMesh, finishPanels and litPanel. Use paintPanels only for bodywork and reset it after each section. Check glassPaint for windows. Keep brake lights and wheel details separate. Smooth shared normals only across shallow creases.
 Use linear radiance for the HDR environment. Decode RGBM before lighting, distinguish diffuse irradiance from specular reflection, attenuate base paint under the dielectric coat using Fresnel and compress highlights before display. Keep texture units distinct and restore active texture zero. Check dark, white and saturated cars in both camera directions. Retain offline operation and WebGL 1 compatibility.
+
+## Color grading
+
+- Trace the color space of each pass first. Balance exposure and white balance in linear light before tone mapping. Apply a subtle contrast curve and adjust saturation around luminance. Encode for display once.
+- Check both screenProgram paths, including onlyGlow, and the direct render path when post-processing is disabled. Apply the final grade once per frame. Keep HUD colors, depth data and reflection captures outside the display grade.
+- Compare the same camera and weather with the grade enabled and bypassed. Check for clipped highlights on the white Miata, lost details in black paint, and shifts in red brake lights or green Bilson stripes. Repeat with bloom on and off.
+
+## Ambient occlusion
+
+- Inspect part.ao and rawAO before adding shading. Preserve per-vertex values through mesh splits and wheel animation. Treat missing samples as fully lit. Check whether vertex colors already include occlusion before multiplying again.
+- For procedural cars, use short, smooth contact gradients inside wheel arches, grille recesses and panel seams. Apply occlusion to indirect diffuse light. Preserve direct light, emissive lamps and clearcoat reflections. Keep tire contact shadows aligned with the ground during suspension travel and wheelies.
+- Prefer baked or analytic occlusion on mobile. If adding screen-space occlusion, verify depth availability, reject sky and large depth discontinuities, and use a depth-aware blur. Provide a fallback for WebGL 1 devices without depth textures.
+- Inspect moving wheels, the Miata pop-ups and the studio floor from both camera directions. Compare before and after at the same exposure. Check for dark outlines, flicker and doubled contact shadows. Measure frame time on mobile before enabling an extra pass.
 
 ## Gameplay
 
