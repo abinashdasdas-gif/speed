@@ -6264,7 +6264,7 @@ vec3 addBloom(vec3 base){
 uniform vec4 params;
 uniform vec3 sun;
 uniform vec4 plume;
-uniform vec2 exhaust;
+uniform vec4 heatPorts,heatFlow;
 uniform float strength,wetScene,rainSpeed;
 float hash3(vec3 p){
  p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);
@@ -6279,13 +6279,26 @@ void main(){
  if(onlyGlow>.5){gl_FragColor=vec4(finishFrame(texture2D(scene,uv).rgb),1.);return;}
  vec2 p=uv;
  float time=params.x,aspect=params.y;
- vec2 delta=(p-exhaust)*vec2(aspect,1.);
- float hot=exp(-dot(delta,delta)*92.)*params.w;
- hot+=params.z*.34*(1.-smoothstep(.015,.13,abs(p.y-.52)))*(1.-smoothstep(.07,.42,abs(p.x-.5)));
- if(hot>.006){
-  float wobble=sin(p.y*256.+time*16.+sin(p.x*91.+time*7.))+sin(p.y*151.-time*11.);
-  p+=hot*vec2(.0018*wobble,.0012*sin(p.x*128.+time*14.));
+ // Heat refraction in aspect-correct coordinates. Both outlets share one scene sample.
+ vec2 metric=vec2(aspect,1.);
+ vec2 a=(uv-heatPorts.xy)*metric/heatFlow.x;
+ vec2 b=(uv-heatPorts.zw)*metric/heatFlow.x;
+ vec2 q=dot(a,a)<dot(b,b)?a:b;
+ float travel=q.y+rainSpeed*.46;
+ float width=.21+.16*clamp(travel,0.,1.)+.17*heatFlow.z;
+ vec2 field=vec2(q.x/width,(travel-.14)/(.62+.32*heatFlow.z));
+ float hot=heatFlow.y*(1.-smoothstep(.01,1.,dot(field,field)));
+ float roadHeat=params.z*(1.-smoothstep(.012,.096,abs(p.y-.52)))*(1.-smoothstep(.09,.43,abs(p.x-.5)));
+ if(hot>.001){
+  vec2 drift=q*vec2(5.,7.)-vec2(.4,5.5+3.*rainSpeed)*time;
+  float swirl=noise(vec3(drift,time*3.))-0.5;
+  float fine=noise(vec3(drift*1.91+swirl,time*5.))-0.5;
+  p+=vec2(swirl+.46*fine,fine*.65)*hot*min(.014,heatFlow.x*.096)/metric;
  }
+ if(roadHeat>.001){
+  p+=roadHeat*vec2(.0007*sin(uv.y*470.+time*7.),.0018*sin(uv.x*125.+time*5.+sin(uv.y*340.-time*8.)))/metric;
+ }
+ p=clamp(p,vec2(.001),vec2(.999));
  if(wetScene>.01){
    // Sparse moving, edge-weighted refraction on the camera lens.
    vec2 grid=p*vec2(aspect,1.)*12.;
@@ -6345,7 +6358,7 @@ function locations(program,names){
  return out
 }
 const shU=locations(depthProgram,'bendParams grade focus direction span')
-const postU=locations(screenProgram,'scene params sun plume exhaust strength wetScene rainSpeed haloTex bloomPower onlyGlow')
+const postU=locations(screenProgram,'scene params sun plume heatPorts heatFlow strength wetScene rainSpeed haloTex bloomPower onlyGlow')
 const worldU=locations(prog,'sunDir nearFocus farFocus atlas shadowTexel waveMap waterTime trailShift trailOpacity wetness planarPass planarOn planarMap planarScreen decalOn decalIndex lampInfo heroShadow bodyBounce showroom cinema coastScene')
 const shadowSize=innerWidth<760?512:1024
 function fxTexture(unit,width,height,filter){
@@ -6570,6 +6583,7 @@ function drawBloom(){
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h)
  gl.bindTexture(gl.TEXTURE_2D,haloOK?halos[0]:planarDummy);gl.activeTexture(gl.TEXTURE0)
 }
+let heatLoad=0,heatCar=-1
 function composite(dt,X,camX,camY,f,pitch,dist,glowOnly=false){
  let active=state==='race'
  if(!active||t<lastTime)smoke=0
@@ -6593,14 +6607,31 @@ function composite(dt,X,camX,camY,f,pitch,dist,glowOnly=false){
  gl.useProgram(screenProgram)
  gl.uniform1i(postU.haloTex,6);gl.uniform1f(postU.bloomPower,glow&&haloOK?(studioActive?.52:.61):0)
  gl.uniform1f(postU.onlyGlow,glowOnly?1:0)
+ const jetHeat=selected===12
+ const canHeat=active&&!glowOnly&&!electricDrive()&&!countdown
+ if(!canHeat||heatCar!==selected)heatLoad=0
+ heatCar=selected
+ const heatTarget=canHeat?Math.min(1.42,.12+.39*manifold+.22*Math.min(1,rpm/powerSounds[selected][2])+(revving()||burning()?.42:0)+(boost?.48:0)+(jetHeat?.48*jetSpool:0)+jeskoFire*2):0
+ heatLoad+=(heatTarget-heatLoad)*(1-Math.exp(-dt*(heatTarget>heatLoad?10:3.2)))
+ const [port,high,back]=models[selected].pipe
+ const yaw=steerYaw(),sinY=Math.sin(yaw),cosY=Math.cos(yaw)
+ const portUV=side=>{
+  const dx=X-camX+1.08*(side*port*cosY+back*sinY)
+  const dz=dist+1.08*(back*cosY-side*port*sinY),dy=high*1.08+hopOffset+lift+flightHeight-camY
+  const scale=.5*f/Math.max(.2,dz*Math.cos(pitch)-dy*Math.sin(pitch))
+  return [.5+dx*scale*h/w,.5+(dy*Math.cos(pitch)+dz*Math.sin(pitch))*scale,scale]
+ }
+ const left=portUV(selected===21||selected===23?1:-1),right=portUV(selected===24?-1:1)
+ gl.uniform4f(postU.heatPorts,left[0],left[1],right[0],right[1])
+ gl.uniform4f(postU.heatFlow,Math.max(.02,Math.min(.45,left[2])),heatLoad*(wetMode?.72:1),jetHeat?1:0,0)
  let dz=dist-2.12,dy=.47-camY,k=.5*f/(dz*Math.cos(pitch)-dy*Math.sin(pitch))
  let u=.5+(X-camX-2.12*Math.sin(steerYaw()))*k*h/w,y=.5+(dy*Math.cos(pitch)+dz*Math.sin(pitch))*k
  gl.uniform1i(postU.scene,3)
- gl.uniform4f(postU.params,t,w/h,wetMode?0:landscapeIndex===0?Math.min(v/55,1):0,wetMode?(cockpit?0:.05+rainRig.heat*.32+(boost?.28:0)):boost?.95:.17)
+ gl.uniform4f(postU.params,t,w/h,wetMode||rush?.alpine?0:(strip?.zone===1||landscapeIndex===0?1:.36)*Math.min(Math.abs(v)/55,1),0)
   gl.uniform1f(postU.wetScene,wetMode?1:0);gl.uniform1f(postU.rainSpeed,Math.min(1,Math.abs(v)/105))
  gl.uniform3f(postU.sun,...(coastActive?[.24,.60,.45]:wetMode?[.5,.75,0]:[[.74,.66,1],[.28,.69,.88],[.72,.74,0]][landscapeIndex]))
  gl.uniform4f(postU.plume,u,y,k,1.6+v*.027)
- gl.uniform2f(postU.exhaust,u,y-.38*k);gl.uniform1f(postU.strength,wetMode?0:smoke)
+ gl.uniform1f(postU.strength,wetMode?0:smoke)
  gl.drawArrays(gl.TRIANGLES,0,3)
  if(glow){gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,planarDummy);gl.activeTexture(gl.TEXTURE0)}
  gl.enable(gl.DEPTH_TEST);restoreLayout()

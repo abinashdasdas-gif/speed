@@ -1,6 +1,6 @@
 ---
 name: speed-webgl
-description: Use for SPEED racing game changes, especially vehicle meshes, clearcoat paint, HDRI lighting, color grading, ambient occlusion, audio, mobile controls, gameplay and WebGL performance testing.
+description: Use for SPEED racing game changes, especially vehicle meshes, clearcoat paint, HDRI lighting, color grading, ambient occlusion, heat haze distortion, audio, mobile controls, gameplay and WebGL performance testing.
 ---
 
 # SPEED racing game
@@ -11,6 +11,12 @@ Locate outputs/Speed.html and check whether work/publish/index.html matches befo
 
 Inspect vehicleMesh, finishPanels and litPanel. Use paintPanels only for bodywork and reset it after each section. Check glassPaint for windows. Keep brake lights and wheel details separate. Smooth shared normals only across shallow creases.
 Use linear radiance for the HDR environment. Decode RGBM before lighting, distinguish diffuse irradiance from specular reflection, attenuate base paint under the dielectric coat using Fresnel and compress highlights before display. Keep texture units distinct and restore active texture zero. Check dark, white and saturated cars in both camera directions. Retain offline operation and WebGL 1 compatibility.
+
+## Heat haze distortion
+
+- Use the existing screenProgram scene texture before bloom and color grading. Offset sampling coordinates in aspect-correct units and clamp at the viewport edges. Keep the HUD and touch controls outside this pass.
+- Project each model's exhaust outlets through the chase camera. Account for steering, vehicle scale, suspension lift, single outlets and twin jets. Drive turbulence from RPM, throttle, boost and overrun with a fast rise and gradual cooldown. Reset on car changes. Keep exhaust heat off in electric mode, the garage, alternate cameras and reduced motion.
+- Limit noise calculations to the plume. Keep road shimmer near the horizon on dry roads, strongest in the desert. Check stationary revs, lift-off, boost, rain and mobile portrait. Watch for warped taillights, screen-edge streaking and frame time regressions.
 
 ## Color grading
 
