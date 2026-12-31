@@ -238,6 +238,35 @@ body:has(#faceoff:not([hidden])) :is(#hud,#signal,button:not(#skipMatch),#touch,
 #driverTotal,#driverList article.active small{color:#79f3da}
 </style>
 <dialog id="driverShop" aria-labelledby="driverTitle"><button id="closeDrivers">Done</button><h2 id="driverTitle">DRIVER STORE</h2><strong id="driverTotal" role="status"></strong><p>Earn 1,000 points per drag win. Buy a driver once, then switch for free.</p><div id="driverList"></div></dialog>
+<style>
+#menu:not(.result) :is(#intro,#engine,#info){display:none!important}
+#menu.result #moreEvents{display:none}
+#menu:not(.result) #title{color:#fff9e6;text-shadow:0 4px #e33253,0 8px 24px #030912aa}
+#menu:not(.result) #quickRace{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px auto 0;width:min(560px,96%);padding:6px;background:#080f1de6;border:1px solid #ffffff26;border-radius:15px;box-shadow:0 8px 24px #02061044}
+#menu:not(.result) #quickRace button,#moreEvents,#menu:not(.result) #quickRace #go{margin:0;padding:0 4px;min-height:42px;font:italic 900 13px Arial;box-shadow:none;border:0;border-radius:9px;background:#233149;color:white}
+#menu:not(.result) #quickRace #go{background:#ffdc66;color:#131c30}
+#menu:not(.result) #quickRace #stripBtn{background:#79f3da;color:#081a26}
+#menu:not(.result) #quickRace button:hover,.racePanel button:hover{filter:brightness(1.25)}
+.racePanel{box-sizing:border-box;width:min(460px,94vw);max-height:90dvh;overflow:auto;padding:20px;background:linear-gradient(135deg,#192b42,#091323);border:1px solid #466078;border-radius:20px;color:white;text-align:left;font:700 14px Arial}
+.racePanel::backdrop{background:#030916aa}
+.racePanel h2{font:italic 900 25px Arial;margin:4px 0 20px}
+.racePanel h3{font:800 11px Arial;letter-spacing:2px;color:#86e9df;margin:18px 0 9px}
+.racePanel .tiles,.racePanel #menuSettings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.racePanel button{margin:0;font:700 13px Arial;color:#eff6ff;background:#22334a;padding:9px 6px;min-height:43px;border:1px solid #ffffff21;border-radius:10px;position:static}
+.racePanel button[hidden]{display:none!important}
+.racePanel button[aria-pressed=true]{color:#9affed;border-color:#479e97;background:#184046}
+.racePanel .closePanel{float:right;padding:6px 14px;min-height:34px}
+#eventPanel #cup{grid-column:1/-1;color:#ffde79}
+@media(max-width:620px),(max-height:550px){
+ #menu:not(.result) #quickRace{grid-template-columns:1fr 1fr;width:min(310px,94%);margin:4px auto;gap:5px}
+ #menu:not(.result) #quickRace :is(button,#go){font-size:11px;min-height:36px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #menu:not(.result) #quickRace{grid-template-columns:1fr;width:85%}
+}
+</style>
+<dialog id="eventPanel" class="racePanel"><button class="closePanel">Back</button><h2>MORE MODES</h2><h3>RACING</h3><div class="tiles" id="eventsList"></div><h3>STUNTS &amp; LAB</h3><div class="tiles" id="stuntList"></div><h3>DAILY RUN</h3><div style="color:#c1d3e6;line-height:1.5">Finish 3 km in 60 seconds. Near misses and brake-drifts refill NOS. Speeding near police starts a chase.</div></dialog>
+<dialog id="optionsPanel" class="racePanel"><button class="closePanel">Done</button><h2>SETTINGS</h2><h3>DISPLAY</h3><div class="tiles" id="displayList"></div><h3>CAR &amp; ROAD</h3></dialog>
 <dialog id="catOffer" aria-labelledby="catTitle"><strong id="catTitle">HELLCAT REDEYE</strong><p>Race me to the 3 km finish?<br>Beat me for <b style="color:#ffcf60">25,000 coins</b>.</p><button id="catYes">Accept</button><button id="catNo">Decline</button></dialog><button id="fixShell" hidden style="position:fixed;right:3%;top:42%;z-index:9;background:#ffcd58;color:#171922;font-weight:900;padding:11px;border-radius:10px">Repair · Y</button><button id="touchDrive" hidden></button><div id="reward" role="status" hidden></div><div id="hud" hidden><small id="cupHud" hidden></small><div id="speed"></div><small id="standing"></small><small id="clock"></small><small class="coinTotal" id="raceCoins"></small><small id="raceDriver" style="color:#79f3da"></small><small id="clean"></small><progress id="fuel" aria-label="Nitro" max="1" value="1"></progress><button id="hop" style="padding:8px;background:#192c41;color:#ffeeab;pointer-events:auto;touch-action:manipulation">Bounce · B</button><button id="autoPilot" hidden title="Electric arcade driving assist (T). Steering, accelerator or brake returns manual control. Nitro remains available." aria-pressed="false" style="display:block;margin-top:9px;font:700 11px Arial;padding:9px 12px;background:#122133;border-color:#58deee;color:#9dffff">AUTOPILOT OFF - T</button></div><div id="signal" hidden></div><section id="menu"><small id="caption">SUNSET HIGHWAY &nbsp; / &nbsp; 3 KM</small><h1 id="title">SPEED</h1><button id="go">DAILY RUN</button><button id="other">RACE RIVALS</button><button id="mountainRace">MOUNTAIN RACE</button><button id="hills">OFF-ROAD HILLS</button><button id="riverRally">RIVER RALLY</button><button id="coaster">360° ROLLER COASTER</button><button id="sideRace">SIDEWINDER</button><button id="future">CANYON 2099</button><button id="aeroBtn" title="Inspect car geometry and visualize idealized airflow">AERO LAB</button><button id="stripBtn" style="background:#79f3da;color:#081a26">DRAG STRIP</button><button id="cup">CHAMPIONSHIP</button><button id="home" hidden>MENU</button><div id="info">Beat 60 seconds. Speeding near police starts a chase. Near misses and brake-drifts refill NOS.</div><div id="intro">Three rounds &nbsp; / &nbsp; Highest score wins the cup</div><div id="splits" hidden><span id="s1"></span><span id="s2"></span><span id="s3"></span></div><div id="report"></div><div id="champ"></div><div id="stats"></div><div id="menuSettings" aria-label="Game display and road settings"><button id="finishStyle"></button><button id="ghostToggle">Ghost on</button><button id="bmwLevel" hidden>Exhaust: Ultra</button><button id="bloomSwitch" aria-pressed="true">Bloom: On</button><button id="rimMode" aria-pressed="false" title="M · Bare metal rims and burnout sparks">Rims: Off</button><button id="decalMode" aria-pressed="false" title="Original racing-number decals on painted body panels">Decals: Off</button><button id="suspensionMode" title="Toggle visual per-wheel spring travel and body weight transfer">Suspension: On</button><button id="coastMode" title="Switch between coastal cliffs and original highway">Coast: On</button><button id="weatherMode" aria-pressed="false" title="Toggle rain realism (visual only)">Weather: Dry</button></div><div id="engine">ARCADE PHYSICS</div></section>
 <dialog id="meshCreditsDialog" style="color:#e2edf6;background:#101c28;border:1px solid #8bb7c7;border-radius:16px;max-width:min(620px,90vw);padding:26px;font:14px Arial;line-height:1.6"><form method="dialog"><button style="float:right">Close</button></form>
 <h2>Detailed model credits</h2><p>Fifteen exterior variants from licensed sources: eleven matching or approximate named vehicles and four custom derivatives. Optimized geometry, replacement materials, wheel pivots, sizing and game integration by SPEED. The Urus SE, ThrustSSC and Hellcat Redeye are new original detailed meshes made for SPEED, not exact manufacturer assets. All 18 have HD geometry in the standard showroom and race modes. All brand names refer to unofficial fan vehicles; no manufacturer endorsement.</p>
@@ -1178,7 +1207,7 @@ onblur=()=>{if(state==='race')pause()}
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='race')pause()})
 onkeydown=e=>{
  if(homeShot){if(e.code==='Escape'||e.code==='Enter')endHome();return}
- if(grid.open||$('driverShop').open||$('catOffer').open)return
+ if($('eventPanel').open||$('optionsPanel').open||grid.open||$('driverShop').open||$('catOffer').open)return
  if(e.code==='KeyY'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat)repairShell()
  if(e.code==='KeyB'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)bounce()
  if(selected===17&&state==='race'&&['KeyQ','KeyE'].includes(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(!e.repeat)changeBilGear(e.code==='KeyE'?1:-1);return}
@@ -7110,6 +7139,26 @@ $('speed').textContent=selected===12?speedLabel()+' | TWIN JET':electricDrive()?
  else if(brakeSince!==null&&keys.ArrowDown&&!keys.ArrowUp&&performance.now()-brakeSince>=2000)$('speed').textContent='REV READY · GAS'
  else if(burning())$('speed').textContent=(bareMode()?'RIMS / ':'BURNOUT / ')+Math.round(rpm)+' RPM'
  adjustRaceResolution(dt);if(state==='menu'&&studioMode&&!aeroLab){const key=[selected,bloomOn,brokenShells.has(selected),rimsOnly,rearView,studioInspect,hdMeshes,graphicsQuality,spyder,revMode,bilEV,decalsOn,wetMode,coastEnabled,prefs.paint,preview,stripes,innerWidth,innerHeight,materialAtlasReady,materialTileSize,nativeAtlasLoaded,nativeTextureTile,photostudio!==proceduralRadiance,!!importedAssets[selected]].join(':');const idle=revealAge>3&&now-foldStart>950&&Math.abs(bodyLean)+Math.abs(bodyPitch)<.001;if(idle&&key===lastStudioKey&&now-lastStudioDraw<200){requestAnimationFrame(frame);return}lastStudioKey=key;studioFrameCount++}else lastStudioKey='';lastStudioDraw=now;draw(dt);requestAnimationFrame(frame)}
+function setupRaceMenu(){
+ const quick=document.createElement('div')
+ quick.id='quickRace'
+ $('go').before(quick)
+ quick.innerHTML='<button id="moreEvents">MORE MODES</button>'
+ quick.prepend($('go'),$('other'),$('stripBtn'))
+ $('eventsList').append($('cup'),$('mountainRace'),$('riverRally'),$('hills'),$('future'))
+ $('stuntList').append($('coaster'),$('sideRace'),$('aeroBtn'))
+ $('sound').insertAdjacentHTML('afterend','<button id="openOptions">Settings</button>')
+ $('displayList').append($('graphicsQuality'),$('meshToggle'),$('studioMode'),$('modelCredits'))
+ $('optionsPanel').append($('menuSettings'))
+ for(const [button,id] of [['moreEvents','eventPanel'],['openOptions','optionsPanel']]){
+  const panel=$(id)
+  $(button).onclick=()=>panel.showModal()
+  panel.addEventListener('click',e=>{
+   if(e.target.closest('button')&&(id==='eventPanel'||e.target.closest('.closePanel,#modelCredits')))panel.close()
+  },true)
+ }
+}
+setupRaceMenu()
 requestAnimationFrame(frame)
 if(typeof window!=='undefined')window.addEventListener('DOMContentLoaded',()=>{loadPhysics();loadNavigation()},{once:true})
 </script><!-- Official jrouwe/JoltPhysics.js browser runtime, gh-pages 02fe302fe6f46560ddacc3d8f723ff6f30f8c48f.
