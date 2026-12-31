@@ -1,6 +1,6 @@
 ---
 name: speed-webgl
-description: Use for SPEED racing game changes, especially vehicle meshes, clearcoat paint, HDRI lighting, color grading, ambient occlusion, heat haze distortion, audio, mobile controls, gameplay and WebGL performance testing.
+description: Use for SPEED racing game changes, especially vehicle meshes, clearcoat paint, HDRI lighting, color grading, ambient occlusion, heat haze distortion, planar reflections, audio, mobile controls, gameplay and WebGL performance testing.
 ---
 
 # SPEED racing game
@@ -11,6 +11,13 @@ Locate outputs/Speed.html and check whether work/publish/index.html matches befo
 
 Inspect vehicleMesh, finishPanels and litPanel. Use paintPanels only for bodywork and reset it after each section. Check glassPaint for windows. Keep brake lights and wheel details separate. Smooth shared normals only across shallow creases.
 Use linear radiance for the HDR environment. Decode RGBM before lighting, distinguish diffuse irradiance from specular reflection, attenuate base paint under the dielectric coat using Fresnel and compress highlights before display. Keep texture units distinct and restore active texture zero. Check dark, white and saturated cars in both camera directions. Retain offline operation and WebGL 1 compatibility.
+
+## Planar reflections
+
+- Use planarRoad for wet asphalt, the studio and the Drift Arena pad. Tag the receiving asphalt with materialOffset 2, then reset the offset. Mirror above-plane geometry about y = 0. Exclude the floor and below-plane fragments from the reflection pass.
+- Bind planarDummy on unit 6 while writing planarTex. Check framebuffer completeness, restore the viewport and vertex attributes, and bind the reflection for the main pass before bloom reuses the texture unit. Keep the scaled target capped at 960 pixels on the longest edge.
+- Project with gl_FragCoord divided by planarScreen. Keep roughness and puddles fixed in arena coordinates through turns. Blend by alpha, grazing angle, surface wetness and distance. Fade out on grades and keep a fallback when the framebuffer is unavailable.
+- Test dry and wet drifts, mobile resize, studio, cockpit and track transitions. Check WebGL errors and frame time. Screen-space sparks and HUD elements are composited after the reflection pass.
 
 ## Heat haze distortion
 

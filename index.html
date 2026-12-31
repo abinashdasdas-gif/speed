@@ -1444,7 +1444,7 @@ function arenaWorld(a){
  const c=Math.cos(a.yaw),s=Math.sin(a.yaw)
  const place=(X,Z,angle=0)=>origin((X-a.x)*c-(Z-a.z)*s,(Z-a.z)*c+(X-a.x)*s,angle-a.yaw)
  place(0,0);materialOffset=0
- slab(0,-.025,0,200,200,0x333b46)
+ materialOffset=2;slab(0,-.025,0,200,200,0x333b46);materialOffset=0
  for(let j=-6;j<=6;j++){
   slab(j*10,-.019,0,.029,127,0x222936);slab(0,-.018,j*10,127,.03,0x222936)
  }
@@ -2234,7 +2234,7 @@ const gradientSprites=new Map();
  if(drifting()&&v>6&&!burning()&&!countdown&&lift+hopOffset+flightHeight<.08){
   const [, ,trackWidth,axle]=studioContact(selected)
   const slip=Math.min(1,Math.abs(yaw)*1.6+.28)
-  const rate=prefs.reduced?10:w<700?28:42
+  const sparks=bareMode(),rate=prefs.reduced?10:sparks?(w<700?55:85):w<700?28:42
   driftMist+=dt*rate
   while(driftMist>=1){
    driftMist--
@@ -2242,7 +2242,8 @@ const gradientSprites=new Map();
     const delay=driftMist/rate,angle=yaw-(arena?lateral*1.58*delay:0)
     const dx=side*trackWidth*Math.cos(angle)+axle*Math.sin(angle)
     const pz=axle*Math.cos(angle)-side*trackWidth*Math.sin(angle)-delay*v
-    particles.push({drift:true,side,age:delay,life:.82+Math.random()*.36,
+    particles.push({drift:true,rimSpark:sparks,side,age:delay,life:sparks?.19+Math.random()*.17:.82+Math.random()*.36,
+     kick:sparks?1+Math.random()*3:0,
      X:arena?arena.x+dx*ca+pz*sa:X+dx,Z:arena?arena.z+pz*ca-dx*sa:d+pz,
      size:.34+Math.random()*.12,spread:side*(.8+Math.random()),rise:.85+Math.random()*.8,
      density:(prefs.reduced?.21:.43)*slip})
@@ -2258,6 +2259,24 @@ const gradientSprites=new Map();
   const z=dz*ca+dx*sa
   if(z>-.4||z<1.85-dist)return false
   const [a,b,k]=project((arena?X:0)+dx*ca-dz*sa+p.spread*age,.16+p.rise*age,z)
+  if(p.rimSpark){
+   if(!bareMode())return false
+   const xx=(arena?X:0)+dx*ca-dz*sa+p.spread*age*2
+   const yy=.07+Math.abs(age*(p.kick-8*age))
+   const [sx,sy,scale]=project(xx,yy,z)
+   const [tx,ty]=project(xx+p.spread*.027,yy+.014*(p.kick-16*age),z-.12-.006*v)
+   pen.save();pen.globalCompositeOperation='lighter'
+   pen.globalAlpha=(1-age/p.life)*Math.min(1,(dist+z-1.85)/1.2)
+   pen.strokeStyle=age<.065?'#fff2af':'#ff8c22';pen.lineWidth=Math.max(1,scale*.015)
+   pen.beginPath();pen.moveTo(sx,sy);pen.lineTo(tx,ty);pen.stroke()
+   const radius=Math.min(14,scale*.084)
+   pen.drawImage(gradientSprite('#ffa21a','#ff720000'),sx-radius,sy-radius,radius*2,radius*2)
+   if(!prefs.reduced&&p.kick>3.4&&age<.095){
+    pen.fillStyle='#fffbd3';pen.fillRect(sx-4,sy-.65,8,1.3);pen.fillRect(sx-.65,sy-4,1.3,8)
+   }
+   pen.restore();return true
+  }
+  if(bareMode())return false
   const r=k*(p.size+age*2.35)
   if(k>0&&r<h*.65){
    pen.globalAlpha=p.density*(1-age/p.life)*Math.min(1,(dist+z-1.85)/1.6)
@@ -2606,6 +2625,7 @@ vec3 studioRadiance(vec3 dir,float mip){
 uniform float reflectionOn,wetness,planarPass,planarOn;
  uniform sampler2D planarMap;
  uniform vec2 planarScreen;
+uniform vec4 arenaPlane;
  uniform sampler2D decalMap;
  uniform sampler2D detailAtlas;
  uniform float detailActive;
@@ -2801,7 +2821,22 @@ vec2 bumpGradient(vec2 uv){
   float cone=1.-smoothstep(.22*w,w,abs(abs(p.x)-.72));
   c+=vec3(.36,.405,.43)*headPower*reach*cone*heroShadow.z;
  }
- if(wetness>.01&&groundUV.z>.5&&groundUV.z<1.5){
+ // Transform the asphalt into arena coordinates so the surface stays fixed as the camera turns.
+ if(dot(arenaPlane.zw,arenaPlane.zw)>.5&&groundUV.z>.5&&groundUV.z<1.5){
+  vec2 tile=arenaPlane.xy+mat2(arenaPlane.z,-arenaPlane.w,arenaPlane.w,arenaPlane.z)*groundUV.xy;
+  vec2 grit=texture2D(relief,tile*.092).rg-.5;
+  float pools=smoothstep(-.15,.23,grit.x);
+  float grazing=pow(1.-clamp(abs(normalize(coatV).y),0.,1.),3.);
+  c*=1.+.15*grit.y-.27*wetness;
+  if(planarOn>.5){
+   vec2 st=gl_FragCoord.xy/planarScreen;
+   vec2 pixel=vec2(0.,.0055-.0035*wetness);
+   vec2 uvR=clamp(st+grit*.004,vec2(.007),vec2(.993));
+   vec4 image=texture2D(planarMap,uvR)*.5+.25*(texture2D(planarMap,uvR-pixel)+texture2D(planarMap,uvR+pixel));
+   float blend=(.095+.12*grazing+wetness*(.23+.24*pools))*(1.-smoothstep(38.,87.,length(coatV)));
+   c=c*(1.-blend*image.a)+image.rgb*blend;
+  }
+ }else if(wetness>.01&&groundUV.z>.5&&groundUV.z<1.5){
    vec2 tex=(groundUV.xy+vec2(0.,motion.x))*.11;
    float puddle=smoothstep(.32,.72,texture2D(relief,tex).r+.16*sin(tex.y*5.+tex.x));
    vec3 V=normalize(coatV);
@@ -6499,7 +6534,7 @@ function locations(program,names){
 }
 const shU=locations(depthProgram,'bendParams grade focus direction span')
 const postU=locations(screenProgram,'scene params sun plume heatPorts heatFlow strength wetScene rainSpeed haloTex bloomPower onlyGlow')
-const worldU=locations(prog,'sunDir nearFocus farFocus atlas shadowTexel waveMap waterTime trailShift trailOpacity wetness planarPass planarOn planarMap planarScreen decalOn decalIndex lampInfo heroShadow bodyBounce showroom cinema coastScene')
+const worldU=locations(prog,'sunDir nearFocus farFocus atlas shadowTexel waveMap waterTime trailShift trailOpacity wetness planarPass planarOn planarMap planarScreen arenaPlane decalOn decalIndex lampInfo heroShadow bodyBounce showroom cinema coastScene')
 const shadowSize=innerWidth<760?512:1024
 function fxTexture(unit,width,height,filter){
  const texture=gl.createTexture()
@@ -7438,7 +7473,10 @@ function aeroChamber(){
  cascades(show,X)
  gl.uniform3f(tint,...(studioActive?[.98,.99,1]:coastActive?[.81,.92,1.03]:wetMode?[.76,.88,1]:[[1,.98,.98],[1,.82,.95],[.49,.6,1]][landscapeIndex]))
   // Flat/local road only. Inversion and airborne scenes use the existing cube fallback.
-  planarRoad((studioActive||wetMode)&&!aeroLab&&!here&&flightHeight<.15&&!rideHeight&&!rush?.flight,f)
+  const pad=rush?.arena
+  if(pad)gl.uniform4f(worldU.arenaPlane,pad.x,pad.z,Math.cos(pad.yaw),Math.sin(pad.yaw))
+  else gl.uniform4f(worldU.arenaPlane,0,0,0,0)
+  planarRoad((studioActive||wetMode||!!pad)&&!aeroLab&&!here&&flightHeight<.15&&!rideHeight&&!rush?.flight,f)
   gl.drawArrays(gl.TRIANGLES,0,count/6)
  if(coatSize){
   gl.uniform3f(lightLoc,sunX,.57,sunZ);gl.uniform1f(scaleLoc,h*f*.5)
