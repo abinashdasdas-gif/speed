@@ -1925,16 +1925,24 @@ function jeskoExhaust(dt){
   jeskoFire=jeskoDelay=0;jeskoGas=false;return
  }
  const rev=revving(),gas=rev||!!throttleHeld()
- jeskoFire=Math.max(0,jeskoFire-dt)
- jeskoDelay=Math.max(0,jeskoDelay-dt)
- if((jeskoGas&&!gas)||(rev&&rpm>4300&&!jeskoDelay)){
-  jeskoFire=.155;jeskoDelay=.29+Math.random()*.105
+ const rapid=rev&&rpm>4300
+ jeskoFire=Math.max(0,jeskoFire-dt*(rapid?2.35:1))
+ // Carry timing error forward so the limiter cadence stays steady across frame rates.
+ jeskoDelay=rapid?Math.max(-.05,jeskoDelay-dt):0
+ if(rapid&&jeskoDelay<=0){
+  jeskoDelay+=.063+Math.random()*.014
+  jeskoFire=.12+Math.random()*.035
+  if(enabled&&engineLevel){
+   burst(2350+Math.random()*850,420,.032,1.12*engineLevel)
+   burst(390+Math.random()*110,86,.066,1.65*engineLevel)
+  }
+ }else if(jeskoGas&&!gas){
+  jeskoFire=.155
   if(enabled&&engineLevel){
    burst(2160,325,.072,1.35*engineLevel)
    burst(380,68,.172,2.1*engineLevel)
   }
  }
- if(!rev)jeskoDelay=0
  jeskoGas=gas
 }
 function mix(dt){
