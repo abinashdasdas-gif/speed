@@ -2177,6 +2177,7 @@ function impact(){
 }
 const gradientSprites=new Map();
  function gradientSprite(color,edge){const key=color+'|'+edge;if(gradientSprites.has(key))return gradientSprites.get(key);const tile=document.createElement('canvas');tile.width=tile.height=64;const g=tile.getContext('2d'),grad=g.createRadialGradient(32,32,0,32,32,32);grad.addColorStop(0,color);grad.addColorStop(1,edge);g.fillStyle=grad;g.fillRect(0,0,64,64);gradientSprites.set(key,tile);return tile;}
+ let driftMist=0
  function effects(dt,X,dist,f,pitch,camX,camY){
  if(fx.width!==w||fx.height!==h){fx.width=w;fx.height=h}
  pen.clearRect(0,0,w,h)
@@ -2228,7 +2229,42 @@ const gradientSprites=new Map();
    for(const side of [-1,1])particles.push({X:X+side*.98,Y:.13,Z:-1.67,age:0,life:.76+Math.random()*.43,vx:side*(.55+Math.random()),vy:.58+Math.random()*.75,vz:-.6-Math.random()*1.6,burn:true})
   }
  }
+ // Keep each puff in track space as the chase camera turns through a slide.
+ const arena=rush?.arena,heading=arena?.yaw||0,ca=Math.cos(heading),sa=Math.sin(heading)
+ if(drifting()&&v>6&&!burning()&&!countdown&&lift+hopOffset+flightHeight<.08){
+  const [, ,trackWidth,axle]=studioContact(selected)
+  const slip=Math.min(1,Math.abs(yaw)*1.6+.28)
+  const rate=prefs.reduced?10:w<700?28:42
+  driftMist+=dt*rate
+  while(driftMist>=1){
+   driftMist--
+   for(const side of [-1,1]){
+    const delay=driftMist/rate,angle=yaw-(arena?lateral*1.58*delay:0)
+    const dx=side*trackWidth*Math.cos(angle)+axle*Math.sin(angle)
+    const pz=axle*Math.cos(angle)-side*trackWidth*Math.sin(angle)-delay*v
+    particles.push({drift:true,side,age:delay,life:.82+Math.random()*.36,
+     X:arena?arena.x+dx*ca+pz*sa:X+dx,Z:arena?arena.z+pz*ca-dx*sa:d+pz,
+     size:.34+Math.random()*.12,spread:side*(.8+Math.random()),rise:.85+Math.random()*.8,
+     density:(prefs.reduced?.21:.43)*slip})
+   }
+  }
+ }else driftMist=0
  particles=particles.filter(p=>{
+ if(p.drift){
+  const age=p.age
+  p.age+=dt
+  if(age>=p.life)return false
+  const dx=p.X-(arena?.x||0),dz=p.Z-(arena?.z??d)
+  const z=dz*ca+dx*sa
+  if(z>-.4||z<1.85-dist)return false
+  const [a,b,k]=project((arena?X:0)+dx*ca-dz*sa+p.spread*age,.16+p.rise*age,z)
+  const r=k*(p.size+age*2.35)
+  if(k>0&&r<h*.65){
+   pen.globalAlpha=p.density*(1-age/p.life)*Math.min(1,(dist+z-1.85)/1.6)
+   pen.drawImage(gradientSprite('#e6e9ed','#e6e9ed00'),a-r,b-r,2*r,2*r)
+  }
+  return true
+ }
  if(p.burn)p.Z-=v*dt
  p.age+=dt;p.X+=dt*p.vx;p.Y+=p.vy*dt;p.Z+=dt*p.vz
  if(p.shard)p.vy-=dt*18
