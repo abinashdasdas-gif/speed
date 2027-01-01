@@ -851,7 +851,7 @@ function driveRivals(dt){
   a.v+=Math.max(-38*dt,Math.min(15.5*dt,desired-a.v))
   a.z+=a.v*dt
   if(flightHeight<1.8&&!a.cool&&Math.abs(a.z-d)<4.7&&Math.abs(a.x-x)<.405){
-   a.cool=1.15;hits++;impact();flash=.45
+   a.cool=1.15;hits++;impact(a);flash=.45
    if(crashResponse(a)){
     a.z=d+(a.z>=d?4.8:-4.8)
    }else if(a.z>=d){v=Math.max(0,Math.min(v*.76,a.v-2));a.z=d+4.8}
@@ -1949,6 +1949,39 @@ function pad2099(){
 function retry2099(next=false){let {id,format,laps}=rush;launch(next&&!rush.coaster&&!rush.lab&&laps===3&&id<11?id+1:id,format)}
 
 
+let crashBus,crashClip,lastCrash=-1
+// Generate once, independently of the race random stream.
+function makeCrash(audio){
+ const sr=audio.sampleRate,clip=audio.createBuffer(1,Math.ceil(sr*.83),sr),out=clip.getChannelData(0)
+ let seed=71,low=0,mid=0,peak=0
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ for(let i=0;i<out.length;i++){
+  const t=i/sr,n=rand()*2-1
+  low+=.04*(n-low);mid+=.29*(n-mid)
+  const thud=Math.sin(6.283*(43*t+1.9*(1-Math.exp(-48*t))))
+  out[i]=(.68*thud+2.3*low)*Math.exp(-17*t)+(.92*mid+.29*n)*Math.exp(-10*t)
+ }
+ for(let j=0;j<32;j++){
+  const at=Math.floor(sr*(.006+rand()**2*.62)),hz=270+rand()**2*4700
+  const level=(.13+.26*rand())*Math.exp(-at/sr*3)
+  for(let i=at;i<at+sr*.19;i++){
+   const t=(i-at)/sr
+   out[i]+=level*Math.exp(-t*33)*(Math.sin(t*hz*6.283)+.45*Math.sin(t*hz*9.47)+2*(rand()-.5)*Math.exp(-85*t))
+  }
+ }
+ for(const v of out)peak=Math.max(peak,Math.abs(v))
+ for(let i=0;i<out.length;i++)out[i]=Math.tanh(out[i]*2.3/peak)*Math.min(1,i/24,(out.length-i)/256)
+ return clip
+}
+function carCrash(other){
+ if(!enabled||!crashBus||!crashClip||ctx.currentTime-lastCrash<.085)return
+ lastCrash=ctx.currentTime
+ const strength=Math.min(1,Math.abs(v-(other.v??other.speed??0))/45+Math.abs(lateral)*.12)
+ const src=ctx.createBufferSource(),level=ctx.createGain()
+ src.buffer=crashClip;src.playbackRate.value=1.13-.24*strength
+ level.gain.value=.36+.42*strength
+ src.connect(level).connect(crashBus);src.start()
+}
 let enabled=true,gear=0,shift=0,rpm=950,zoom=0,particles=[],voices={},noise,wasBoost=false
 function audioStart(){
  if(!enabled)return
@@ -1958,6 +1991,8 @@ function audioStart(){
  gain=ctx.createGain();gain.gain.value=0
  let limiter=ctx.createDynamicsCompressor()
  gain.connect(limiter).connect(ctx.destination)
+ // Keep the impact tail audible when a police collision ends the run.
+ crashBus=ctx.createGain();crashBus.connect(limiter);crashClip=makeCrash(ctx)
  noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate)
  let samples=noise.getChannelData(0)
  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
@@ -2008,7 +2043,7 @@ function audioStart(){
  }catch{enabled=false;$('sound').textContent='Audio unavailable'}
 }
 $('sound').textContent='Sound on'
-$('sound').onclick=()=>{enabled=!enabled;$('sound').textContent=enabled?'Sound on':'Sound off';if(enabled)audioStart()}
+$('sound').onclick=()=>{enabled=!enabled;if(crashBus)crashBus.gain.setTargetAtTime(enabled?1:0,ctx.currentTime,.008);$('sound').textContent=enabled?'Sound on':'Sound off';if(enabled)audioStart()}
 function burst(hz,end,duration,level){
  if(!ctx||!enabled||!noise)return
  let src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),amp=ctx.createGain(),now=ctx.currentTime
@@ -2188,7 +2223,7 @@ function repairShell(){
  particles=particles.filter(p=>!p.shard)
 }
 $('fixShell').onclick=repairShell
-function impact(){
+function impact(vehicle){
  if((selected===14||selected===15)&&!brokenShells.has(selected)){
   brokenShells.add(selected)
   $('fixShell').hidden=false
@@ -2200,7 +2235,7 @@ function impact(){
     age:0,life:1.1,turn:side*(5+Math.random()*13)})
   }
  }
- burst(220,45,.55,2);burst(5500,500,.34,1);burst(1300,90,.78,.7)
+ if(vehicle)carCrash(vehicle);else{burst(220,45,.55,2);burst(5500,500,.34,1);burst(1300,90,.78,.7)}
  for(let i=0;i<(wetMode?Math.max(0,Math.min(32,180-particles.length)):62);i++){
  let s=Math.random()<.5?-1:1
  particles.push({spark:true,X:x*5.65+s*.95,Y:.55,Z:0,vx:s*(1+Math.random()*8),vy:Math.random()*6,vz:-5-Math.random()*10,life:.26+Math.random()*.44,age:0})
@@ -2380,6 +2415,12 @@ $('catYes').onclick=()=>chooseCat(true)
 $('catNo').onclick=()=>chooseCat(false)
 catOffer.oncancel=e=>{e.preventDefault();chooseCat(false)}
 function stepCat(dt,prevD){
+ if(catRun&&catRun.phase!=='done'){
+  const touching=flightHeight<1.8&&Math.abs(catRun.z-d)<4.32&&Math.abs(catRun.x-x)<.39
+  if(touching&&!catRun.touching)carCrash(catRun)
+  catRun.touching=touching
+ }
+
  const c=catRun
  if(!c||c.phase==='done')return
  if(c.phase==='approach'){
@@ -2510,7 +2551,7 @@ function step(dt){if(strip)return stripStep(dt);if(rush)return simulate2099(dt)
    const offset=z=>prevX-a.x+(x-prevX)*(z-before)/(after-before||1)
    let left=offset(Math.max(-4.32,Math.min(before,after))),right=offset(Math.min(4.32,Math.max(before,after)))
    let gap=left*right<=0?0:Math.min(Math.abs(left),Math.abs(right))
-   if(gap<.39){if(a.police&&a.pursuit)return arrestPlayer();a.hit=true;hits++;if(a.barrier||!crashResponse(a))v=Math.min(v,18);flash=.5;impact();continue}
+   if(gap<.39){if(a.police&&a.pursuit){carCrash(a);return arrestPlayer()}a.hit=true;hits++;impact(a.barrier?null:a);if(a.barrier||!crashResponse(a))v=Math.min(v,18);flash=.5;continue}
    if(gap<.52&&after<before)a.close=true
   }
   if(after>4.32)a.close=false
