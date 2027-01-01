@@ -2839,7 +2839,12 @@ vec2 bumpGradient(vec2 uv){
    vec4 leaf=texture2D(decalMap,groundUV.xy);
    if(leaf.a<.37)discard;
    float fog=smoothstep(24.,190.,length(coatV));
-   gl_FragColor=vec4(mix(leaf.rgb*rgb.r,vec3(.45,.56,.61),fog),1.);
+   float crown=smoothstep(1.,13.,worldP.y);
+   float shafts=smoothstep(.42,.98,sin(worldP.z*.42+worldP.x*.25-worldP.y*.55)*.58+.44);
+   vec3 greenery=leaf.rgb*rgb.r*mix(vec3(.69,1.03,.94),vec3(1.22,1.29,.88),crown);
+   greenery+=vec3(.16,.118,.042)*shafts*(.18+crown);
+   float mist=.16*exp(-max(worldP.y,0.)*.24)*smoothstep(10.,65.,length(coatV));
+   gl_FragColor=vec4(mix(greenery,vec3(.54,.67,.63),fog+mist*(1.-fog)),1.);
    return;
   }
   // Mirror only geometry above the local road plane, never the road itself.
@@ -8041,18 +8046,31 @@ function forestTree(x,z,h,id,seed,base=0){
 }
 function roadsideGrove(){
  origin(0,0);materialOffset=0
- for(let i=Math.floor(d/20);i<Math.floor(d/20)+10;i++){
-  const z=i*20+9-d
-  if(brokenTile(z+d)||rush?.coaster&&onLoop(z+d))continue
-  for(let side of [-1,1]){
-   if((coastActive&&side<0)||((rush?.alpine||landscapeIndex===1)&&side>0))continue
-   const seed=i*37+side*5,h=3.8+1.25*Math.sin(seed)
-   const X=side*(coastActive?14.35:(strip||rush?10:15.8)+1.1*Math.cos(seed))*Math.max(1,rush?.lab?rush.lab.width/18:1)
-   const pine=strip?.zone===2||rush?.alpine||i%2===0
-   forestTree(X,z,h*1.45,pine?Math.abs(seed)%3:4+Math.abs(seed)%4,seed)
-   if(i%3!==1)forestTree(X+side*.85,z+4+Math.sin(seed),h*.92,4+Math.abs(i)%3,seed+2)
+ const width=(strip||rush?9.7:15.2)*Math.max(1,rush?.lab?rush.lab.width/18:1)
+ const start=Math.floor(d/6),alpine=rush?.alpine||strip?.zone===2
+ const noise=n=>{const t=Math.sin(n*127.1+31.7)*43758.5453;return t-Math.floor(t)}
+ for(let i=start-6;i<=start+34;i++){
+  const z=i*6-d
+  if(brokenTile(i*6)||rush?.coaster&&onLoop(i*6))continue
+  for(const side of [-1,1]){
+   if(count+40000>data.length)return
+   const seed=i*41+side*13,at=z+noise(seed)*4
+   const water=coastActive&&side<0||(rush?.alpine||landscapeIndex===1)&&side>0
+   const gap=water&&Math.sin(i*.39+side)> .78
+   const type=n=>(alpine&&noise(n+4)<.67?0:4)+Math.floor(noise(n+7)*3)
+   const edge=width+noise(seed+1)*1.55
+   if(!gap){
+    forestTree(side*edge,at,8+noise(seed+2)*6,type(seed),seed,-.34)
+    if(i%2===0)forestTree(side*(edge+5),at-2,15+noise(seed+3)*8,type(seed+3),seed+11,-.8)
+    forestTree(side*(edge+1),at+2,3+noise(seed+6)*4,type(seed+8),seed+14,-.28)
+   }
+   if(z<105)for(let j=0;j<3;j++){
+    const n=seed+20+j
+    forestTree(side*(width-1.1+noise(n)),z+2*j,1.4+noise(n+5)*2.4,4+j,n,-.36)
+   }
   }
  }
+
 }
 function advance(dt){
  if(catOffer.open){debt=0;return}
