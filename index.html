@@ -189,6 +189,17 @@ body.cinema-studio #cars button[aria-pressed=true]{border-color:#cddcf1;backgrou
 #screen{filter:contrast(1.035) saturate(1.015)}
 body:after{content:"";pointer-events:none;position:fixed;inset:0;background:radial-gradient(ellipse at 50% 47%,transparent 51%,#08082138 100%);z-index:0}
 header,#cars,#menu,footer{z-index:2}
+</style><style>
+#hud{padding:7px 10px;min-width:145px;font-size:18px}
+#hud small{font-size:11px;letter-spacing:.2px;margin-top:3px}
+#hud progress{height:7px;margin-top:4px}
+#hud #hop{font-size:15px;padding:6px 9px!important;min-height:34px}
+@media(max-width:700px),(max-height:540px){
+ #hud{padding:5px 7px;font-size:14px}
+ #hud small{font-size:10px;margin-top:2px;letter-spacing:0}
+ #hud #hop{font-size:13px}
+}
+@media(pointer:coarse){#hud #hop{min-height:44px}}
 </style><style>body.play #touchDrive.flight:not([hidden]){display:block;position:absolute;left:auto;right:4%;top:31%;background:#102739ef;color:#91f6ff;border:1px solid #5adaff;padding:11px 16px;z-index:10}</style><style>body.wet{background:linear-gradient(#26364d 0%,#526577 34%,#9aa9b7 48%,#303b48 75%)!important}
 #weatherMode{font:700 12px Arial;padding:7px 12px;border-radius:20px;background:#10182adc;color:#c7eaff;margin-left:5px}
 #weatherMode[aria-pressed=true]{background:#25506a;border-color:#90e3ff;color:white}
