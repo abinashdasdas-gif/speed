@@ -1007,6 +1007,7 @@ function commandDriver(mph){
 }
 for(const b of $('chauffeur').children)b.onclick=()=>commandDriver(+b.dataset.mph)
 function mode(s){
+ if(state==='arrested')$('title').style.fontSize=''
  if(s!=='race')$('catOffer').close()
  else if(catRun?.phase==='offer'&&!$('catOffer').open)$('catOffer').showModal()
  if(s==='race'){document.body.appendChild($('fixShell'));$('fixShell').style.position='fixed'}if(s!=='race'){spinDistance=burnMist=hopOffset=hopVelocity=soot=0;touchRev=false;brakeSince=null}if(aeroLab)closeAero();$('aeroBtn').hidden=true;$('stripBtn').hidden=true;$('inside').hidden=$('view2099').hidden=s!=='race';$('dial2099').hidden=s!=='race'||!rush;$('hills').hidden=$('mountainRace').hidden=$('riverRally').hidden=$('sideRace').hidden=$('coaster').hidden=$('future').hidden=true;
@@ -1058,7 +1059,7 @@ function mode(s){
  }
  styleLabel()
 }
-function garage(){$('chauffeur').hidden=true;document.body.classList.remove('passenger');$('catOffer').close();catRun=null;if(aeroLab)closeAero();$('aeroBtn').hidden=false;resetFlight();if(strip){v=0;debt=0}strip=null;$('stripBtn').hidden=false;autoOff();assistedRun=false;seatView(false);$('dial2099').hidden=true;
+function garage(){$('title').style.fontSize='';$('chauffeur').hidden=true;document.body.classList.remove('passenger');$('catOffer').close();catRun=null;if(aeroLab)closeAero();$('aeroBtn').hidden=false;resetFlight();if(strip){v=0;debt=0}strip=null;$('stripBtn').hidden=false;autoOff();assistedRun=false;seatView(false);$('dial2099').hidden=true;
  rush=null;lift=0;$('hills').hidden=$('mountainRace').hidden=$('riverRally').hidden=$('sideRace').hidden=$('coaster').hidden=$('future').hidden=false;$('slide2099').hidden=true;$('boost').dataset.k='Space';$('tip').textContent='Hold ↑ Gas · A / D Steer · Down Brake · Space Nitro · P Pause'
  $('cars').hidden=false
  state='menu';refreshGarage();revealCar();duel=cupMode=cupDone=false;countdown=x=d=chase=lateral=flash=zoom=0;boost=false;rivals=[];particles=[];resetRainRig()
@@ -2412,6 +2413,18 @@ function stepCat(dt,prevD){
   if(c.won)creditCoins(25000)
  }
 }
+function arrestPlayer(){
+ catRun=null;v=0;boost=false;flash=0
+ mode('arrested')
+ $('title').textContent='UNDER ARREST'
+ $('title').style.fontSize='clamp(22px,6vw,54px)'
+ $('caption').textContent='POLICE · PURSUIT ENDED'
+ $('info').textContent='Police caught you after '+Math.floor(d).toLocaleString()+' m.'
+ $('stats').textContent='Your coins, points and cars are safe.'
+ $('report').textContent=''
+ $('splits').hidden=$('other').hidden=$('ghostToggle').hidden=true
+ $('go').textContent='RETRY DAILY RUN'
+}
 function step(dt){if(strip)return stripStep(dt);if(rush)return simulate2099(dt)
  if(countdown>0){countdown=Math.max(0,countdown-dt);if(countdown<1e-8)countdown=0;return}
  t=Math.min(60,t+dt);flash=Math.max(0,flash-dt);const auto=autoPlan(dt)
@@ -2450,14 +2463,14 @@ function step(dt){if(strip)return stripStep(dt);if(rush)return simulate2099(dt)
   if(a.police&&!a.hit){
    // Fictional arcade pursuit: patrol detects the player's virtual speed, then actively follows.
    if(!a.pursuit&&v>45&&Math.abs(a.z-d)<105)a.pursuit=true;
-   const rear=before < -7;
+   const rear=before < -4.32;
    let goal=a.patrolSpeed;
    if(a.pursuit){
     if(rear){
      const gap=d-a.z;
-     goal=Math.max(0,Math.min(145,v+(gap-50)*1.1));
-     // Keep a small game-space separation; follow the player's lane only from behind.
-     if(gap>38){
+     goal=Math.max(0,Math.min(145,v+(gap-5.5)*1.5));
+     // Pursuing cars follow from behind and brake just short of the bumper.
+     if(gap>4.32){
       const lane=Math.max(-1.65,Math.min(1.65,x));
       const side=Math.max(-dt*.85,Math.min(dt*.85,lane-a.x));
       a.x+=side;a.yaw=side/dt*.06;
@@ -2465,17 +2478,22 @@ function step(dt){if(strip)return stripStep(dt);if(rush)return simulate2099(dt)
     }else goal=a.patrolSpeed+5;
    }
    a.v+=Math.max(-40*dt,Math.min(18*dt,goal-a.v));
-   if(a.pursuit&&rear)a.v=Math.min(a.v,Math.max(0,(d-32-a.z)/dt));
+   if(a.pursuit&&rear)a.v=Math.min(a.v,Math.max(0,(d-5.5-a.z)/dt));
   }
   a.z+=a.v*dt
-  if(a.hit||flightHeight>=1.8)continue
+  if(a.hit||flightHeight>=1.8){if(a.police)a.capture=0;continue}
   let after=a.z-d
+  if(a.police&&a.pursuit){
+   const close=after<0&&after>=-10&&Math.abs(a.x-x)<.39
+   a.capture=close?(a.capture||0)+dt:0
+   if(a.capture>=1.5)return arrestPlayer()
+  }
   // Check lateral separation throughout the overlapping part of this frame.
   if(Math.min(before,after)<=4.32&&Math.max(before,after)>=-4.32){
    const offset=z=>prevX-a.x+(x-prevX)*(z-before)/(after-before||1)
    let left=offset(Math.max(-4.32,Math.min(before,after))),right=offset(Math.min(4.32,Math.max(before,after)))
    let gap=left*right<=0?0:Math.min(Math.abs(left),Math.abs(right))
-   if(gap<.39){a.hit=true;hits++;if(a.barrier||!crashResponse(a))v=Math.min(v,18);flash=.5;impact();continue}
+   if(gap<.39){if(a.police&&a.pursuit)return arrestPlayer();a.hit=true;hits++;if(a.barrier||!crashResponse(a))v=Math.min(v,18);flash=.5;impact();continue}
    if(gap<.52&&after<before)a.close=true
   }
   if(after>4.32)a.close=false
@@ -8056,6 +8074,8 @@ $('speed').textContent=selected===12?speedLabel()+' | TWIN JET':electricDrive()?
   const nearbyPolice=!duel&&!rush&&cars.some(a=>a.police&&!a.hit&&Math.abs(a.z-d)<160)
   $('standing').textContent=(duel?'POS '+position()+'/3':chasers.length?'POLICE CHASE / '+chasers.length+' UNIT'+(chasers.length===1?'':'S'):nearbyPolice?'DAILY / POLICE NEARBY':'DAILY')+'  /  '+Math.max(0,Math.ceil(3000-d))+' m'
   if(catRun?.phase==='race')$('standing').textContent='HELLCAT · '+(catRun.finish?'FINISHED':(d>=catRun.z?'LEAD ':'TRAIL ')+Math.round(Math.abs(d-catRun.z))+' m')+' / '+Math.max(0,Math.ceil(3000-d))+' m left'
+  const capture=Math.max(0,...chasers.map(a=>a.capture||0))
+  if(capture)$('standing').textContent='POLICE CLOSING · '+Math.floor(capture/1.5*100)+'%'
   $('standing').style.color=chasers.length?(Math.floor(t*4)%2?'#ff657c':'#65c7ff'):''
   $('clock').textContent=(60-t).toFixed(1)+' s left'
   $('clean').textContent=(hits?hits+(hits===1?' HIT':' HITS'):'CLEAN')+'  /  NOS '+Math.round(n*100)+'%'+(wetMode?' / RAIN':'')
