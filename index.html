@@ -1007,7 +1007,7 @@ function commandDriver(mph){
 }
 for(const b of $('chauffeur').children)b.onclick=()=>commandDriver(+b.dataset.mph)
 function mode(s){
- if(state==='arrested')$('title').style.fontSize=''
+ $('title').style.fontSize=''
  if(s!=='race')$('catOffer').close()
  else if(catRun?.phase==='offer'&&!$('catOffer').open)$('catOffer').showModal()
  if(s==='race'){document.body.appendChild($('fixShell'));$('fixShell').style.position='fixed'}if(s!=='race'){spinDistance=burnMist=hopOffset=hopVelocity=soot=0;touchRev=false;brakeSince=null}if(aeroLab)closeAero();$('aeroBtn').hidden=true;$('stripBtn').hidden=true;$('inside').hidden=$('view2099').hidden=s!=='race';$('dial2099').hidden=s!=='race'||!rush;$('hills').hidden=$('mountainRace').hidden=$('riverRally').hidden=$('sideRace').hidden=$('coaster').hidden=$('future').hidden=true;
@@ -1087,7 +1087,7 @@ function start(raceRivals=duel,reset=false,cup=cupMode){
   $('cupHud').hidden=!cupMode
   $('cupHud').textContent=cupMode?'CUP '+(round+1)+'/3 · '+track.name:''
   catRun=selected!==28&&!cupMode&&!raceRivals?{phase:'approach',x:.33,z:-12,speed:0}:null
-  resetRoadItems();duel=raceRivals;$('best').hidden=duel;d=v=t=flash=0;x=-.33;n=1;particles=[];gear=shift=zoom=0;rpm=950;wasBoost=boost=false
+  issuedTicket=false;resetRoadItems();duel=raceRivals;$('best').hidden=duel;d=v=t=flash=0;x=-.33;n=1;particles=[];gear=shift=zoom=0;rpm=950;wasBoost=boost=false
   preview=false;passes=rewardUntil=hits=lateral=chase=debt=0;chase=x;driftCueAt=n;resetRainRig()
   const day=Math.floor(Date.now()/86400000)
   runDay=new Date(day*86400000).toISOString().slice(0,10)
@@ -2413,6 +2413,23 @@ function stepCat(dt,prevD){
   if(c.won)creditCoins(25000)
  }
 }
+let issuedTicket=false
+function trafficStop(officer){
+ if(issuedTicket)return arrestPlayer()
+ issuedTicket=true
+ for(const car of cars)if(car.police){
+  car.pursuit=false;car.capture=0
+  if(Math.abs(car.z-d)<110){car.z=d-150;car.v=0}
+ }
+ v=0;boost=false;flash=0;lateral=0
+ mode('pause')
+ $('title').textContent='SPEEDING TICKET'
+ $('title').style.fontSize='clamp(20px,5vw,48px)'
+ $('caption').textContent='DAILY RUN · FIRST STOP'
+ $('info').textContent=models[selected].name+' · '+officer.detectedMph+' MPH · '+Math.floor(d).toLocaleString()+' m'
+ $('stats').textContent='No fine. A second stop or police collision means arrest.'
+ $('go').textContent='CONTINUE RUN'
+}
 function arrestPlayer(){
  catRun=null;v=0;boost=false;flash=0
  mode('arrested')
@@ -2462,7 +2479,7 @@ function step(dt){if(strip)return stripStep(dt);if(rush)return simulate2099(dt)
   }
   if(a.police&&!a.hit){
    // Fictional arcade pursuit: patrol detects the player's virtual speed, then actively follows.
-   if(!a.pursuit&&v>45&&Math.abs(a.z-d)<105)a.pursuit=true;
+   if(!a.pursuit&&v>45&&Math.abs(a.z-d)<105){a.pursuit=true;a.detectedMph=Math.round(v*mphPerMetreSecond)}
    const rear=before < -4.32;
    let goal=a.patrolSpeed;
    if(a.pursuit){
@@ -2486,7 +2503,7 @@ function step(dt){if(strip)return stripStep(dt);if(rush)return simulate2099(dt)
   if(a.police&&a.pursuit){
    const close=after<0&&after>=-10&&Math.abs(a.x-x)<.39
    a.capture=close?(a.capture||0)+dt:0
-   if(a.capture>=1.5)return arrestPlayer()
+   if(a.capture>=1.5)return trafficStop(a)
   }
   // Check lateral separation throughout the overlapping part of this frame.
   if(Math.min(before,after)<=4.32&&Math.max(before,after)>=-4.32){
@@ -8075,7 +8092,7 @@ $('speed').textContent=selected===12?speedLabel()+' | TWIN JET':electricDrive()?
   $('standing').textContent=(duel?'POS '+position()+'/3':chasers.length?'POLICE CHASE / '+chasers.length+' UNIT'+(chasers.length===1?'':'S'):nearbyPolice?'DAILY / POLICE NEARBY':'DAILY')+'  /  '+Math.max(0,Math.ceil(3000-d))+' m'
   if(catRun?.phase==='race')$('standing').textContent='HELLCAT · '+(catRun.finish?'FINISHED':(d>=catRun.z?'LEAD ':'TRAIL ')+Math.round(Math.abs(d-catRun.z))+' m')+' / '+Math.max(0,Math.ceil(3000-d))+' m left'
   const capture=Math.max(0,...chasers.map(a=>a.capture||0))
-  if(capture)$('standing').textContent='POLICE CLOSING · '+Math.floor(capture/1.5*100)+'%'
+  if(capture)$('standing').textContent=(issuedTicket?'ARREST':'TICKET')+' · '+Math.floor(capture/1.5*100)+'%'
   $('standing').style.color=chasers.length?(Math.floor(t*4)%2?'#ff657c':'#65c7ff'):''
   $('clock').textContent=(60-t).toFixed(1)+' s left'
   $('clean').textContent=(hits?hits+(hits===1?' HIT':' HITS'):'CLEAN')+'  /  NOS '+Math.round(n*100)+'%'+(wetMode?' / RAIN':'')
